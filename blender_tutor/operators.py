@@ -1,0 +1,183 @@
+"""Blender operators for lesson control and safe recovery."""
+
+import bpy
+from bpy.props import IntProperty
+from bpy.types import Operator
+
+from .lessons import TABLE_STEPS
+from .validators import validate
+
+
+def _state(context):
+    return context.scene.bt_lesson
+
+
+def _redraw_viewports(context):
+    if context.screen is None:
+        return
+    for area in context.screen.areas:
+        if area.type == "VIEW_3D":
+            area.tag_redraw()
+
+
+class BT_OT_start_lesson(Operator):
+    bl_idname = "bt.start_lesson"
+    bl_label = "開始桌子教學"
+    bl_description = "開始第一堂課，不會修改場景物件"
+    bl_options = {"REGISTER", "UNDO"}
+
+    def execute(self, context):
+        state = _state(context)
+        state.started = True
+        state.completed = False
+        state.overlay_visible = True
+        state.step_index = min(state.step_index, len(TABLE_STEPS) - 1)
+        state.hint_level = 0
+        state.feedback_kind = "INFO"
+        state.feedback = "課程已開始。你的場景不會被自動清空或覆寫。"
+        _redraw_viewports(context)
+        return {"FINISHED"}
+
+
+class BT_OT_check_step(Operator):
+    bl_idname = "bt.check_step"
+    bl_label = "檢查並繼續"
+    bl_description = "檢查目前場景是否達成本步驟目標"
+    bl_options = {"REGISTER"}
+
+    def execute(self, context):
+        state = _state(context)
+        step = TABLE_STEPS[state.step_index]
+        result = validate(context.scene, step.validator)
+        state.feedback = result.message
+        state.feedback_kind = "SUCCESS" if result.ok else "ERROR"
+        if not result.ok:
+            self.report({"WARNING"}, result.message)
+            _redraw_viewports(context)
+            return {"CANCELLED"}
+
+        state.step_done[state.step_index] = True
+        state.hint_level = 0
+        if state.step_index >= len(TABLE_STEPS) - 1:
+            state.completed = True
+        else:
+            state.step_index += 1
+        _redraw_viewports(context)
+        return {"FINISHED"}
+
+
+class BT_OT_show_hint(Operator):
+    bl_idname = "bt.show_hint"
+    bl_label = "給我提示"
+    bl_description = "逐層顯示提示，不會替你修改場景"
+
+    def execute(self, context):
+        state = _state(context)
+        step = TABLE_STEPS[state.step_index]
+        if not step.hints:
+            state.feedback = "這個步驟目前沒有額外提示。"
+            state.feedback_kind = "INFO"
+            return {"FINISHED"}
+        state.hint_level = min(state.hint_level + 1, len(step.hints))
+        state.feedback = step.hints[state.hint_level - 1]
+        state.feedback_kind = "HINT"
+        _redraw_viewports(context)
+        return {"FINISHED"}
+
+
+class BT_OT_previous_step(Operator):
+    bl_idname = "bt.previous_step"
+    bl_label = "上一步"
+    bl_description = "回到上一個教學步驟"
+
+    def execute(self, context):
+        state = _state(context)
+        state.step_index = max(0, state.step_index - 1)
+        state.hint_level = 0
+        state.feedback = "已回到上一個步驟。"
+        state.feedback_kind = "INFO"
+        _redraw_viewports(context)
+        return {"FINISHED"}
+
+
+class BT_OT_go_to_step(Operator):
+    bl_idname = "bt.go_to_step"
+    bl_label = "前往步驟"
+    bl_description = "開啟已完成或目前所在的步驟"
+
+    step_index: IntProperty(default=0, min=0, max=15)
+
+    def execute(self, context):
+        state = _state(context)
+        allowed = self.step_index <= state.step_index or state.step_done[self.step_index]
+        if not allowed:
+            self.report({"WARNING"}, "請先完成前面的步驟。")
+            return {"CANCELLED"}
+        state.step_index = min(self.step_index, len(TABLE_STEPS) - 1)
+        state.hint_level = 0
+        _redraw_viewports(context)
+        return {"FINISHED"}
+
+
+class BT_OT_toggle_overlay(Operator):
+    bl_idname = "bt.toggle_overlay"
+    bl_label = "切換視窗教學卡"
+    bl_description = "在 3D 視窗顯示或隱藏可讀的教學內容；不會攔截操作"
+
+    def execute(self, context):
+        state = _state(context)
+        state.overlay_visible = not state.overlay_visible
+        _redraw_viewports(context)
+        return {"FINISHED"}
+
+
+class BT_OT_reset_lesson(Operator):
+    bl_idname = "bt.reset_lesson"
+    bl_label = "重設桌子教學"
+    bl_description = "只清除本場景的教學進度；保留所有物件及檔案"
+    bl_options = {"REGISTER", "UNDO"}
+
+    def invoke(self, context, event):
+        return context.window_manager.invoke_confirm(
+            self,
+            event,
+            title="重設桌子教學？",
+            message="只會清除教學進度；已完成的桌面、桌腳和其他物件都會保留。",
+            confirm_text="重設教學",
+            icon="QUESTION",
+        )
+
+    def execute(self, context):
+        state = _state(context)
+        state.started = False
+        state.completed = False
+        state.overlay_visible = True
+        state.step_index = 0
+        state.hint_level = 0
+        state.feedback = "教學進度已重設。"
+        state.feedback_kind = "INFO"
+        for index in range(len(state.step_done)):
+            state.step_done[index] = False
+        _redraw_viewports(context)
+        return {"FINISHED"}
+
+
+CLASSES = (
+    BT_OT_start_lesson,
+    BT_OT_check_step,
+    BT_OT_show_hint,
+    BT_OT_previous_step,
+    BT_OT_go_to_step,
+    BT_OT_toggle_overlay,
+    BT_OT_reset_lesson,
+)
+
+
+def register():
+    for cls in CLASSES:
+        bpy.utils.register_class(cls)
+
+
+def unregister():
+    for cls in reversed(CLASSES):
+        bpy.utils.unregister_class(cls)

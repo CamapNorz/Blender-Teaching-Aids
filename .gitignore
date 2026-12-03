@@ -1,0 +1,8 @@
+__pycache__/
+*.py[cod]
+.blender-test/
+qa-profile/
+qa-install-profile/
+*.blend[0-9]
+.DS_Store
+Thumbs.db

@@ -1,0 +1,26 @@
+"""Blender 建模教練 — interactive beginner lessons for Blender."""
+
+bl_info = {
+    "name": "Blender 建模教練",
+    "author": "CamapNorz",
+    "version": (0, 2, 1),
+    "blender": (5, 2, 0),
+    "location": "3D Viewport > Sidebar > 建模教練",
+    "description": "在 Blender 裡一步一步完成第一件建模作品",
+    "category": "3D View",
+}
+
+from . import operators, overlay, properties, ui
+
+
+MODULES = (properties, operators, overlay, ui)
+
+
+def register():
+    for module in MODULES:
+        module.register()
+
+
+def unregister():
+    for module in reversed(MODULES):
+        module.unregister()

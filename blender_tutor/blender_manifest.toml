@@ -1,0 +1,13 @@
+schema_version = "1.0.0"
+
+id = "blender_tutor"
+version = "0.2.2"
+name = "Blender 建模教練"
+tagline = "在 Blender 裡一步一步完成第一件建模作品"
+maintainer = "CamapNorz"
+type = "add-on"
+
+website = "https://github.com/CamapNorz/Blender-shortcut"
+tags = ["Modeling", "3D View"]
+blender_version_min = "5.2.0"
+license = ["SPDX:GPL-3.0-or-later"]
