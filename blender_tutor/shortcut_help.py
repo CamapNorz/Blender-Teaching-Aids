@@ -33,9 +33,9 @@ TOPICS = {
         "若 Emulate Numpad（模擬小鍵盤）開著，上排數字可能改為切視角；不用改偏好設定，直接點圖示。圖示只切換選取類型，不會幫你選到面。"),
     "VIEW": Topic(
         "沒有小鍵盤 / Viewpoint", "在 3D 視窗操作；物件與編輯模式都能切視角。",
-        "沒有小鍵盤：View（視圖）→ Viewpoint（視角）→ 選指定方向。",
+        "3D 視窗左上「檢視 → 視點」→ 選方向（View → Viewpoint）。",
         "小鍵盤 1 正視、3 右視、7 頂視。上排數字在網格編輯時通常是選取模式。",
-        "3D 視窗的 View（視圖）→ Viewpoint（視角）→ Front（正面）、Right（右側）、Left（左側）、Top（頂部）。",
+        "3D 視窗左上「檢視 → 視點 → 前／右／左／上」。英文是 View → Viewpoint → Front / Right / Left / Top。",
         "切視角不等於旋轉物件。如果做的是上視選頂面，仍要切面選取，再點上方那一面。"),
     "TRANSFORM": Topic(
         "移動、旋轉、縮放 / Transform", "先確認要變形的是整個物件，還是編輯模式選到的點／邊／面。",
@@ -48,7 +48,7 @@ TOPICS = {
         "環切也可在編輯模式用 Edge（邊）→ Loop Cut and Slide。",
         "Ctrl + R 是先預覽環切。左鍵確認切線後才進入滑移；此時按右鍵只取消滑移，切線會留在中央。",
         "Edge（邊）→ Loop Cut and Slide（環切與滑移）；英文介面也可在 3D 視窗 F3 搜尋 Loop Cut and Slide。",
-        "若還沒確認切線，用 Esc 取消預覽；若已切錯，用 Ctrl + Z 復原。要切水平環時，把滑鼠移近一條垂直邊。"),
+        "若還沒確認切線，用 Esc 取消預覽；若已切錯，用 Ctrl + Z 復原。要切水平環時，把滑鼠移近一條垂直邊。想切正視，可用「檢視 → 視點 → 前」（View → Viewpoint → Front）；不一定要在正視切。"),
     "NORMALS": Topic(
         "修復面朝向 / Normals", "Mesh 的 Edit Mode 中先選要修理的面；整件都要修用 A 全選。",
         "Shift + N 找不到時：Mesh（網格）→ Normals（法線）→ Recalculate Outside。",
@@ -68,6 +68,7 @@ TOPICS = {
 STEP_TOPICS = {
     "select_vertex":"SELECT", "select_edge":"SELECT", "select_face":"SELECT",
     "center_loop":"LOOP", "select_top":"VIEW", "mirror_open":"VIEW",
+    "stand_footprint":"VIEW", "stand_silhouette":"VIEW",
     "retopo_grid":"VIEW", "sculpt_flatten":"VIEW", "sculpt_mask":"VIEW", "sculpt_notch":"VIEW",
     "tabletop":"TRANSFORM", "warm_object_scale":"TRANSFORM", "warm_axes_move":"TRANSFORM",
     "repair_flipped":"NORMALS", "repair_final":"NORMALS", "knob_shape":"NORMALS",

@@ -144,9 +144,9 @@ def _draw_xp(layout, scene, state, key, step, width):
         _wrapped_labels(box, advice, width)
 
 
-def _draw_shortcut_link(layout, validator, width):
+def _draw_shortcut_link(layout, validator, width, show_brief=True):
     topic = shortcut_help.topic_for(validator)
-    if topic != "SEARCH":
+    if show_brief and topic != "SEARCH":
         _wrapped_labels(layout, shortcut_help.TOPICS[topic].brief, width, icon="INFO")
     guide = layout.operator("bt.shortcut_guide",text="快捷鍵與選單",icon="QUESTION")
     guide.topic = topic
@@ -468,6 +468,7 @@ class BT_PT_lesson(Panel):
         step = table_units.display_step(context.scene, original_step)
         completed_count = sum(1 for index in range(len(steps)) if state.step_done[index])
 
+        early_view_guide = step.validator in {"stand_footprint", "stand_silhouette"}
         header=layout.box()
         _wrapped_labels(header, lesson["title"], wrap_width, icon="MOD_BUILD")
         _wrapped_labels(header, f"{state.step_index + 1}/{len(steps)}　{step.title}", wrap_width,
@@ -475,6 +476,11 @@ class BT_PT_lesson(Panel):
         if context.scene.bt_is_practice_scene:
             header.label(text="在練習場景檢查 · 進度分開",icon="SCENE_DATA")
         _draw_primary_check(header,state,steps)
+        if early_view_guide:
+            # Keep native terms intact even when Blender clips single labels.
+            header.label(text="檢視 → 視點 → 前／右")
+            header.label(text="View → Viewpoint")
+            header.label(text="Front / Right")
         _draw_feedback(header,state,step,wrap_width,expand_failure=True,history=history_feedback.current(context.scene),internal_units=step is not original_step)
         _draw_hint_locator(header,context,wrap_width)
         if context.scene.bt_is_practice_scene:
@@ -491,6 +497,8 @@ class BT_PT_lesson(Panel):
         searching=_draw_lesson_search(layout,context,key,state,wrap_width)
         task=layout.box()
         _wrapped_labels(task,step.goal,wrap_width)
+        if early_view_guide:
+            _draw_shortcut_link(task, step.validator, wrap_width, show_brief=False)
         if step.validator=="knife_seam":
             task.prop(state,"knife_end_tolerance")
             _wrapped_labels(task,"只放寬端點上下位置，仍須落在左右邊界。",wrap_width)
@@ -516,7 +524,8 @@ class BT_PT_lesson(Panel):
             for shortcut in step.shortcuts:
                 _wrapped_labels(shortcuts, shortcut, wrap_width)
 
-        _draw_shortcut_link(task, step.validator, wrap_width)
+        if not early_view_guide:
+            _draw_shortcut_link(task, step.validator, wrap_width)
         _draw_floating_controls(layout,context,state,wrap_width)
         _draw_native_overlays(layout, context, key, step.validator, wrap_width)
         _draw_xp(layout,context.scene,state,key,current,wrap_width)

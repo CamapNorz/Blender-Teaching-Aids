@@ -162,7 +162,7 @@ assert not bpy.ops.mesh.normals_make_consistent.poll()
 
 bpy.ops.bt.start_lesson(lesson_key="crate")
 sc.bt_crate.step_index=1
-sidebar("VIEW","沒有小鍵盤")
+sidebar("VIEW","檢視 → 視點")
 sc.bt_crate.step_index=3
 sidebar("UNDO","還沒確認")
 bpy.ops.bt.start_lesson(lesson_key="table_basics")
