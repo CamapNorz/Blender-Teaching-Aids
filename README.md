@@ -6,7 +6,7 @@
 
 **[直接下載 v0.75.0 安裝 ZIP](https://raw.githubusercontent.com/CamapNorz/Blender-Teaching-Aids/main/downloads/blender_tutor-0.75.0.zip)**
 
-需要 **Blender 5.2 或更新版本**。已在 Linux 版 Blender 5.2.0 LTS 與 5.3.0 驗證安裝及背景測試。v0.50 修正 5.2 在幾何節點陣列與實體化課程讀錯實例位置的問題。
+需要桌面版 **Blender 5.2 或更新版本**；5.1.x 無法安裝此版。安裝與背景測試已在 Linux 版 Blender 5.2.0 LTS 與 5.3.0 驗證。教練內容以繁體中文為主，常見操作附有部分英文選單名稱。
 
 [新手快速開始](docs/新手快速開始.md)：安裝、選課、桌腳尺寸、浮卡與 XP。
 
@@ -57,6 +57,15 @@ Overlays 或修改器相關步驟按「提示」，會短暫標出 3D 視窗標�
 | 雕刻入門 | 雕刻紙鎮：重網格與大形、遮罩與凹點、Multires 多級雕刻練習牌 |
 | 即時資產與列印交付 | 小道具：即時網格交付、列印小樣：單位與壁厚、遊戲石頭的 LOD 減面與輪廓比對、列印小樣：插銷與裝配間隙 |
 | 建模前暖身 | 物件／編輯模式、尺寸、軸向、吸附與樞紐 |
+
+## 5–10 分鐘試用與回饋
+
+想幫忙試用，不用把桌子做完。用新 Blender 檔開 **建模教練 → 低多邊形桌子**，按檢查進到「建立桌面」。先保留預設立方體，按一次 **檢查並繼續**，看看你能不能從結果或提示找到下一步；再依教練顯示的尺寸和位置修正，試著讓桌面通過。卡在安裝、找不到側欄，或只做到一半，一樣值得回報。
+
+- **[回報首次試用](https://github.com/CamapNorz/Blender-Teaching-Aids/issues/new?template=first-try.md)**：做到哪一步、哪一句看不懂或有幫助。繁中、英文皆可。
+- **[回報可重現的問題](https://github.com/CamapNorz/Blender-Teaching-Aids/issues/new?template=bug-report.md)**：附版本、作業系統和最短操作。新需求也可在 [Issues](https://github.com/CamapNorz/Blender-Teaching-Aids/issues) 說明你想完成的成果。
+
+GitHub 回報是公開的，需要 GitHub 帳號；也可以只下載練習，不回報。請勿貼姓名、學號、帳號、檔案路徑或上傳私人作品；一兩句經過遮蔽的錯誤文字就夠了。外掛不會上傳你的作品、XP 或操作紀錄。
 
 ## 開發與測試
 
