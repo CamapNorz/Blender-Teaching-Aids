@@ -42,7 +42,7 @@ STEP_ROUTES={
     "subdiv_round":SUBSURF, "organic_smooth":SUBSURF,
     "panel_difference":BOOLEAN,
     "repeat_array":ARRAY, "repeat_deform":CURVE,
-    "retopo_project":SHRINKWRAP,
+    "retopo_project":SHRINKWRAP, "surface_fit_patch":SHRINKWRAP,
     "lattice_arch":LATTICE,
     "lathe_shell":SCREW,
 }

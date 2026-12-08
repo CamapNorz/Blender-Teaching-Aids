@@ -883,5 +883,33 @@ LESSONS["proportional_bulge"] = {
 }
 
 
+SURFACE_FIT_LABEL = (
+    exercise("先選要貼標籤的曲面", "定位一個點和讓整片網格沿曲面變形，是兩件不同的事。", "surface_fit_target",
+             ["用新檔或獨立練習場景。Object Mode 新增 UV Sphere（UV 球體）。若在世界原點，Tab 進編輯模式，A 全選，S → 1.5，讓展示外殼半徑約 1.5。",
+              "回物件模式，選球體按檢查。先保留球體獨立，不和定位點或薄片合併。"],
+             ["半徑約 1.5", "封閉圓弧", "選曲面本體"],
+             ["本課用近球形外殼；不是平板、凹槽或概括任何曲面。可沿世界 X/Y/Z 平移整個練習。"]),
+    exercise("用面吸附只定位一個點", "面投影在移動當下改一點的位置，不會讓整片日後跟著變形。", "surface_fit_anchor",
+             ["另新增 Cube，進編輯模式全選，M → At Center（合併至中心）。頂視 Top（小鍵盤 7 或 View → Viewpoint → Top），只選留下的一點。",
+              "點頂列磁鐵旁下拉，在 Snap To（吸附至）選 Face Project（面投影、英文介面同名），開啟磁鐵。按 G，不鎖軸，讓滑鼠指在球頂偏左或右約半個半徑，點一下確認；不點球邊緣，也不放在正中心。",
+              "用 Right（右視）看這點的 Z 真的在球頂弧面，不只在頂視看起來重疊。選單中的 Face Nearest（面最近）是另一種參考，不一定等於依螢幕方向投影。留住標記，按檢查；通過後關掉磁鐵再做板。"],
+             ["編輯模式只留一個點", "磁鐵 → Face Project", "頂視定位、右視查高度"],
+             ["若點還在球裡：先用 G → Z 把點拉到球頂上方，再回頂視用 G 不鎖軸做面投影；不要讓磁鐵只有頂點吸附。"]),
+    exercise("用 Shrinkwrap 讓整片標籤貼合，原板還能編輯", "保留單一連續平板；由修改器持續把每個頂點投到曲面附近。", "surface_fit_patch",
+             ["選擇球之外的第三件網格：Plane，約 0.90 × 0.72。編輯模式 Subdivide 3 cuts 成 4 × 4 格，回物件模式。從頂視把板中心移到標記上方；從右視把原平板放到球頂之上（範例 Z 約 1.70）。",
+              "選標籤板，扳手 → Add Modifier → Deform（變形）→ Shrinkwrap（緊縮包覆），Target 選球。Wrap Method 選 Project（投影），只勾 Z 和 Negative（負方向），先不要勾 Positive。Snap Mode 選 Above Surface（在表面上方），Offset 先試 0.025。",
+              "另一做法可選 Nearest Surface Point（最近的表面點）；原板仍在上方但比較靠近球頂。若標籤滑向側面或擠得太窄，就改回 Z 投影。",
+              "斜視檢查有沒有穿入或浮太遠。可暫關修改器的螢幕圖示比較原板與貼合結果，再打開驗證。不要套用修改器，也不用做貼圖。"],
+             ["標籤是獨立平板", "Project：Z Negative", "Above Surface＋小偏移"],
+             ["若整片沒變，確認 Target 指向球而不是標記點，以及投影方向朝下。若格點貼但面中穿入，用一點偏移或增加局部分段。",
+              "教練檢查的是樣本距離，不開啟算繪，也不保證任意角度、極近距離或視差下都不相交。"]),
+)
+LESSONS["surface_fit_label"] = {
+    "title":"第三十四課：面吸附與曲面標籤貼合",
+    "short":"面吸附與曲面貼合",
+    "steps":SURFACE_FIT_LABEL,
+}
+
+
 _WARMUP_ORDER = ("warmup_dimensions", "warmup_axes")
 COURSE_ORDER = _WARMUP_ORDER + tuple(key for key in LESSONS if key not in _WARMUP_ORDER)

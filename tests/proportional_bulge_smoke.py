@@ -39,7 +39,7 @@ def height(fn):
     bmesh.update_edit_mesh(o.data)
 
 
-assert len(lessons.COURSE_ORDER)==35 and catalog.track_for("proportional_bulge")=="FOUND"
+assert len(lessons.COURSE_ORDER)>=35 and catalog.track_for("proportional_bulge")=="FOUND"
 props=bpy.ops.transform.translate.get_rna_type().properties
 assert {"proportional_size","use_proportional_connected","proportional_edit_falloff"}<=set(props.keys())
 bpy.ops.bt.start_lesson(lesson_key="table_basics")
