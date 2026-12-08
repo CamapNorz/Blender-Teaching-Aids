@@ -9,7 +9,7 @@ from .catalog import track_for
 from .exercise_checks import check_exercise
 from .lessons import LESSONS, get_steps
 from .properties import lesson_id, lesson_state
-from .validators import validate
+from .validators import ValidationResult, validate
 from .xp import announce, award_verified, clear_notice
 
 
@@ -82,8 +82,18 @@ class BT_OT_check_step(Operator):
         index = min(state.step_index, len(steps) - 1)
         step = steps[index]
         if key == "table_basics":
-            result = validate(context.scene, step.validator, active=context.active_object,
-                              locked=state.target, depsgraph=context.evaluated_depsgraph_get())
+            # Once the learner has explicitly designated this table, a null
+            # pointer can mean the original was deleted. A same-name or
+            # same-shape object must not take ownership as a side effect of Check.
+            recorded = any(s.validator=="tabletop" and state.step_done[i] for i,s in enumerate(steps))
+            if step.validator not in {"workspace_ready","tabletop"} and recorded and state.target is None:
+                result = ValidationResult(
+                    False,"原先指定的桌面找不到；不會自動改用其他物件。",
+                    f"目前場景「{context.scene.name}」沒有已指定的桌面。先前進度與 XP 保留。",
+                    "若還能復原刪除，可先找回原桌面。否則按「上一步」回到「建立桌面」，選要使用的網格，再按檢查重新指定。")
+            else:
+                result = validate(context.scene, step.validator, active=context.active_object,
+                                  locked=state.target, depsgraph=context.evaluated_depsgraph_get())
         else:
             result = check_exercise(context, state, step.validator)
         state.feedback = result.message

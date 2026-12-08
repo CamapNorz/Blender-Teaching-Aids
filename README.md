@@ -4,13 +4,13 @@
 
 ## 下載與安裝
 
-**[直接下載 v0.69.0 安裝 ZIP](https://raw.githubusercontent.com/CamapNorz/Blender-Teaching-Aids/main/downloads/blender_tutor-0.69.0.zip)**
+**[直接下載 v0.70.0 安裝 ZIP](https://raw.githubusercontent.com/CamapNorz/Blender-Teaching-Aids/main/downloads/blender_tutor-0.70.0.zip)**
 
 需要 **Blender 5.2 或更新版本**。已在 Linux 版 Blender 5.2.0 LTS 與 5.3.0 驗證安裝及背景測試。v0.50 修正 5.2 在幾何節點陣列與實體化課程讀錯實例位置的問題。
 
 [新手快速開始](docs/新手快速開始.md)：安裝、選課、桌腳尺寸、浮卡與 XP。
 
-1. 下載 `blender_tutor-0.69.0.zip`，**不要解壓縮**。別選 GitHub 的「Code → Download ZIP」，那是整個原始碼專案。
+1. 下載 `blender_tutor-0.70.0.zip`，**不要解壓縮**。別選 GitHub 的「Code → Download ZIP」，那是整個原始碼專案。
 2. 開啟 Blender，選 **編輯 → 偏好設定 → 取得擴充功能**（或「附加元件」）。
 3. 用右上方選單選 **從磁碟安裝（Install from Disk…）**，指定剛下載的 ZIP。若未啟用，到「附加元件」搜尋並勾選「Blender 建模教練」。
 
