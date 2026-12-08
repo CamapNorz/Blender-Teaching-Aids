@@ -4,6 +4,7 @@ import bpy
 from bpy.props import IntProperty, StringProperty
 from bpy.types import Operator
 
+from . import hint_locator
 from .catalog import track_for
 from .exercise_checks import check_exercise
 from .lessons import LESSONS, get_steps
@@ -44,6 +45,7 @@ class BT_OT_start_lesson(Operator):
         key = self.lesson_key or lesson_id(scene)
         if key not in LESSONS:
             return {"CANCELLED"}
+        hint_locator.stop(context)
         clear_notice()
         scene.bt_active_lesson = key
         scene.bt_catalog_track = track_for(key)
@@ -71,6 +73,7 @@ class BT_OT_check_step(Operator):
         state = _state(context)
         if not state.started:
             return {"CANCELLED"}
+        hint_locator.stop(context)
         key = lesson_id(context.scene)
         steps = get_steps(key)
         index = min(state.step_index, len(steps) - 1)
@@ -139,12 +142,14 @@ class BT_OT_show_hint(Operator):
         steps = get_steps(lesson_id(context.scene))
         step = steps[min(state.step_index, len(steps) - 1)]
         if not step.hints:
+            hint_locator.stop(context)
             state.feedback = "這個步驟目前沒有額外提示。"
             state.feedback_kind = "INFO"
             return {"FINISHED"}
         state.hint_level = min(state.hint_level + 1, len(step.hints))
         state.feedback = step.hints[state.hint_level - 1]
         state.feedback_kind = "HINT"
+        hint_locator.start(context,lesson_id(context.scene),state.step_index,step.validator)
         _redraw_viewports(context)
         return {"FINISHED"}
 
@@ -156,6 +161,7 @@ class BT_OT_previous_step(Operator):
 
     def execute(self, context):
         state = _state(context)
+        hint_locator.stop(context)
         clear_notice()
         state.step_index = max(0, state.step_index - 1)
         state.hint_level = 0
@@ -183,6 +189,7 @@ class BT_OT_go_to_step(Operator):
             self.report({"WARNING"}, "請先完成前面的步驟。")
             return {"CANCELLED"}
         if self.step_index != state.step_index:
+            hint_locator.stop(context)
             clear_notice()
             _clear_inspection(state)
             state.feedback = ""
@@ -223,6 +230,7 @@ class BT_OT_reset_lesson(Operator):
 
     def execute(self, context):
         state = _state(context)
+        hint_locator.stop(context)
         clear_notice()
         state.started = False
         state.completed = False

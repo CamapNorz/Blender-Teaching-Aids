@@ -10,7 +10,7 @@ from bpy.types import Panel
 from .catalog import TRACKS
 from .lessons import COURSE_ORDER, LESSONS, get_steps
 from .properties import lesson_id, lesson_state
-from . import modifier_help, practice_scene, shortcut_help, viewport_tools, xp
+from . import hint_locator, modifier_help, practice_scene, shortcut_help, viewport_tools, xp
 
 
 def _wrapped_labels(layout, text: str, width: int = 34, icon: str = "NONE"):
@@ -35,9 +35,11 @@ def _feedback_icon(kind: str) -> str:
 def _hint_button(layout, state, step):
     row = layout.row(align=True)
     total = len(step.hints)
-    row.enabled = state.hint_level < total
-    label = (f"提示 {state.hint_level + 1}/{total}" if row.enabled else
-             ("已顯示全部提示" if total else "這一步沒有提示"))
+    more=state.hint_level < total
+    visual=bool(total and hint_locator.target_for(step.validator))
+    row.enabled=bool(more or visual)
+    label=(f"提示 {state.hint_level + 1}/{total}" if more else
+           ("再看圖示定位" if visual else ("已顯示全部提示" if total else "這一步沒有提示")))
     row.operator("bt.show_hint", text=label, icon="LIGHT")
 
 
@@ -99,6 +101,35 @@ def _draw_shortcut_link(layout, validator, width):
     guide.topic = topic
 
 
+def _draw_hint_locator(layout, context, width):
+    session=hint_locator.current(context)
+    if session is None:
+        return
+    target=session.target
+    box=layout.box()
+    box.label(text="按下提示後：UI 定位中",icon="LIGHT")
+    row=box.row(align=True)
+    row.alert=True
+    row.label(text="",icon=target.icon)
+    if target.option in {"FACE_ORIENTATION","CURSOR"}:
+        row.label(text="",icon="DOWNARROW_HLT")
+    elif target.option=="EDIT_FACES":
+        row.label(text="",icon="EDITMODE_HLT")
+    elif target.option=="SCULPT_MASK":
+        row.label(text="",icon="SCULPTMODE_HLT")
+    _wrapped_labels(box,"圖示示意：" + target.title,width)
+    _wrapped_labels(box,target.path,width)
+    present=hint_locator.available_region(context,session)
+    if target.kind=="MODIFIER":
+        note=("看此工作區的 Properties（屬性編輯器）；醒目區域並非單一按鈕的精確位置。"
+              if present else "看不到可用的屬性編輯器？先回物件模式，或從 3D 視窗 Object → Modifiers 找。")
+    else:
+        note=("看 3D 視窗頂列；用示意圖認出原生圖示。"
+              if present else "頂列已隱藏或太窄，請用下方的「找不到 Overlays？」按鈕，不會替你顯示頂列。")
+    _wrapped_labels(box,note,width)
+    box.operator("bt.dismiss_hint_locator",text="關閉定位框（保留文字提示）",icon="X")
+
+
 def _draw_modifier_route(layout, context, validator, width):
     route=modifier_help.STEP_ROUTES.get(validator)
     if route is None:
@@ -114,6 +145,8 @@ def _draw_modifier_route(layout, context, validator, width):
         row=box.row()
         is_open=props.spaces.active.context=="MODIFIER"
         row.enabled=not is_open
+        marker=hint_locator.current(context)
+        row.alert=bool(marker and marker.target.kind=="MODIFIER") and not is_open
         row.operator("bt.show_modifier_tab",text="已在修改器頁" if is_open else "切到右側修改器頁",
                      icon="CHECKMARK" if is_open else "MODIFIER")
     elif getattr(context,"mode",None):
@@ -154,6 +187,9 @@ def _draw_native_overlays(layout, context, course, validator, width):
         if ready:
             row = box.row()
             row.enabled = not active
+            marker=hint_locator.current(context)
+            row.alert=bool(marker and marker.target.kind=="OVERLAY"
+                           and marker.target.option==key) and not active
             button = row.operator("bt.enable_viewport_display", text=done if active else title,
                                   icon="CHECKMARK" if active else "OVERLAY")
             button.option = key
@@ -255,6 +291,7 @@ class BT_PT_quick_controls(Panel):
         layout.label(text=f"步驟 {state.step_index + 1} / {len(steps)}　{step.title}", icon="MOD_BUILD")
         _draw_primary_check(layout,state,steps)
         _draw_feedback(layout,state,step,30)
+        _draw_hint_locator(layout,context,30)
         _draw_secondary_actions(layout,state,step)
         _wrapped_labels(layout,step.goal,30)
         layout.operator(
@@ -304,6 +341,7 @@ class BT_PT_lesson(Panel):
                         icon="CHECKBOX_HLT" if state.step_done[state.step_index] else "DOT")
         _draw_primary_check(header,state,steps)
         _draw_feedback(header,state,step,wrap_width)
+        _draw_hint_locator(header,context,wrap_width)
         if context.scene.bt_is_practice_scene:
             _draw_practice(layout,context,wrap_width)
         progress=header.row()
