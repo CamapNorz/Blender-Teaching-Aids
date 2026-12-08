@@ -2,19 +2,18 @@
 
 from __future__ import annotations
 
-import textwrap
-
 import bpy
 from bpy.types import Panel
 
 from .catalog import TRACKS
 from .lessons import COURSE_ORDER, LESSONS, get_steps
-from .properties import lesson_id, lesson_state
+from .properties import lesson_id, lesson_state, feedback_is_previous_success
+from .textlayout import wrap_tokens
 from . import cards, hint_locator, mesh_health, modifier_help, practice_scene, shortcut_help, skill_map, viewport_tools, visual_refs, xp
 
 
 def _wrapped_labels(layout, text: str, width: int = 34, icon: str = "NONE"):
-    lines = textwrap.wrap(text, width=width, break_long_words=True, replace_whitespace=False) or [""]
+    lines = wrap_tokens(text, width*2)
     for index, line in enumerate(lines):
         layout.label(text=line, icon=icon if index == 0 else "NONE")
 
@@ -54,6 +53,9 @@ def _draw_feedback(layout, state, step, width):
         if state.inspection_suggestion:
             _wrapped_labels(box, "先改：" + state.inspection_suggestion, width)
         _wrapped_labels(box, "修改後再檢查；數值不會自動刷新。", width)
+    if feedback_is_previous_success(state):
+        layout.label(text="上一步已通過",icon="CHECKMARK")
+        return
     if state.feedback and (not current_failure or state.feedback_kind != "ERROR"):
         box = layout.box()
         label = (f"提示 {state.hint_level}/{len(step.hints)}"

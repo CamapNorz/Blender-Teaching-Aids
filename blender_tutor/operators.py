@@ -84,6 +84,7 @@ class BT_OT_check_step(Operator):
         else:
             result = check_exercise(context, state, step.validator)
         state.feedback = result.message
+        state.feedback_step = index
         state.feedback_kind = "SUCCESS" if result.ok else "ERROR"
         if not result.ok:
             clear_notice()
@@ -260,6 +261,7 @@ class BT_OT_reset_lesson(Operator):
             state.falloff_footprint=(0,0,0,0)
         state.show_instructions = False
         _clear_inspection(state)
+        state.feedback_step = -1
         state.feedback = "教學進度已重設。"
         state.feedback_kind = "INFO"
         for index in range(len(state.step_done)):

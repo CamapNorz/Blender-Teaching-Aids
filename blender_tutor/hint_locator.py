@@ -8,7 +8,7 @@ import gpu
 from bpy.app.handlers import persistent
 from bpy.types import Operator
 
-from . import modifier_help, overlay
+from . import cards, modifier_help, overlay
 from .lessons import get_steps
 from .properties import lesson_id, lesson_state
 
@@ -201,17 +201,36 @@ def _outline(region):
     overlay._draw_rect(w-3,1,2,h-2,color)
 
 
+def _clear_card_position(canvas,width,height,occupied):
+    left,right=canvas.x,canvas.x+canvas.w-width
+    bottom,top=canvas.y+5,canvas.y+canvas.h-height
+    levels=sorted({bottom,*(r.y+r.h+5 for r in occupied)})
+    for y in levels:
+        if not bottom<=y<=top:
+            continue
+        for x in dict.fromkeys((left,right)):
+            if not any(x<r.x+r.w and x+width>r.x and y<r.y+r.h and y+height>r.y
+                       for r in occupied):
+                return x,y
+    return None
+
+
 def _viewport_card(context,session):
     region=context.region
-    if region.width<270 or region.height<250:
+    canvas=cards.canvas_for(context.area,region)
+    if canvas.w<215 or canvas.h<120:
         return
-    width=min(420,region.width-28)
-    # A low-left schematic away from native header and Properties controls.
-    x,y=14,21
-    path=overlay._wrap_pixels(session.target.path,width-27,13.)
-    title=overlay._wrap_pixels(session.target.title,width-27,15.)
-    path=path[:2]; title=title[:2]
+    width=min(420,canvas.w)
+    view=cards.view(context)
+    current=view and view.stamp==cards.native_stamp(context.area,region,canvas)
+    occupied=tuple(v.card for v in view.layouts.values()) if current else ()
+    path=overlay._wrap_pixels(session.target.path,width-27,13.)[:2]
+    title=overlay._wrap_pixels(session.target.title,width-27,15.)[:2]
     height=56+len(path)*18+len(title)*20
+    position=_clear_card_position(canvas,width,height,occupied)
+    if position is None:
+        return  # Native outline plus the N-panel diagram remain available.
+    x,y=position
     overlay._draw_rect(x,y,width,height,(.085,.055,.025,.91))
     overlay._draw_rect(x,y,4,height,(1.,.68,.16,1.))
     cursor=y+height-22

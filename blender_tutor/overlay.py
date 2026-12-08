@@ -9,7 +9,8 @@ from gpu_extras.batch import batch_for_shader
 
 from . import cards, xp
 from .lessons import get_steps
-from .properties import lesson_id, lesson_state
+from .properties import lesson_id, lesson_state, feedback_is_previous_success
+from .textlayout import wrap_tokens
 
 
 _DRAW_HANDLE = None
@@ -42,18 +43,7 @@ def _set_font(size: float, color, weight: str = "normal"):
 
 def _wrap_pixels(text: str, max_width: float, size: float) -> list[str]:
     blf.size(_FONT_ID, size)
-    lines: list[str] = []
-    current = ""
-    for char in text:
-        candidate = current + char
-        if current and blf.dimensions(_FONT_ID, candidate)[0] > max_width:
-            lines.append(current.rstrip())
-            current = char.lstrip()
-        else:
-            current = candidate
-    if current:
-        lines.append(current.rstrip())
-    return lines or [""]
+    return wrap_tokens(text,max_width,lambda part:blf.dimensions(_FONT_ID,part)[0])
 
 
 def _draw_text_line(text: str, x: float, y: float, size: float, color, weight: str = "normal"):
@@ -101,12 +91,19 @@ def _teach(context,view,canvas,scale,also_xp):
     text_w=w-padding*2
     lines=[(line,17*scale,19*scale,(1.,1.,1.,1.)) for line in _wrap_pixels(step.title,text_w,17*scale)[:2]]
     lines.extend((line,14*scale,17*scale,(.89,.92,.96,1.)) for line in _wrap_pixels(step.goal,text_w,14*scale))
-    lines.extend((line,13*scale,17*scale,(.77,.82,.88,1.)) for line,_ in _lesson_lines(step,text_w,scale))
+    # Feedback from the current step should stay visible even if a narrow
+    # screen clips the lower teaching paragraphs. Prior successes aren't
+    # current instructions (e.g. tabletop Scale 1 vs. the new leg).
+    shown="" if feedback_is_previous_success(state) else state.feedback
+    if shown and state.feedback_kind=="ERROR":
+        lines.extend((line,13*scale,17*scale,(1.,.53,.48,1.))
+                     for line in _wrap_pixels(shown,text_w,13*scale))
     if step.shortcuts:
         lines.extend((line,12*scale,16*scale,(.98,.79,.53,1.)) for line in _wrap_pixels(" / ".join(step.shortcuts[:3]),text_w,12*scale))
-    if state.feedback:
-        color=(1.,.53,.48,1.) if state.feedback_kind=="ERROR" else (.97,.82,.58,1.)
-        lines.extend((line,13*scale,17*scale,color) for line in _wrap_pixels(state.feedback,text_w,13*scale))
+    lines.extend((line,13*scale,17*scale,(.77,.82,.88,1.)) for line,_ in _lesson_lines(step,text_w,scale))
+    if shown and state.feedback_kind!="ERROR":
+        lines.extend((line,13*scale,17*scale,(.97,.82,.58,1.))
+                     for line in _wrap_pixels(shown,text_w,13*scale))
     h=min(46+sum(row[2] for row in lines)+10,available)
     layout=cards.prepare_layout(view,"TEACH",canvas,w,h)
     view.layouts["TEACH"]=layout

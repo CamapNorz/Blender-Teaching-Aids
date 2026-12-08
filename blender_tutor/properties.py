@@ -22,6 +22,7 @@ class BT_LessonState(PropertyGroup):
     hint_level: IntProperty(name="提示層級", default=0, min=0, max=3)
     step_done: BoolVectorProperty(name="完成步驟", size=16, default=(False,) * 16)
     feedback: StringProperty(name="檢查結果", default="")
+    feedback_step: IntProperty(default=-1, min=-1, max=15)
     feedback_kind: StringProperty(name="結果類型", default="INFO")
     inspection_step: IntProperty(default=-1, min=-1, max=15)
     inspection_reason: StringProperty(default="")
@@ -32,6 +33,17 @@ class BT_LessonState(PropertyGroup):
     falloff_footprint: FloatVectorProperty(size=4)
     assembly_items: CollectionProperty(type=BT_AssemblyMember)
     practice_target: PointerProperty(name="指定練習副本", type=bpy.types.Object)
+
+
+def feedback_is_previous_success(state):
+    # A passed non-final check advances step_index before the next redraw.
+    if state.feedback_kind!="SUCCESS":
+        return False
+    logged=getattr(state,"feedback_step",-1)
+    if logged>=0:
+        return logged!=state.step_index
+    return not state.completed and state.step_index>0  # pre-v0.38 saved state
+
 
 
 def lesson_id(scene):

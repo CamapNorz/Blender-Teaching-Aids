@@ -111,7 +111,7 @@ def canvas_for(area,region):
     left,bottom,right,top=0.,0.,float(region.width),float(region.height)
     for child in area.regions:
         typ=child.type
-        if typ not in {"UI","TOOLS","HUD"} or child.width<=4 or child.height<=4:
+        if typ not in {"UI","TOOLS","HEADER","TOOL_HEADER","ASSET_SHELF","ASSET_SHELF_HEADER"} or child.width<=4 or child.height<=4:
             continue
         x1=max(0,child.x-region.x)
         x2=min(region.width,child.x+child.width-region.x)
@@ -123,6 +123,15 @@ def canvas_for(area,region):
             right=min(right,x1)
         elif typ=="TOOLS" and x1<region.width*.5:
             left=max(left,x2)
+        elif typ in {"HEADER","TOOL_HEADER","ASSET_SHELF","ASSET_SHELF_HEADER"}:
+            if (y1+y2)*.5>region.height*.5:
+                top=min(top,y1)
+            else:
+                bottom=max(bottom,y2)
+    overlay=getattr(getattr(getattr(area,"spaces",None),"active",None),"overlay",None)
+    # Native view/object labels occupy the top-left even below the tool header.
+    if getattr(overlay,"show_overlays",False) and getattr(overlay,"show_text",False):
+        top=max(bottom,top-34.)
     pad=12.
     return Rect(left+pad,bottom+pad,max(0.,right-left-2*pad),max(0.,top-bottom-2*pad))
 
