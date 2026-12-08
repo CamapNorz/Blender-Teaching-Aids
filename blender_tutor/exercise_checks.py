@@ -14,6 +14,7 @@ from .capstone_checks import CAPSTONE_KEYS, check_capstone
 from .sculpt_checks import SCULPT_KEYS, check_sculpt
 from .output_checks import OUTPUT_KEYS, check_output
 from .warmup_checks import WARMUP_KEYS, check_warmup
+from .transfer_checks import TRANSFER_KEYS, check_transfer
 
 
 def _ok(message):
@@ -127,6 +128,8 @@ def _crate_recess(bm, final):
 
 
 def check_exercise(context, state, key):
+    if key in TRANSFER_KEYS:
+        return check_transfer(context, state, key)
     if key in WARMUP_KEYS:
         return check_warmup(context, state, key)
     if key in OUTPUT_KEYS:

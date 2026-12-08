@@ -4,11 +4,11 @@
 
 ## 下載與安裝
 
-**[直接下載 v0.20.0 安裝 ZIP](https://raw.githubusercontent.com/CamapNorz/Blender-Teaching-Aids/main/downloads/blender_tutor-0.20.0.zip)**
+**[直接下載 v0.21.0 安裝 ZIP](https://raw.githubusercontent.com/CamapNorz/Blender-Teaching-Aids/main/downloads/blender_tutor-0.21.0.zip)**
 
 需要 **Blender 5.2 或更新版本**。本版安裝與課程背景測試使用 Blender 5.3.0。
 
-1. 下載 `blender_tutor-0.20.0.zip`，**不要解壓縮**。別選 GitHub 的「Code → Download ZIP」，那是整個原始碼專案。
+1. 下載 `blender_tutor-0.21.0.zip`，**不要解壓縮**。別選 GitHub 的「Code → Download ZIP」，那是整個原始碼專案。
 2. 開啟 Blender，選 **編輯 → 偏好設定 → 取得擴充功能**（或「附加元件」）。
 3. 用右上方選單選 **從磁碟安裝（Install from Disk…）**，指定剛下載的 ZIP。若未啟用，到「附加元件」搜尋並勾選「Blender 建模教練」。
 
@@ -27,7 +27,7 @@
 
 首次通過可驗證步驟獲得 10 XP，整堂課的實作驗收都完成再得 25 XP；每 100 XP 升一級。點提示、失敗、重設或換檔重複通過都不會刷分。XP 只存於本機 Blender 設定檔，不需登入、沒有排行榜、不限制選課。在附加元件偏好設定可關閉。舊 .blend 進度保留，但不自動回補 XP。
 
-## 25 堂課，十二個主題
+## 26 堂課，十二個主題
 
 | 主題 | 練習 |
 | --- | --- |
@@ -39,7 +39,7 @@
 | 曲線與沿線排列 | 以獨立截面做 Bézier 線材、用 Array 接 Curve 做沿線排列 |
 | 有機建模與重拓樸 | 有機卵石控制網格、四邊面貼覆練習 |
 | 幾何節點入門 | 可調式方塊陣列、參數調整與實體化 |
-| 整合實作與作品交付 | 桌上收納盤：規劃與建模、UV 與交付 |
+| 整合實作與作品交付 | 桌上收納盤：規劃與建模、UV 與交付；壁面層架獨立挑戰 |
 | 雕刻入門 | 雕刻紙鎮：重網格與大形、遮罩與凹點 |
 | 即時資產與列印交付 | 小道具：即時網格交付、列印小樣：單位與壁厚 |
 | 建模前暖身 | 物件／編輯模式、尺寸、軸向、吸附與樞紐 |

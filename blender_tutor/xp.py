@@ -21,7 +21,7 @@ STEP_XP = 10
 LESSON_XP = 25
 LEVEL_XP = 100
 _DB_FILENAME = "learning_xp.sqlite3"
-_IGNORED_STEPS = {"workspace_ready","organizer_reference"}
+_IGNORED_STEPS = {"workspace_ready","organizer_reference","shelf_reference"}
 _CACHE = None
 _NOTICE = None
 

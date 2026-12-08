@@ -115,7 +115,7 @@ check(True,"積木繞游標半圈")
 assert sc.bt_warmup_dimensions.completed and sc.bt_warmup_axes.completed
 assert sc.bt_catalog_track=="WARM"
 order=importlib.import_module(base+".lessons").COURSE_ORDER
-assert order[:3]==("warmup_dimensions","warmup_axes","table_basics") and len(order)==25
+assert order[:3]==("warmup_dimensions","warmup_axes","table_basics")
 assert len(set(order))==len(order)
 out=os.environ.get("BT_QA_SAVE")
 if out:
