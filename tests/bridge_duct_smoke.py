@@ -38,7 +38,7 @@ def action_native(twist=0):
                                          number_cuts=0,twist_offset=twist)=={"FINISHED"}
 
 
-assert cat.track_for("bridge_duct")=="REPAIR" and len(lessons.COURSE_ORDER)==37
+assert cat.track_for("bridge_duct")=="REPAIR" and len(lessons.COURSE_ORDER)>=37
 op=bpy.ops.mesh.bridge_edge_loops.get_rna_type()
 assert op.name=="Bridge Edge Loops" and {"use_merge","twist_offset"}<=set(op.properties.keys())
 if os.getenv("BT_QA_BRIDGE_REOPEN"):

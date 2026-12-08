@@ -394,6 +394,9 @@ class BT_PT_lesson(Panel):
 
         task=layout.box()
         _wrapped_labels(task,step.goal,wrap_width)
+        if step.validator=="knife_seam":
+            task.prop(state,"knife_end_tolerance")
+            _wrapped_labels(task,"只放寬端點上下位置，仍須落在左右邊界。",wrap_width)
         _draw_modifier_route(task, context, step.validator, wrap_width)
         if state.target is not None:
             _wrapped_labels(task,f"練習網格：{state.target.name}",wrap_width)

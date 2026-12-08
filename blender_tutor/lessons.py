@@ -934,5 +934,27 @@ LESSONS["bridge_duct"] = {
 }
 
 
+KNIFE_PANEL = (
+    exercise("準備要刻導線的薄盒", "在頂面留一條斜折導線，隔開外殼上的兩塊區域；先保留完整薄盒。", "knife_panel",
+             ["新檔或獨立練習場景新增 Cube，Tab 進編輯模式，A 全選，依序 S X 2、S Y 1.5、S Z 0.15，做約 4 × 3 × 0.30。",
+              "到 Top（頂視，小鍵盤 7 或 View → Viewpoint → Top）。確認上下各一片、四側也有面；先按檢查記住原外框。"],
+             ["Cube 做薄盒", "頂視準備", "先不切"],
+             ["Loop Cut 適合沿四邊面繞一圈，Bisect 適合用直平面切過數個面。這次只想在一片頂面畫兩段折線，選 Knife。"]),
+    exercise("用 Knife 只在頂面刻一條折線", "兩端吸到邊界，板內轉一次方向；底面與四側不多切。", "knife_seam",
+             ["在編輯模式保持 Top（頂視）。按 K（或左側 Knife、Mesh → Knife Topology Tool）。留意底部的 Cut Through（切穿）是關閉；C 會切換，這題不要讓刀穿過看不見的底。",
+              "左端：滑鼠靠近左側邊界的中間，按住 Shift 找到中點吸附，點一下。放開 Shift。折點：在頂面內，橫向約 45%、由下往上約 73% 的位置點一下。右端：在右側邊界由下往上約 25% 的位置，確認游標吸到原邊再點。",
+              "按 Enter 確認。從頂視應是一條先向上再折向低右端的連續線；從下方看原底面未被切。檢查只認實際共用邊，不限定按鍵或建模方式。",
+              "如果滑鼠不易精準，放大頂視，或將「端點容許差 %」從預設 10 稍微加大。這只容許端點上下位置差；端點還是必須在左右外邊。"],
+             ["K → 左中點 → 面內轉折 → 右下四分之一", "Cut Through 關", "Enter 確認"],
+             ["只點了薄盒外的一條游離邊不算切線；刀線必須分開兩片頂面。按 Esc 可取消未完成的切割；已確認用 Ctrl + Z 復原。",
+              "不是每一段都有必要用 Knife。需要全周規律環切用 Loop Cut；希望連底或多個面的半平面截斷才用 Bisect 或開 Cut Through。"]),
+)
+LESSONS["knife_score_panel"] = {
+    "title":"第三十六課：Knife 局部斜切與保留外殼",
+    "short":"Knife 局部斜切",
+    "steps":KNIFE_PANEL,
+}
+
+
 _WARMUP_ORDER = ("warmup_dimensions", "warmup_axes")
 COURSE_ORDER = _WARMUP_ORDER + tuple(key for key in LESSONS if key not in _WARMUP_ORDER)
