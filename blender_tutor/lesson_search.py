@@ -53,6 +53,7 @@ ALIASES = {
     "surface_fit_label": ("Face Project", "面吸附", "Shrinkwrap", "縮裹", "收縮包裹", "曲面貼合"),
     "bridge_duct": ("Bridge Edge Loops", "橋接環邊", "橋接邊循環", "橋接環線"),
     "knife_score_panel": ("Knife Tool", "切刀", "刀具", "切割", "割刀"),
+    "texture_handoff": ("Pack Image", "Pack Resources", "PNG", "打包貼圖", "內嵌圖片", "相對路徑", "貼圖交件", "Image Texture"),
     "uv_shared_atlas": ("UV Atlas", "Average Islands Scale", "Pack Islands", "共用貼圖", "貼圖密度", "Texel Density", "平均島縮放"),
     "radial_dial": ("Radial Array", "Object Offset", "Empty", "放射狀陣列", "徑向陣列", "空物件", "錶盤"),
 }

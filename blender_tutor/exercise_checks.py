@@ -24,6 +24,7 @@ from .shading_checks import SHADING_KEYS, check_shading
 from .assembly_checks import ASSEMBLY_KEYS, check_assembly
 from .lattice_checks import LATTICE_KEYS, check_lattice
 from .railing_checks import KEYS as RAILING_KEYS, check_railing
+from .texture_handoff_checks import KEYS as TEXTURE_HANDOFF_KEYS, check_texture_handoff
 from .reuse_checks import KEYS as REUSE_KEYS, check_reuse
 from .elbow_checks import KEYS as ELBOW_KEYS, check_elbow
 from .radial_checks import KEYS as RADIAL_KEYS, check_radial
@@ -182,6 +183,8 @@ def check_exercise(context, state, key):
         return check_figure(context, state, key)
     if key in RAILING_KEYS:
         return check_railing(context,state,key)
+    if key in TEXTURE_HANDOFF_KEYS:
+        return check_texture_handoff(context,state,key)
     if key in REUSE_KEYS:
         return check_reuse(context,state,key)
     if key in ELBOW_KEYS:

@@ -1078,5 +1078,24 @@ LESSONS["collection_reuse"] = {
     ),
 }
 
+LESSONS["texture_handoff"] = {
+    "title":"第四十三課：UV 標牌與可攜 PNG 交件",
+    "short":"UV 標牌與打包貼圖",
+    "steps":(
+        exercise("讓標牌真正讀取一張外部 PNG", "連到面實際使用的材質，確認圖片是靠 UV 放在標牌上。", "texture_source",
+                 ["另開練習檔，做一片帶 UV 的平面或小標牌；預設 Mesh → Plane 已有 UV，也可在編輯模式全選後 U → Unwrap。用自己的單張小 PNG，例如含文字或不對稱色塊，避免不容易看出方向的純色圖。",
+                  "選標牌，到 Shading 工作區按 New。加入 Image Texture，用 Open 選 PNG；把 Color 接到 Principled BSDF 的 Base Color，Principled 接到目前 Material Output 的 Surface。",
+                  "Image Texture 的 Vector 不接線時會用網格的預設渲染 UV；也可接 Texture Coordinate 的 UV，或用 UV Map 明確選一張。不要接 Generated 或 Object。切 Material Preview 看得到圖，再回物件模式選標牌按檢查。"],
+                 ["Image Texture → Base Color", "UV", "Material Preview"],
+                 ["拖 PNG 進工作區只會建立或載入節點，不代表材質正在使用。要追到真正的 Surface，也要確認材質有指派到標牌上。"]),
+        exercise("把材質使用的 PNG 內嵌進 .blend", "讓接收者就算沒有原本的 PNG 資料夾，也能從這份存過的 .blend 開到貼圖。", "texture_packed",
+                 ["在 Image Editor 的圖片清單選同一張 PNG，選 Image → Pack（影像 → 打包）。只打包本圖即可；File → External Data → Pack Resources 會影響本檔所有可打包資料，此練習不必用到。",
+                  "選回標牌按完成檢查：教練確認材質讀到的那張 PNG 確實有內嵌內容，而不是另一張閒置的圖片。只用相對路徑，原始 PNG 仍須一起帶，和打包不同。",
+                  "自己另存新的交件 .blend，不覆蓋原本。可把這份交件副本放到只有它的資料夾再重開檢查 Material Preview；不要刪除原圖。這驗證的是 Blender 交件，不等於 FBX 或 glTF 已包含貼圖。"],
+                 ["Image → Pack", "另存新的 .blend", "重開檢視"],
+                 ["練習用單張 PNG、最大 4096² 與 8 MiB。教練不讀外部目錄或替你存檔，也不檢查材質外觀是否好看。"]),
+    ),
+}
+
 _WARMUP_ORDER = ("warmup_dimensions", "warmup_axes")
 COURSE_ORDER = _WARMUP_ORDER + tuple(key for key in LESSONS if key not in _WARMUP_ORDER)

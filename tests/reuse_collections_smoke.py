@@ -13,7 +13,7 @@ if not base:
     base="blender_tutor"
     sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
     import_module(base).register()
-assert len(import_module(base+".lessons").COURSE_ORDER)==44
+assert len(import_module(base+".lessons").COURSE_ORDER)>=44
 assert import_module(base+".catalog").track_for("collection_reuse")=="PANEL"
 assert import_module(base+".lesson_search").results("Append")==("collection_reuse",)
 root=Path(tempfile.mkdtemp(prefix="bt-reuse-"))

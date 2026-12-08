@@ -98,6 +98,13 @@ class BT_OT_check_step(Operator):
             return {"CANCELLED"}
 
         _clear_inspection(state)
+        if step.validator == "texture_source":
+            if state.target!=result.subject or state.handoff_image!=result.payload[0]:
+                for i in range(len(state.step_done)):
+                    state.step_done[i]=False
+                state.completed=False
+            state.target=result.subject
+            state.handoff_image=result.payload[0]
         if step.validator == "reuse_append":
             if state.reuse_local!=result.payload[0]:
                 state.reuse_linked=None
@@ -291,6 +298,8 @@ class BT_OT_reset_lesson(Operator):
         state.hint_level = 0
         state.target = None
         state.practice_target = None
+        if lesson_id(context.scene) == "texture_handoff":
+            state.handoff_image = None
         if lesson_id(context.scene) == "collection_reuse":
             state.reuse_local = None
             state.reuse_linked = None
