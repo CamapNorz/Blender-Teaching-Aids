@@ -30,6 +30,7 @@ ALIASES = {
     "curve_cable": ("Bezier", "曲線線材", "Bevel Depth", "截面"),
     "curve_repeat": ("Array Curve", "陣列曲線", "Curve Modifier", "沿曲線排列"),
     "organic_seed": ("Organic", "控制籠", "輪廓"),
+    "retopo_vent": ("Vent Retopo", "Opening Retopology", "Annular Quad Flow", "孔口重拓樸", "環形四邊面", "通風口"),
     "retopo_patch": ("Retopology", "重拓撲", "重拓樸", "Shrinkwrap", "縮裹", "收縮包裹"),
     "nodes_row": ("Geometry Nodes", "幾何節點", "Instances", "實例"),
     "nodes_scatter": ("Scatter", "Distribute Points on Faces", "Instance on Points", "Density", "Seed", "曲面散布", "法線對齊", "種子"),

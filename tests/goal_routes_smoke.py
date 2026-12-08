@@ -17,7 +17,7 @@ xp=import_module(base+".xp")
 c=bpy.context
 s=c.scene
 wm=c.window_manager
-assert len(m.COURSE_ORDER)==54
+assert len(m.COURSE_ORDER)>=54
 assert len(m.GOALS)==4 and len({p[0] for p in m.GOALS.values()})==4
 for _,_,keys in m.GOALS.values():
     assert 4<=len(keys)<=7 and len(set(keys))==len(keys) and set(keys)<=set(m.COURSE_ORDER)

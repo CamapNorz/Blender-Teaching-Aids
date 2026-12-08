@@ -1266,5 +1266,20 @@ LESSONS["focused_lid_rim"] = {
     ),
 }
 
+LESSONS["retopo_vent"] = {
+    "title":"第五十三課：沿彎曲通風口重作四邊面環線",
+    "short":"孔口重拓樸：曲面環線",
+    "steps":(
+        exercise("用相同點數做內外環，留住通風口",
+                 "重作一件微彎的通風口外圈。鎖住洞口輪廓，讓四邊面沿內外環一圈一圈流動，不要把中央補成平面。", "retopo_vent_ring",
+                 ["先做參考：在世界原點新增半徑 2 的 UV Sphere，建議 Segments 48、Ring Count 24。從前／右正視，在 Edit Mode 開 X-Ray，刪掉最上端和下半部等頂點，只留約 Z 1.0–1.85 的上半球緯線環帶（至少數圈）。俯視要看到中央通孔，不要重填它。可把參考設 Wire 顯示方便對照。",
+                  "另做低模：在原點附近做 16 點的未填面 Mesh Circle；兩路都可：複製成相同點數的內外環，再 Bridge Edge Loops，或從內環 Extrude 一圈圈擴大，保持四邊面。可用 12–32 點；點數相同能避免錯位。每圈半徑／Z 高度可從 0.77／1.85、1.34／1.48、1.73／1.00 試起，再按自己參考面的輪廓調。",
+                  "從側視調各圈高度以貼弧面；或給低模加 Shrinkwrap，Target 指向參考，Wrap Method 選 Nearest Surface Point（最近表面點），Offset 可從 0.01 試起。別把孔蓋住，也別套用後刪掉原參考。",
+                  "回物件模式，只選參考與低模，低模最後選。頂視確認孔通透，斜視檢查環線向前走、沒有繞反或漏接，再按檢查。教練抽樣貼合與連續性，不評外觀或每一處高光。"],
+                 ["相同點數的內／外環", "Bridge 相鄰圈，不填洞", "側視看弧面；可用 Shrinkwrap"],
+                 ["若正上方看起來對、卻被判離得太遠，從側視檢查 Z 高度與 Shrinkwrap Target。若四邊面扭折，打開線框看兩條環的點是否轉錯一格。"]),
+    ),
+}
+
 _WARMUP_ORDER = ("warmup_dimensions", "warmup_axes")
 COURSE_ORDER = _WARMUP_ORDER + tuple(key for key in LESSONS if key not in _WARMUP_ORDER)

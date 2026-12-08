@@ -2,6 +2,8 @@
 
 import bmesh
 
+from .retopo_vent_checks import KEY as RETOPO_VENT_KEY, check_vent
+
 from .focused_rim_checks import KEY as FOCUSED_RIM_KEY, check_focused_rim
 
 from .trim_checks import KEY as TRIM_KEY, check_trim
@@ -246,6 +248,8 @@ def check_exercise(context, state, key):
         return check_scatter(context,state,key)
     if key in NODES_KEYS:
         return check_nodes(context, state, key)
+    if key==RETOPO_VENT_KEY:
+        return check_vent(context)
     if key in ORGANIC_KEYS:
         return check_organic(context,state,key)
     if key==TRIM_KEY:
