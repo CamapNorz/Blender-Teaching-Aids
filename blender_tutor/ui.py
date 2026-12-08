@@ -10,7 +10,7 @@ from bpy.types import Panel
 from .catalog import TRACKS
 from .lessons import COURSE_ORDER, LESSONS, get_steps
 from .properties import lesson_id, lesson_state
-from . import hint_locator, modifier_help, practice_scene, shortcut_help, skill_map, viewport_tools, visual_refs, xp
+from . import cards, hint_locator, modifier_help, practice_scene, shortcut_help, skill_map, viewport_tools, visual_refs, xp
 
 
 def _wrapped_labels(layout, text: str, width: int = 34, icon: str = "NONE"):
@@ -216,6 +216,38 @@ def _draw_secondary_actions(layout, state, step):
         button.card=card
 
 
+def _draw_floating_controls(layout, context, state, width):
+    view=cards.view(context)
+    box=layout.box()
+    box.label(text="3D 視窗浮卡",icon="WINDOW")
+    if state.started:
+        row=box.row(align=True)
+        row.operator("bt.toggle_overlay",text="隱藏教學卡" if state.overlay_visible else "顯示教學卡",
+                     icon="HIDE_OFF" if state.overlay_visible else "HIDE_ON")
+        if state.overlay_visible:
+            draft=view.cards["TEACH"] if view else None
+            tool=row.operator("bt.viewport_card",text="鎖定" if draft and not draft.locked else "解鎖拖曳",
+                              icon="UNLOCKED" if draft and not draft.locked else "LOCKED")
+            tool.card="TEACH"; tool.action="LOCK"
+            reset=row.operator("bt.viewport_card",text="",icon="LOOP_BACK")
+            reset.card="TEACH"; reset.action="RESET"
+    if xp.enabled():
+        draft=view.cards["XP"] if view else None
+        show=draft is None or draft.visible
+        row=box.row(align=True)
+        toggle=row.operator("bt.viewport_card",text="隱藏 XP 卡" if show else "顯示 XP 卡",
+                            icon="HIDE_OFF" if show else "HIDE_ON")
+        toggle.card="XP"; toggle.action="HIDE_XP"
+        if show:
+            tool=row.operator("bt.viewport_card",text="鎖定" if draft and not draft.locked else "解鎖拖曳",
+                              icon="UNLOCKED" if draft and not draft.locked else "LOCKED")
+            tool.card="XP"; tool.action="LOCK"
+            reset=row.operator("bt.viewport_card",text="",icon="LOOP_BACK")
+            reset.card="XP"; reset.action="RESET"
+    if view and any(not a.locked for a in view.cards.values()):
+        _wrapped_labels(box,"在卡片左上角的 :: 握把拖動；右上 OPEN 可鎖回。",width)
+
+
 def _draw_practice(layout, context, width,hint=False):
     scene=context.scene
     box=layout.box()
@@ -326,6 +358,7 @@ class BT_PT_lesson(Panel):
             _draw_practice(layout,context,wrap_width,hint=True)
             _draw_course_picker(layout,context,key,state,wrap_width)
             _draw_xp(layout,context.scene,state,key,current,wrap_width)
+            _draw_floating_controls(layout,context,state,wrap_width)
             intro = layout.box()
             intro.label(text="從零開始做出第一件作品", icon="OUTLINER_OB_MESH")
             _wrapped_labels(intro, "選上方課程開始；不會清空或自動改造你的場景。", wrap_width)
@@ -382,6 +415,7 @@ class BT_PT_lesson(Panel):
                 _wrapped_labels(shortcuts, shortcut, wrap_width)
 
         _draw_shortcut_link(task, step.validator, wrap_width)
+        _draw_floating_controls(layout,context,state,wrap_width)
         _draw_native_overlays(layout, context, key, step.validator, wrap_width)
         _draw_xp(layout,context.scene,state,key,current,wrap_width)
         _draw_course_picker(layout,context,key,state,wrap_width)

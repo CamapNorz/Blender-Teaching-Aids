@@ -4,11 +4,11 @@
 
 ## 下載與安裝
 
-**[直接下載 v0.25.0 安裝 ZIP](https://raw.githubusercontent.com/CamapNorz/Blender-Teaching-Aids/main/downloads/blender_tutor-0.25.0.zip)**
+**[直接下載 v0.26.0 安裝 ZIP](https://raw.githubusercontent.com/CamapNorz/Blender-Teaching-Aids/main/downloads/blender_tutor-0.26.0.zip)**
 
 需要 **Blender 5.2 或更新版本**。本版安裝與課程背景測試使用 Blender 5.3.0。
 
-1. 下載 `blender_tutor-0.25.0.zip`，**不要解壓縮**。別選 GitHub 的「Code → Download ZIP」，那是整個原始碼專案。
+1. 下載 `blender_tutor-0.26.0.zip`，**不要解壓縮**。別選 GitHub 的「Code → Download ZIP」，那是整個原始碼專案。
 2. 開啟 Blender，選 **編輯 → 偏好設定 → 取得擴充功能**（或「附加元件」）。
 3. 用右上方選單選 **從磁碟安裝（Install from Disk…）**，指定剛下載的 ZIP。若未啟用，到「附加元件」搜尋並勾選「Blender 建模教練」。
 
@@ -26,6 +26,10 @@
 Overlays 或修改器相關步驟按「提示」，會短暫標出 3D 視窗標頭或屬性編輯器區域，並在側欄畫出該找的圖示。不會代點，也不畫猜測的原生按鈕位置。
 
 桌面尺寸、環切與鏡像接縫的步驟也能按「看結果示意」。示意圖是對照用，不會把完成品加到你的場景。
+
+## 3D 視窗浮卡
+
+教學卡與 XP 卡可各自顯示、鎖定及重設位置。預設鎖住；從側欄「3D 視窗浮卡」解除鎖定後，拖卡上的 `::` 把手，完成後再鎖住。
 
 ## 練習經驗值（XP）
 
