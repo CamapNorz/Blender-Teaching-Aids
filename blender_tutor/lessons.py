@@ -816,5 +816,27 @@ LESSONS["lattice_canopy"] = {
 }
 
 
+LATHE_VASE = (
+    exercise("先畫半邊瓶形：一條線，不是一個面", "用局部 X 決定半徑，局部 Z 決定高度；Z 軸會成為旋轉中心。", "lathe_profile",
+             ["用新檔或獨立練習場景。在預設原點的新 Cube 按 Tab，A 全選，M → At Center（合併至中心）。選頂點模式（上排 1 或頂列點圖示），只會剩一個在本體原點的頂點。",
+              "從正視 Front（小鍵盤 1，或 View → Viewpoint → Front）操作。依序 E → X → 0.75（平底）；E → Z → 0.70，再 G → X → 0.35（瓶腹）；E → Z → 0.95，再 G → X → -0.40（瓶頸）；E → Z → 0.20，再 G → X → 0.08（瓶口）。每次輸入數值按 Enter。",
+              "保持所有點的局部 Y 0，線的下端先碰局部 Z 軸；上端停在瓶口，不要封回軸線或按 F 填面。回物件模式選本體檢查。"],
+             ["M → At Center", "正視畫半邊 X/Z", "由軸心平底開始"],
+             ["不要把原點移到瓶腹。檢查用的是物件本地 Z 軸；3D 游標位置不是螺旋的旋轉中心。",
+              "可以調瓶腹、瓶頸比例，但要保持底部平、口比瓶腹小、側面一路向上。"]),
+    exercise("旋轉完整一圈，底部合軸、瓶口保留", "用 Screw 保持輪廓可編輯，把平面側線轉成圓形外殼。", "lathe_shell",
+             ["物件模式選輪廓，扳手 → Add Modifier → Generate（生成）→ Screw（螺旋）。Axis Z，軸物件欄留空。Angle 360°，Screw（升距）0，Iterations 1。Steps 用 24 或 32。",
+              "打開 Merge Vertices／Merge（合併頂點），讓底部軸心成為一點。從 Top（頂視）看圓形瓶口，從 Bottom 或斜下方看平底沒有洞。若 Overlays → Face Orientation 顯示外側翻向內，在修改器 Normals → Flip。如果軸心還沒合併，確認第一點真的在軸上。",
+              "要再次看一條截面，暫關這個修改器的螢幕圖示，回正視看原輪廓，再打開接受檢查。不要套用。想練瓶壁厚度，先完成這堂再加 Solidify。"],
+             ["Screw 360°／升距 0", "Z 軸／步數 24+", "首尾接合、瓶口開放"],
+             ["Screw 欄的升距不是 Angle；有升距會變成螺旋。Spin（旋繞）也可做旋轉成形，但會直接改網格，本課驗證可即時回編輯的 Screw 流程。"]),
+)
+LESSONS["lathe_vase"] = {
+    "title":"第三十一課：Screw 旋轉輪廓與開口花瓶",
+    "short":"旋轉輪廓與花瓶",
+    "steps":LATHE_VASE,
+}
+
+
 _WARMUP_ORDER = ("warmup_dimensions", "warmup_axes")
 COURSE_ORDER = _WARMUP_ORDER + tuple(key for key in LESSONS if key not in _WARMUP_ORDER)

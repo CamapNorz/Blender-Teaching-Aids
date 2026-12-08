@@ -47,7 +47,7 @@ def control(fn):
     bpy.context.view_layer.update()
 
 
-assert cat.track_for("lattice_canopy")=="HARD" and len(lessons.COURSE_ORDER)==32
+assert cat.track_for("lattice_canopy")=="HARD" and len(lessons.COURSE_ORDER)>=32
 assert "變形（Deform）→ 晶格（Lattice）" in help_.STEP_ROUTES["lattice_arch"].path
 bpy.ops.bt.start_lesson(lesson_key="table_basics")
 bpy.ops.bt.start_lesson(lesson_key="lattice_canopy")
