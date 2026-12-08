@@ -4,18 +4,33 @@ from dataclasses import dataclass
 from textwrap import wrap
 
 import bpy
-from bpy.props import IntProperty
+from bpy.app.handlers import persistent
+from bpy.props import EnumProperty, IntProperty
 from bpy.types import Operator, Panel
 
 from . import xp
 from .catalog import TRACKS, track_for
 from .lessons import COURSE_ORDER, LESSONS
 from .properties import lesson_id, lesson_state
+from .textlayout import wrap_tokens
 
 PANEL_ID="BT_PT_skill_map"
 PAGE_SIZE=5
 _LOCAL_NAMES={"NEW":"未練","DOING":"進行中","DONE":"已完成"}
 _FOUNDATION=tuple((*TRACKS["WARM"][2],*TRACKS["FOUND"][2]))
+ROUTE_PROP="bt_goal_route"
+GOALS={
+    "BEGINNER":("從零開始","從看懂尺寸和座標，到完成低多邊形桌子，再試做一件自己的層架。",
+                ("warmup_dimensions","warmup_axes","table_basics","mesh_basics","mesh_repair","transfer_shelf")),
+    "GAME":("遊戲可用道具","從乾淨網格、UV 到低面數副本，練習檢查可交付的即時道具。",
+            ("mesh_basics","bevel_block","unwrap_carton","pack_checker","lod_rock","realtime_prop")),
+    "PRINT":("3D 列印小樣","練公制、封閉網格與壁厚，最後做能實體試插的插銷和孔板。",
+             ("warmup_dimensions","mesh_repair","solidify_tray","print_tray","print_fit_coupon")),
+    "PROCEDURAL":("程序化排列","從曲線排列到可調幾何節點，做沿曲面法線重新散布的立體記號。",
+                  ("curve_cable","curve_repeat","nodes_row","nodes_railing","nodes_scatter")),
+}
+_ROUTE_ITEMS=(("ALL","所有課程與篩選","保持原本的技能地圖與篩選"),)+tuple(
+    (k,label,description) for k,(label,description,_) in GOALS.items())
 
 
 @dataclass(frozen=True)
@@ -51,12 +66,14 @@ class Map:
         return self.matches[start:start+PAGE_SIZE]
 
 
-def _course(scene,key,stats):
+def _course(scene,key,stats=None):
     lesson=LESSONS[key]
     state=lesson_state(scene,key)
     size=len(lesson["steps"])
     steps=sum(bool(state.step_done[i]) for i in range(size))
     local="DONE" if state.completed else ("DOING" if state.started else "NEW")
+    if stats is None:
+        return Course(key,local,steps,size,False,0,0)
     keys=xp.required_keys(key)
     verified=(stats.status=="ok" and xp.lesson_id(key) in stats.keys and keys.issubset(stats.keys))
     measured=len(keys.intersection(stats.keys)) if stats.status=="ok" else 0
@@ -97,6 +114,60 @@ def build(scene,stats=None):
     return Map(all_courses,matches,page,pages,resume,recommended,why,stats.status,ignored)
 
 
+@dataclass(frozen=True)
+class GoalView:
+    title: str
+    endpoint: str
+    courses: tuple
+    current: str
+
+    @property
+    def done(self):
+        return sum(c.local=="DONE" for c in self.courses)
+
+    @property
+    def next_course(self):
+        return next((c for c in self.courses if c.local!="DONE"),None)
+
+
+def build_goal(scene,key):
+    title,endpoint,keys=GOALS[key]
+    return GoalView(title,endpoint,tuple(_course(scene,k) for k in keys),lesson_id(scene))
+
+
+def _goal_labels(layout,text,icon="NONE",width=27):
+    for i,line in enumerate(wrap_tokens(text,width)):
+        layout.label(text=line,icon=icon if i==0 else "NONE")
+
+
+def _draw_goal(layout,view,popover=False):
+    width=66 if popover else 27
+    summary=layout.box()
+    summary.label(text=f"{view.title} · 本場景 {view.done}/{len(view.courses)}",icon="BOOKMARKS")
+    _goal_labels(summary,view.endpoint,width=width)
+    _goal_labels(summary,"不用解鎖；只有點課名才切換。",width=width)
+    nxt=view.next_course
+    if nxt:
+        _course_button(summary,nxt,"下一步｜"+LESSONS[nxt.key]["short"])
+        _goal_labels(summary,"依本場景找第一堂未完成的課，不看 XP。",width=width)
+    else:
+        _goal_labels(summary,"這條目標路線已完成，可以複習或選另一個目標。",icon="CHECKMARK",width=width)
+    ordered=layout.box()
+    for i,c in enumerate(view.courses,1):
+        row=ordered.row(align=True)
+        line=row.split(factor=.70) if popover else row
+        op=line.operator("bt.start_lesson",text=f"{i}. {LESSONS[c.key]['short']}",
+                        icon={"DONE":"CHECKMARK","DOING":"PLAY","NEW":"DOT"}[c.local])
+        op.lesson_key=c.key
+        note=f"{_LOCAL_NAMES[c.local]} {c.steps}/{c.step_total}"
+        if view.current==c.key:
+            note+=" · 目前課程"
+        if popover:
+            line.label(text=note)
+        else:
+            _goal_labels(ordered,note)
+
+
 def _label(layout,text,width=29,icon="NONE"):
     for index,line in enumerate(wrap(text,width=width,break_long_words=True) or [""]):
         layout.label(text=line,icon=icon if index==0 else "NONE")
@@ -132,8 +203,19 @@ class BT_PT_skill_map(Panel):
 
     def draw(self,context):
         scene=context.scene
-        view=build(scene)
         layout=self.layout
+        wm=getattr(context,"window_manager",None)
+        if wm is not None:
+            nav=layout.box()
+            nav.label(text="目標導覽",icon="BOOKMARKS")
+            nav.prop(wm,ROUTE_PROP,text="我要學")
+            route=getattr(wm,ROUTE_PROP,"ALL")
+            if route in GOALS:
+                nav.prop_enum(wm,ROUTE_PROP,"ALL",text="返回所有課程與篩選",icon="BACK")
+                _draw_goal(layout,build_goal(scene,route),getattr(self,"is_popover",False))
+                return
+            _goal_labels(nav,"挑一個實作目標，或往下照原本的範圍和進度找課。",width=66 if getattr(self,"is_popover",False) else 27)
+        view=build(scene)
 
         summary=layout.box()
         total=len(view.all_courses)
@@ -187,7 +269,18 @@ class BT_PT_skill_map(Panel):
             nxt.operator("bt.skill_page",text="下頁",icon="TRIA_RIGHT").direction=1
 
 
+@persistent
+def _on_load(_unused):
+    for wm in bpy.data.window_managers:
+        if getattr(wm,ROUTE_PROP,"ALL")!="ALL":
+            setattr(wm,ROUTE_PROP,"ALL")
+
+
 def register():
+    setattr(bpy.types.WindowManager,ROUTE_PROP,EnumProperty(
+        name="目標導覽",description="只切換瀏覽，不切換課程；進度以本場景為準",
+        items=_ROUTE_ITEMS,default="ALL",options={"SKIP_SAVE"}))
+    bpy.app.handlers.load_post.append(_on_load)
     bpy.utils.register_class(BT_OT_skill_page)
     bpy.utils.register_class(BT_PT_skill_map)
 
@@ -195,3 +288,5 @@ def register():
 def unregister():
     bpy.utils.unregister_class(BT_PT_skill_map)
     bpy.utils.unregister_class(BT_OT_skill_page)
+    bpy.app.handlers.load_post.remove(_on_load)
+    delattr(bpy.types.WindowManager,ROUTE_PROP)
