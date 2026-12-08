@@ -10,6 +10,7 @@ from .uv_checks import KEYS as UV_KEYS, check_uv
 from .curve_checks import KEYS as CURVE_KEYS, check_curves
 from .organic_checks import KEYS as ORGANIC_KEYS, check_organic
 from .nodes_checks import NODES_KEYS, check_nodes
+from .capstone_checks import CAPSTONE_KEYS, check_capstone
 
 
 def _ok(message):
@@ -123,6 +124,8 @@ def _crate_recess(bm, final):
 
 
 def check_exercise(context, state, key):
+    if key in CAPSTONE_KEYS:
+        return check_capstone(context, state, key)
     if key in NODES_KEYS:
         return check_nodes(context, state, key)
     if key in ORGANIC_KEYS:
