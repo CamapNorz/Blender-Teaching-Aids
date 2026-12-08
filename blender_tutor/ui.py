@@ -10,7 +10,7 @@ from bpy.types import Panel
 from .catalog import TRACKS
 from .lessons import COURSE_ORDER, LESSONS, get_steps
 from .properties import lesson_id, lesson_state
-from . import cards, hint_locator, modifier_help, practice_scene, shortcut_help, skill_map, viewport_tools, visual_refs, xp
+from . import cards, hint_locator, mesh_health, modifier_help, practice_scene, shortcut_help, skill_map, viewport_tools, visual_refs, xp
 
 
 def _wrapped_labels(layout, text: str, width: int = 34, icon: str = "NONE"):
@@ -434,6 +434,48 @@ class BT_PT_lesson(Panel):
         footer.operator("bt.reset_lesson", text="重設教學", icon="FILE_REFRESH")
 
 
+class BT_PT_mesh_health(Panel):
+    bl_label = "網格健檢（只讀）"
+    bl_idname = "BT_PT_mesh_health"
+    bl_space_type = "VIEW_3D"
+    bl_region_type = "UI"
+    bl_category = "建模教練"
+    bl_options = {"DEFAULT_CLOSED"}
+
+    def draw(self, context):
+        layout = self.layout
+        width = _panel_wrap_width(context)
+        _wrapped_labels(layout,"選取自己的網格；只檢查活動物件，不改模型、選取或 XP。",width)
+        row=layout.row()
+        row.scale_y=1.2
+        row.operator("bt.mesh_health",text="掃描目前網格",icon="VIEWZOOM")
+        result=mesh_health.last_report(context)
+        if result is None:
+            _wrapped_labels(layout,"支援物件與網格編輯模式；不含修改器結果。",width)
+            return
+        box=layout.box()
+        _wrapped_labels(box,f"上次掃描：{result.name}",width)
+        _wrapped_labels(box,result.scope,width)
+        _wrapped_labels(box,"修改後請重掃；數字不會自動更新。",width)
+        _wrapped_labels(box,f"{result.size[0]:,} 頂點／{result.size[1]:,} 邊／{result.size[2]:,} 面。",width)
+        if result.issue:
+            _wrapped_labels(box,result.issue,width,icon="INFO")
+        else:
+            _wrapped_labels(box,f"開放邊界 {result.border:,}；面區塊 {result.components:,}（依共用邊分組）。",width)
+            _wrapped_labels(box,"開放邊界不一定是破洞；單層平面和預留開口本來就會有邊界。",width)
+            _wrapped_labels(box,f"孤點 {result.isolated:,}、無面的邊 {result.wire:,}。",width)
+            _wrapped_labels(box,f"接超過兩面的邊 {result.branches:,}、相鄰面繞向不一致的邊 {result.winding:,}。",width)
+            _wrapped_labels(box,f"近零面積 {result.collapsed:,}、完全同輪廓的額外面 {result.duplicates:,}。",width)
+            _wrapped_labels(box,result.orientation,width)
+            if result.volume is not None:
+                _wrapped_labels(box,f"有向體積 {result.volume:+.4g}（物件局部）。",width)
+            _wrapped_labels(box,"未查相交、近似重疊或修改器結果；數字全零也不等於可列印。",width)
+        box.operator("bt.clear_mesh_health",text="收起健檢結果",icon="X")
+        _wrapped_labels(layout,"若想練修法，另開練習場景；下面只切換課程，不替你修模型。",width)
+        button=layout.operator("bt.start_lesson",text="開啟「清理網格與修復法線」練習",icon="MOD_BUILD")
+        button.lesson_key="mesh_repair"
+
+
 class BT_PT_roadmap(Panel):
     bl_label = "課程地圖"
     bl_idname = "BT_PT_roadmap"
@@ -458,7 +500,7 @@ class BT_PT_roadmap(Panel):
             row.enabled = index <= state.step_index or state.step_done[index] or (index > 0 and state.step_done[index - 1])
 
 
-CLASSES = (BT_PT_quick_controls, BT_PT_lesson, BT_PT_roadmap)
+CLASSES = (BT_PT_quick_controls, BT_PT_lesson, BT_PT_mesh_health, BT_PT_roadmap)
 
 
 def register():
