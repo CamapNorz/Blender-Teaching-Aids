@@ -481,3 +481,50 @@ LESSONS.update({
     "organizer_form":{"title":"第十八課：規劃並建出桌上雙格收納盤","short":"桌上收納盤：規劃與建模","steps":ORGANIZER_FORM},
     "organizer_delivery":{"title":"第十九課：收納盤網格、UV 與作品交付","short":"桌上收納盤：UV 與交付","steps":ORGANIZER_DELIVERY},
 })
+
+
+SCULPT_BASE = (
+    exercise("準備低面數原件", "先保留可以回到的原始輪廓，再用另一個物件練雕刻。", "sculpt_source",
+             ["另存練習檔。新增 Mesh → UV Sphere，F9 設 Radius 1、Segments 32、Ring Count 16。",
+              "Tab 進編輯模式，全選執行 S Z 0.58，回物件模式。可命名「原件」，暫時保留選取並檢查。"],
+             ["UV Sphere 32 × 16", "Tab → A → S Z 0.58"],
+             ["請在編輯模式縮放，物件 Scale 仍為 1。之後只動副本。"]),
+    exercise("指定獨立副本", "體素重網格會重建拓樸，只在選定的練習副本做。", "sculpt_copy",
+             ["物件模式 Shift + D 接著 Esc，選取複製品並檢查；不要 Alt + D。可把原件在 Outliner 用眼睛隱藏，不刪除。",
+              "原件與副本保留同位置、同旋轉。可以先將副本命名「雕刻練習」，方便回到原件。"],
+             ["Shift + D → Esc"],
+             ["這一步先指定副本，還不要雕刻或重網格。"]),
+    exercise("體素重網格，建立可雕的密度", "從疏的控制形變成較均勻的網格，先做大形再考慮細節。", "sculpt_resolution",
+             ["選指定副本，進 Sculpt Mode（雕刻模式）；先關閉 Dyntopo。開頂部工具列的 Remesh，將 Voxel Size 設 0.075、Adaptivity 0，打開 Preserve Volume。",
+              "按 Voxel Remesh（也可在 3D 視窗 Ctrl + R）。回物件模式檢查；教練不會自己重網格。"],
+             ["Sculpt Mode → Remesh", "Voxel Size 0.075"],
+             ["保護原件：重新網格可能丟失原 UV 或細節，這堂請不要讓筆刷、重網格碰到原件。"]),
+    exercise("壓出黏土紙鎮的寬頂", "先雕大形，讓頂部有一片較平的區域，側面與底部仍保有厚度。", "sculpt_flatten",
+             ["回雕刻模式，數字鍵盤 7 看頂面。用大筆刷以低強度在頂部中央做短筆觸，可先在下方 Essentials 筆刷資產架選 Scrape/Fill 刷平，再用 Shift 暫時 Smooth 柔化過渡。",
+              "側視比較上次輪廓：原頂部高約 0.58，這次中央約 0.40–0.47；不是把整顆沿 Z 縮短。回物件模式檢查。"],
+             ["Numpad 7", "Scrape/Fill", "Shift 暫時平滑"],
+             ["若中央有尖點，先放大筆刷減少小筆觸；若底面也變薄，復原並只刷上面。"]),
+)
+
+SCULPT_DETAIL = (
+    exercise("回到剛完成的雕刻副本", "在同一作品練習用遮罩隔離影響，不另動原件。", "sculpt_detail_reference",
+             ["選上一課完成寬頂的指定副本，不選低面數原件。若還未完成上一課，先回去完成再開始。"],
+             ["選雕刻副本 → 檢查"],
+             ["此處要沿用上課同一物件；別先清除或重新網格。"]),
+    exercise("遮罩保護頂面，留側面可雕", "黑色遮罩區不易被刷動，右側仍保持可編輯。", "sculpt_mask",
+             ["進雕刻模式，關閉 X/Y/Z 鏡射與其他對稱；Numpad 7 看頂部。使用 Mask 筆刷把頂面中央塗黑。",
+              "用 Numpad 3 看右側（+X）。側面正中央應留未遮罩，別把整件全罩。回物件模式，按檢查。"],
+             ["Mask Brush", "頂視上色，右側留白"],
+             ["遮罩不是材質；不要用 Texture Paint。若看不清，確認 Sculpt Overlay 的 Mask 顯示開啟。"]),
+    exercise("刻一個偏右的拇指凹點", "只雕右側的小範圍：辨認凹點、保護頂面、避免左右一起變形。", "sculpt_notch",
+             ["從右側（Numpad 3）看紙鎮。用尺寸偏小的 Draw，按住 Ctrl 在側面中心短刷，做寬約 0.35–0.5、深約 0.12–0.20 的凹點。",
+              "用 Shift 輕掃凹點邊緣讓過渡自然。維持遮罩直到回物件模式檢查，通過後才清掉遮罩、另存。",
+              "從側面和斜上方自行確認筆觸不鋸齒、手指位置合理；教練只比對表面形狀和遮罩，不評分手感。"],
+             ["Numpad 3", "Ctrl + Draw", "Shift 平滑邊緣"],
+             ["如果左右一起凹，關閉鏡射後復原重做；若側面沒反應，確認該區沒有遮罩。"]),
+)
+
+LESSONS.update({
+    "sculpt_base":{"title":"第二十課：安全重網格與黏土紙鎮大形","short":"雕刻紙鎮：重網格與大形","steps":SCULPT_BASE},
+    "sculpt_detail":{"title":"第二十一課：遮罩與單側局部雕刻","short":"雕刻紙鎮：遮罩與凹點","steps":SCULPT_DETAIL},
+})

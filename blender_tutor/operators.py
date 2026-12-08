@@ -73,13 +73,20 @@ class BT_OT_check_step(Operator):
             _redraw_viewports(context)
             return {"CANCELLED"}
 
-        if step.validator in {"exercise_cube", "handoff_reference", "uv_pack_reference", "curve_reference", "repeat_reference", "organic_reference", "retopo_reference", "nodes_reference", "realize_reference", "organizer_reference", "delivery_reference"}:
+        if step.validator in {"exercise_cube", "handoff_reference", "uv_pack_reference", "curve_reference", "repeat_reference", "organic_reference", "retopo_reference", "nodes_reference", "realize_reference", "organizer_reference", "delivery_reference", "sculpt_source", "sculpt_detail_reference"}:
             target = context.active_object
             if state.target != target:
+                state.practice_target = None
                 for i in range(len(state.step_done)):
                     state.step_done[i] = False
                 state.completed = False
             state.target = target
+        if step.validator == "sculpt_copy":
+            if state.practice_target != context.active_object:
+                for i in range(index + 1, len(state.step_done)):
+                    state.step_done[i] = False
+                state.completed = False
+            state.practice_target = context.active_object
         state.step_done[index] = True
         state.hint_level = 0
         if index >= len(steps) - 1:
@@ -185,6 +192,7 @@ class BT_OT_reset_lesson(Operator):
         state.step_index = 0
         state.hint_level = 0
         state.target = None
+        state.practice_target = None
         state.feedback = "教學進度已重設。"
         state.feedback_kind = "INFO"
         for index in range(len(state.step_done)):

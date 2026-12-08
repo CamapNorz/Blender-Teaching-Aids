@@ -9,6 +9,7 @@ TRACKS = {
     "CURVE": ("曲線與沿線排列", "可改截面的線材、沿線等距重複", ("curve_cable","curve_repeat")),
     "ORGANIC": ("有機建模與重拓樸", "有機輪廓、四邊面與表面投影", ("organic_seed","retopo_patch")),
     "NODES": ("幾何節點入門", "可調式實例陣列與獨立網格交件", ("nodes_row", "nodes_realize")),
+    "SCULPT": ("雕刻入門", "體素重網格、大形與遮罩局部雕刻", ("sculpt_base", "sculpt_detail")),
     "CAPSTONE": ("整合實作與作品交付", "桌上雙格收納盤、貼圖與交件檢查", ("organizer_form", "organizer_delivery")),
 }
 TRACK_ITEMS=tuple((key,name,subtitle) for key,(name,subtitle,_) in TRACKS.items())
