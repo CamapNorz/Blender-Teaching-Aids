@@ -265,7 +265,7 @@ def _draw_practice(layout, context, width,hint=False):
         else:
             _wrapped_labels(box,practice_scene.MISSING_ORIGIN,width)
         if hint:
-            _wrapped_labels(box,"原場景沒有改動。找不到立方體時可用 View → Frame Selected。",width)
+            _wrapped_labels(box,"這裡與原場景的課程進度分開。找不到立方體時可用 View → Frame Selected。",width)
     else:
         prior=practice_scene.related_practices(scene)
         if len(prior)>1:
@@ -274,7 +274,9 @@ def _draw_practice(layout, context, width,hint=False):
         box.operator("bt.open_practice_scene",text="回到獨立練習場景" if prior else "開啟獨立練習場景",
                      icon="SCENE_DATA")
         if hint:
-            _wrapped_labels(box,"先保留原場景；練習只另建一顆立方體，不自動存檔。",width)
+            _wrapped_labels(box,"同一 .blend 的練習場景；只初次新增立方體，原場景保留，不自動存檔。",width)
+    if getattr(context,"mode","OBJECT")!="OBJECT":
+        _wrapped_labels(box,practice_scene.MODE_NOTICE,width,icon="INFO")
 
 
 def _draw_lesson_search(layout,context,key,state,width):
@@ -394,8 +396,8 @@ class BT_PT_lesson(Panel):
         key = lesson_id(context.scene)
         current=steps[min(state.step_index,len(steps)-1)]
         if not state.started:
-            searching=_draw_lesson_search(layout,context,key,state,wrap_width)
             _draw_practice(layout,context,wrap_width,hint=True)
+            searching=_draw_lesson_search(layout,context,key,state,wrap_width)
             if not searching:
                 _draw_course_picker(layout,context,key,state,wrap_width)
             _draw_xp(layout,context.scene,state,key,current,wrap_width)
@@ -419,6 +421,8 @@ class BT_PT_lesson(Panel):
         _wrapped_labels(header, lesson["title"], wrap_width, icon="MOD_BUILD")
         _wrapped_labels(header, f"{state.step_index + 1}/{len(steps)}　{step.title}", wrap_width,
                         icon="CHECKBOX_HLT" if state.step_done[state.step_index] else "DOT")
+        if context.scene.bt_is_practice_scene:
+            header.label(text="在練習場景檢查 · 進度分開",icon="SCENE_DATA")
         _draw_primary_check(header,state,steps)
         _draw_feedback(header,state,step,wrap_width)
         _draw_hint_locator(header,context,wrap_width)
@@ -431,6 +435,8 @@ class BT_PT_lesson(Panel):
         if hasattr(header,"popover"):
             header.popover(panel=skill_map.PANEL_ID,text="技能地圖：續練與選課",icon="BOOKMARKS")
 
+        if not context.scene.bt_is_practice_scene:
+            _draw_practice(layout,context,wrap_width)
         searching=_draw_lesson_search(layout,context,key,state,wrap_width)
         task=layout.box()
         _wrapped_labels(task,step.goal,wrap_width)
@@ -465,9 +471,6 @@ class BT_PT_lesson(Panel):
         _draw_xp(layout,context.scene,state,key,current,wrap_width)
         if not searching:
             _draw_course_picker(layout,context,key,state,wrap_width)
-        if not context.scene.bt_is_practice_scene:
-            _draw_practice(layout,context,wrap_width)
-
         layout.separator()
         if state.completed:
             keys = COURSE_ORDER

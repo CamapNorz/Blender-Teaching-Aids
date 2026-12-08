@@ -2,11 +2,15 @@
 
 import bmesh
 import bpy
-from bpy.props import BoolProperty,PointerProperty
+from bpy.props import BoolProperty,PointerProperty,StringProperty
 from bpy.types import Operator,Scene
+
+from . import hint_locator, lesson_search
 
 PRACTICE_NAME="建模教練｜練習"
 MISSING_ORIGIN="找不到原場景。請用 Blender 頂列的 Scene（場景）下拉選單選其他場景；目前練習會保留。"
+MODE_NOTICE="可先完成編輯，再切回物件模式（Object Mode）切換場景。外掛不會替你退出編輯。"
+LAYER_NOTICE="已回原場景；先前的視圖層找不到或無法切回，請用頂列的 View Layer（視圖層）選單。"
 AMBIGUOUS="這個原場景對應到多個練習場景。請用 Blender 頂列的 Scene（場景）下拉選單選擇，不會再建立副本。"
 
 
@@ -28,6 +32,12 @@ def _check_window(context):
     if context.mode!="OBJECT":
         return None,"請先完成編輯並回物件模式（Object Mode），再切換場景。"
     return win,""
+
+
+def _finish_switch(context):
+    # Transient controls belong to the viewport/file session, not to a new scene.
+    hint_locator.stop(context)
+    lesson_search.clear(context)
 
 
 def _new_cube(scene):
@@ -68,7 +78,7 @@ class BT_OT_open_practice_scene(Operator):
             return self.execute(context)
         return context.window_manager.invoke_confirm(
             self,event,title="建立獨立練習場景？",
-            message="只新增一個場景和練習立方體。原場景、模型和未存工作會保留，不會自動存檔。",
+            message="在同一 .blend 另建立方體。兩個場景的課程進度各自保留；XP 仍共用。原場景不改動，外掛不會自動存檔。",
             confirm_text="建立練習場景",icon="QUESTION",
         )
 
@@ -81,6 +91,7 @@ class BT_OT_open_practice_scene(Operator):
         if source.bt_is_practice_scene:
             self.report({"INFO"},"你已經在練習場景，可以在教練側欄返回原場景。")
             return {"FINISHED"}
+        source_layer=win.view_layer.name
         previous=related_practices(source)
         if len(previous)>1:
             self.report({"WARNING"},AMBIGUOUS)
@@ -91,6 +102,8 @@ class BT_OT_open_practice_scene(Operator):
             except (RuntimeError,TypeError):
                 self.report({"WARNING"},"暫時無法切換。請用 Blender 頂列的 Scene（場景）選單。")
                 return {"CANCELLED"}
+            previous[0].bt_practice_source_layer=source_layer
+            _finish_switch(context)
             return {"FINISHED"}
 
         fresh=None
@@ -100,6 +113,7 @@ class BT_OT_open_practice_scene(Operator):
             fresh=bpy.data.scenes.new(PRACTICE_NAME)
             fresh.bt_is_practice_scene=True
             fresh.bt_practice_source=source
+            fresh.bt_practice_source_layer=source_layer
             cube,mesh=_new_cube(fresh)
             win.scene=fresh
             layer=win.view_layer
@@ -111,6 +125,9 @@ class BT_OT_open_practice_scene(Operator):
             if fresh and win.scene==fresh:
                 try:
                     win.scene=source
+                    former=source.view_layers.get(source_layer)
+                    if former is not None:
+                        win.view_layer=former
                 except (RuntimeError,TypeError):
                     self.report({"WARNING"},"已建練習場景，但切換未完成。請用頂列 Scene 選單返回。")
                     return {"CANCELLED"}
@@ -123,7 +140,8 @@ class BT_OT_open_practice_scene(Operator):
             print(f"[Blender 建模教練] 練習場景建立失敗：{error!r}")
             self.report({"WARNING"},"無法建立練習場景；原場景保留。")
             return {"CANCELLED"}
-        self.report({"INFO"},"練習場景已開啟。原場景未改動，外掛沒有自動存檔。")
+        _finish_switch(context)
+        self.report({"INFO"},"練習場景已開啟。課程進度分開，原場景保留；沒有自動存檔。")
         return {"FINISHED"}
 
 
@@ -141,11 +159,23 @@ class BT_OT_return_from_practice(Operator):
         if not current.bt_is_practice_scene or not has_origin(current):
             self.report({"WARNING"},MISSING_ORIGIN)
             return {"CANCELLED"}
+        origin=current.bt_practice_source
+        layer_name=current.bt_practice_source_layer
         try:
-            win.scene=current.bt_practice_source
+            win.scene=origin
         except (TypeError,RuntimeError):
             self.report({"WARNING"},MISSING_ORIGIN)
             return {"CANCELLED"}
+        _finish_switch(context)
+        if layer_name:
+            former=origin.view_layers.get(layer_name)
+            if former is None:
+                self.report({"WARNING"},LAYER_NOTICE)
+            else:
+                try:
+                    win.view_layer=former
+                except (TypeError,RuntimeError):
+                    self.report({"WARNING"},LAYER_NOTICE)
         return {"FINISHED"}
 
 
@@ -155,6 +185,7 @@ CLASSES=(BT_OT_open_practice_scene,BT_OT_return_from_practice)
 def register():
     Scene.bt_is_practice_scene=BoolProperty(default=False,description="由建模教練建立的獨立練習場景")
     Scene.bt_practice_source=PointerProperty(type=Scene,description="練習場景的來源場景")
+    Scene.bt_practice_source_layer=StringProperty(default="",description="練習前原場景的視圖層名稱")
     for cls in CLASSES:
         bpy.utils.register_class(cls)
 
@@ -162,5 +193,6 @@ def register():
 def unregister():
     for cls in reversed(CLASSES):
         bpy.utils.unregister_class(cls)
+    del Scene.bt_practice_source_layer
     del Scene.bt_practice_source
     del Scene.bt_is_practice_scene
