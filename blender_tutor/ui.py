@@ -9,7 +9,7 @@ from .catalog import TRACKS, track_for
 from .lessons import COURSE_ORDER, LESSONS, get_steps
 from .properties import lesson_id, lesson_state, feedback_is_previous_success
 from .textlayout import wrap_tokens
-from . import cards, hint_locator, history_feedback, lesson_search, mesh_health, modifier_help, practice_scene, shortcut_help, skill_map, viewport_tools, visual_refs, xp
+from . import cards, hint_locator, history_feedback, lesson_search, mesh_health, modifier_help, practice_scene, shortcut_help, skill_map, table_units, viewport_tools, visual_refs, xp
 
 
 def _wrapped_labels(layout, text: str, width: int = 34, icon: str = "NONE"):
@@ -53,7 +53,9 @@ def _failure_lines(layout, text, columns):
         layout.label(text=line)
 
 
-def _failure_details(layout, state, columns):
+def _failure_details(layout, state, columns, internal_units=False):
+    if internal_units:
+        _failure_lines(layout,"以下是 Blender 內部長度；請依步驟給的單位輸入。",columns)
     _failure_lines(layout,state.inspection_reason,columns)
     if state.inspection_actual:
         _failure_lines(layout,"量到："+state.inspection_actual,columns)
@@ -80,13 +82,14 @@ class BT_OT_read_check_details(bpy.types.Operator):
         root=self.layout
         root.label(text="完整檢查結果｜這一步還沒通過",icon="ERROR")
         if not history_feedback.current(context.scene) and _has_current_failure(state):
-            _failure_details(root.box(),state,54)
+            step = get_steps(lesson_id(context.scene))[state.step_index]
+        _failure_details(root.box(),state,54,table_units.display_step(context.scene, step) is not step)
 
     def execute(self,context):
         return {"FINISHED"}
 
 
-def _draw_feedback(layout, state, step, width, expand_failure=False, history=""):
+def _draw_feedback(layout, state, step, width, expand_failure=False, history="", internal_units=False):
     if history:
         box=layout.box()
         box.label(text=history,icon="INFO")
@@ -98,7 +101,7 @@ def _draw_feedback(layout, state, step, width, expand_failure=False, history="")
         box.label(text="上次檢查：這一步還沒通過", icon="ERROR")
         if expand_failure:
             box.operator("bt.read_check_details",text="完整檢查結果",icon="INFO")
-        _failure_details(box,state,max(14,width*2-12))
+        _failure_details(box,state,max(14,width*2-12),internal_units)
     if feedback_is_previous_success(state):
         layout.label(text="上一步已通過",icon="CHECKMARK")
         return
@@ -411,11 +414,12 @@ class BT_PT_quick_controls(Panel):
         layout = self.layout
         state = lesson_state(context.scene)
         steps = get_steps(lesson_id(context.scene))
-        step = steps[min(state.step_index, len(steps) - 1)]
+        original_step = steps[min(state.step_index, len(steps) - 1)]
+        step = table_units.display_step(context.scene, original_step)
 
         layout.label(text=f"步驟 {state.step_index + 1} / {len(steps)}　{step.title}", icon="MOD_BUILD")
         _draw_primary_check(layout,state,steps)
-        _draw_feedback(layout,state,step,30,history=history_feedback.current(context.scene))
+        _draw_feedback(layout,state,step,30,history=history_feedback.current(context.scene),internal_units=step is not original_step)
         _draw_hint_locator(layout,context,30)
         _draw_secondary_actions(layout,state,step)
         _wrapped_labels(layout,step.goal,30)
@@ -460,7 +464,8 @@ class BT_PT_lesson(Panel):
             return
 
         lesson = LESSONS[key]
-        step = steps[min(state.step_index, len(steps) - 1)]
+        original_step = steps[min(state.step_index, len(steps) - 1)]
+        step = table_units.display_step(context.scene, original_step)
         completed_count = sum(1 for index in range(len(steps)) if state.step_done[index])
 
         header=layout.box()
@@ -470,7 +475,7 @@ class BT_PT_lesson(Panel):
         if context.scene.bt_is_practice_scene:
             header.label(text="在練習場景檢查 · 進度分開",icon="SCENE_DATA")
         _draw_primary_check(header,state,steps)
-        _draw_feedback(header,state,step,wrap_width,expand_failure=True,history=history_feedback.current(context.scene))
+        _draw_feedback(header,state,step,wrap_width,expand_failure=True,history=history_feedback.current(context.scene),internal_units=step is not original_step)
         _draw_hint_locator(header,context,wrap_width)
         if context.scene.bt_is_practice_scene:
             _draw_practice(layout,context,wrap_width)

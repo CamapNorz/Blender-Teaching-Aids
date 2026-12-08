@@ -13,6 +13,7 @@ if not base:
     importlib.import_module(base).register()
 props=importlib.import_module(base+".properties")
 sc=bpy.context.scene
+sc.unit_settings.system="NONE"
 
 class LayoutLog:
     def __init__(self):

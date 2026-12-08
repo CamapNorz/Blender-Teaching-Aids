@@ -7,7 +7,7 @@ import bpy
 import gpu
 from gpu_extras.batch import batch_for_shader
 
-from . import cards, xp
+from . import cards, table_units, xp
 from .lessons import get_steps
 from . import history_feedback
 from .properties import lesson_id, lesson_state, feedback_is_previous_success
@@ -83,7 +83,7 @@ def _draw_frame(layout, state, accent, name):
 def _teach_content(context,canvas,scale):
     state=lesson_state(context.scene)
     steps=get_steps(lesson_id(context.scene))
-    step=steps[min(state.step_index,len(steps)-1)]
+    step=table_units.display_step(context.scene, steps[min(state.step_index,len(steps)-1)])
     w=min(canvas.w,510*scale,max(215*scale,canvas.w*.41))
     if w<170 or canvas.h<cards.TEACH_MIN_HEIGHT:
         return None

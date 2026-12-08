@@ -30,7 +30,7 @@ TABLE_STEPS: tuple[LessonStep, ...] = (
         goal="桌面的 Dimensions（尺寸）約為 6 × 3.2 × 0.30。這些是長、深、厚，不是 Scale 倍率。",
         instructions=(
             "在新練習檔的物件模式選立方體。按 N → Item（項目）→ Dimensions（尺寸），填 X=6、Y=3.2、Z=0.30；再把 Location（位置）的 Z 設 2.15。",
-            "本課數字用 Blender 場景單位，不是公分。若面板顯示不同單位，請在新練習檔用標準 Unit Scale 1；若格子顯示 m，可以填 6 m、3.2 m、0.30 m。",
+            "本課用 Blender 內部長度。沒有顯示 m、cm 等單位時，直接填上述數字；Scale（倍率）不受 Unit Scale 影響。",
             "只在未改過的預設 2 × 2 × 2 立方體，可用 S X 3、S Y 1.6、S Z 0.15 得到相同尺寸。若立方體已改過，直接填 Dimensions，別照抄倍率。",
         ),
         shortcuts=("N → Item → Dimensions", "Location Z = 2.15", "S X 3（只適用預設立方體）"),
@@ -66,7 +66,7 @@ TABLE_STEPS: tuple[LessonStep, ...] = (
         shortcuts=("Dimensions Z 2.00", "Scale Z 1.00", "Location Z 1.00"),
         hints=(
             "先從頂視確認腳在桌面內的角落，再從側視確認腳頂貼桌面底、腳底貼地。單純把腳放在桌子下方不一定會通過。",
-            "原始 2 × 2 × 2 立方體只需 S X 0.175、S Y 0.175，Z 不縮放（倍率 1）。如果用了 S Z 2，腳會變 4 高；到 N → Item 把 Dimensions Z 改回 2，再確認 Location Z＝1。",
+            "原始 2 × 2 × 2 立方體只需 S X 0.175、S Y 0.175，Z 不縮放（倍率 1）。如果用了 S Z 2，腳會變 4 高；到 N → Item 把 Dimensions Z、Location Z 改回步驟給的高度和位置。",
         ),
         validator="first_leg",
     ),

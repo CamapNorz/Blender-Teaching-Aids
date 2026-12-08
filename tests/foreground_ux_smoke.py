@@ -50,6 +50,7 @@ class Labels:
         self.lines.append(text)
 
 
+bpy.context.scene.unit_settings.system="NONE"
 bpy.ops.bt.start_lesson(lesson_key="table_basics")
 state=bpy.context.scene.bt_lesson
 state.step_index=3
@@ -83,6 +84,12 @@ try:
     joined="".join(notes)
     assert "目前腳高 4.00" in joined
     assert joined.index("目前腳高")<joined.index("物件模式新增"),notes
+    notes.clear()
+    units=bpy.context.scene.unit_settings
+    units.system="METRIC"; units.scale_length=.1; units.length_unit="CENTIMETERS"
+    overlay._teach(bpy.context,v,cv,1,also_xp=False)
+    joined="".join(notes).replace(" ","")
+    assert "X3.5cm、Y3.5cm、Z20cm" in joined and "ScaleZ保持1" in joined,notes
 finally:
     overlay._draw_frame,overlay._draw_rect,overlay._draw_text_line,overlay._wrap_pixels=initial
 print("BLENDER_TUTOR_V0380_FOREGROUND_UX_OK",bpy.app.version_string)
