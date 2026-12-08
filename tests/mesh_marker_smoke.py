@@ -78,4 +78,15 @@ with c.temp_override(area=area):
     bpy.ops.object.mode_set(mode="OBJECT")
     o.modifiers.new("Visual divergence", "SOLIDIFY")
     assert h._mark(c,lambda *a:None)=={"CANCELLED"} and h.marker_state(c) is None
+    # An unscanned oversize mesh is never reported as having no issues.
+    o.modifiers.clear()
+    limits=h.ELEMENT_LIMITS
+    feedback=[]
+    try:
+        h.ELEMENT_LIMITS=(len(mesh.vertices)-1, *limits[1:])
+        assert h._mark(c,lambda *a:feedback.append(a))=={"FINISHED"}
+        assert h.marker_state(c) is None and "沒有掃描" in h.last_report(c).issue
+        assert feedback==[({"WARNING"},h.last_report(c).issue)]
+    finally:
+        h.ELEMENT_LIMITS=limits
 print("BLENDER_TUTOR_V0600_MESH_MARKER_OK",bpy.app.version_string)

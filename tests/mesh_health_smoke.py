@@ -121,6 +121,24 @@ assert r.branches==1 and r.volume is None
 bpy.ops.object.mode_set(mode="OBJECT")
 assert health.last_report(bpy.context) is None
 
+# Independent vertices with reversed/cyclic boundaries are exact duplicates;
+# a near-copy, or the same vertices connected along different edges, is not.
+mesh=bpy.data.meshes.new("Outline parity")
+shape=[(0,0,0),(2,0,0),(2,2,0),(0,2,0),(0,3,0)]
+shifted=[(x,y,.00001) for x,y,z in shape]
+mesh.from_pydata(shape + shape + shifted + shape,[],[
+    (0,1,2,3,4), (6,5,9,8,7), (10,11,12,13,14), (15,17,16,18,19)])
+pieces=bpy.data.objects.new("Exact and similar outlines",mesh)
+sc.collection.objects.link(pieces)
+bpy.ops.object.select_all(action="DESELECT")
+pieces.select_set(True)
+bpy.context.view_layer.objects.active=pieces
+r=verify_no_core_edit(pieces)
+assert (r.duplicates,r.components,r.border)==(1,4,20),r
+bpy.ops.object.mode_set(mode="EDIT")
+assert verify_no_core_edit(pieces).duplicates==1
+bpy.ops.object.mode_set(mode="OBJECT")
+
 large=bpy.data.meshes.new("Large original mesh")
 large.from_pydata([(i,0,0) for i in range(health.ELEMENT_LIMITS[0]+1)],[],[])
 obj=bpy.data.objects.new("Guarded model",large)

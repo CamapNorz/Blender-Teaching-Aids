@@ -71,8 +71,20 @@ def _inspect(bm, name, scope, marks=None):
         return Report(name, scope, size, "超過快速健檢上限；沒有掃描。可另存副本，分成較小部件再查。")
     isolated = sum(not v.link_edges for v in bm.verts)
     wire = border = branches = winding = 0
+    # Intern exact coordinate tuples once, then build each unoriented
+    # coordinate edge once. Neighbouring faces reuse the edge key instead of
+    # sorting two coordinate vectors and allocating another tuple per face-edge.
+    vertex_positions = {}
+    position_ids = {}
+    for vertex in bm.verts:
+        vertex_positions[vertex] = position_ids.setdefault(tuple(vertex.co), len(position_ids))
+    edge_keys = {}
     for edge in bm.edges:
         n = len(edge.link_faces)
+        if n:
+            v0, v1 = edge.verts
+            a, b = vertex_positions[v0], vertex_positions[v1]
+            edge_keys[edge] = (a, b) if a <= b else (b, a)
         kind = None
         if n == 0:
             wire += 1
@@ -91,15 +103,13 @@ def _inspect(bm, name, scope, marks=None):
                 marks[kind].append(coords)
 
     outlines = set()
-    positions = {v: tuple(v.co) for v in bm.verts}
     collapsed = duplicates = 0
     for face in bm.faces:
         if face.calc_area() <= AREA_EPSILON:
             collapsed += 1
         # Compare coincident polygon outlines without caring about winding or
         # whether a duplicate uses independent vertices. Not a near-overlap test.
-        boundary = frozenset(tuple(sorted((positions[e.verts[0]], positions[e.verts[1]])))
-                             for e in face.edges)
+        boundary = frozenset(edge_keys[e] for e in face.edges)
         if boundary in outlines:
             duplicates += 1
         else:
@@ -372,6 +382,10 @@ def _mark(context,report):
     marks={k:[] for k in MARK_STYLE}
     result=inspect(context,marks)
     _save_report(context,result)
+    if result.issue:
+        report({"WARNING"}, result.issue)
+        context.area.tag_redraw()
+        return {"FINISHED"}
     if not any(marks.values()):
         report({"INFO"},"沒有可顯示的三類問題邊；隱藏、零長度與一般開放邊界不標。")
         context.area.tag_redraw()
