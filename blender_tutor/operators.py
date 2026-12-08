@@ -105,6 +105,13 @@ class BT_OT_check_step(Operator):
                 state.completed=False
             state.target=result.subject
             state.handoff_image=result.payload[0]
+        if step.validator == "normal_bake_pair":
+            if state.target!=result.subject or state.practice_target!=result.payload[0]:
+                for i in range(len(state.step_done)):
+                    state.step_done[i]=False
+                state.completed=False
+            state.target=result.subject
+            state.practice_target=result.payload[0]
         if step.validator == "reuse_append":
             if state.reuse_local!=result.payload[0]:
                 state.reuse_linked=None

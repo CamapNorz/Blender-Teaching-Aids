@@ -26,6 +26,7 @@ from .lattice_checks import LATTICE_KEYS, check_lattice
 from .railing_checks import KEYS as RAILING_KEYS, check_railing
 from .texture_handoff_checks import KEYS as TEXTURE_HANDOFF_KEYS, check_texture_handoff
 from .reuse_checks import KEYS as REUSE_KEYS, check_reuse
+from .normal_bake_checks import KEYS as NORMAL_BAKE_KEYS, check_normal_bake
 from .multires_checks import KEYS as MULTIRES_KEYS, check_multires
 from .lod_checks import KEYS as LOD_KEYS, check_lod
 from .grid_fill_checks import KEYS as GRID_FILL_KEYS, check_grid_fill
@@ -190,6 +191,8 @@ def check_exercise(context, state, key):
         return check_texture_handoff(context,state,key)
     if key in REUSE_KEYS:
         return check_reuse(context,state,key)
+    if key in NORMAL_BAKE_KEYS:
+        return check_normal_bake(context,state,key)
     if key in MULTIRES_KEYS:
         return check_multires(context,state,key)
     if key in LOD_KEYS:

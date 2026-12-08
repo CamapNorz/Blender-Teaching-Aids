@@ -56,6 +56,7 @@ ALIASES = {
     "grid_fill_cap": ("Grid Fill", "網格填補", "格線填補", "填補", "Span Offset", "封口", "封蓋"),
     "bridge_duct": ("Bridge Edge Loops", "橋接環邊", "橋接邊循環", "橋接環線"),
     "knife_score_panel": ("Knife Tool", "切刀", "刀具", "切割", "割刀"),
+    "normal_bake_tile": ("Normal Bake", "Tangent Space", "Selected to Active", "法線烘焙", "法線圖", "切線法線", "高模低模", "高轉低"),
     "texture_handoff": ("Pack Image", "Pack Resources", "PNG", "打包貼圖", "內嵌圖片", "相對路徑", "貼圖交件", "Image Texture"),
     "uv_shared_atlas": ("UV Atlas", "Average Islands Scale", "Pack Islands", "共用貼圖", "貼圖密度", "Texel Density", "平均島縮放"),
     "radial_dial": ("Radial Array", "Object Offset", "Empty", "放射狀陣列", "徑向陣列", "空物件", "錶盤"),

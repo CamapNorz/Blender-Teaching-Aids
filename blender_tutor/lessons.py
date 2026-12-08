@@ -1159,5 +1159,25 @@ LESSONS["multires_plaque"] = {
     ),
 }
 
+LESSONS["normal_bake_tile"] = {
+    "title":"第四十七課：高模轉低模的切線法線烘焙",
+    "short":"高轉低切線法線",
+    "steps":(
+        exercise("準備同位置的 UV 低模與高模浮雕", "保留兩件獨立網格；只有低模使用少量面，高模做淺起伏。", "normal_bake_pair",
+                 ["在新練習檔新增預設 Plane 當低模（有一張可用 UV、面朝上）。物件模式 Shift + D，再按 Esc，確保複製品維持原位置，別用 Alt + D。給兩件易辨識的名稱，例如 Tile_Low、Tile_High。",
+                  "只編輯高模：細分平面（右鍵 Subdivide，F9 的 Number of Cuts 試 10），在頂視選中央附近的點，用比例編輯（O）沿 Z 抬起約 0.18；調整影響半徑使外框保持原樣。也可手動整理成低矮浮雕。",
+                  "回物件模式，先選高模，再 Shift 選低模為作用中（亮橘色）。兩張俯視應重合，高模像貼在低模上的淺浮雕。按檢查。"],
+                 ["UV 低模", "Shift + D 獨立高模", "低模最後選"],
+                 ["如果兩張重疊很難選，從 Outliner 選物件或暫時用局部視圖做高模；正式烘焙前確定兩件都參與。"]),
+        exercise("手動烘焙，再用 Non-Color 切線法線圖", "用 Cycles 烘焙高模方向，再讓低模的實際材質讀取法線圖。", "normal_bake_wired",
+                 ["給低模一個 Principled BSDF 材質。新增 Image Texture 並按 New，尺寸 128 × 128（驗收 32–512）；Color Space 選 Non-Color，點選該 Image Texture 成為作用中節點。此時先不要把該貼圖接到材質輸出；烘焙後再接 Normal Map，避免循環參照。",
+                  "Render Properties（渲染屬性）選 Cycles，Device 可用 CPU；Bake（烘焙）設 Type Normal、Space Tangent，開 Selected to Active。保持高模先選、低模最後選。Cage Extrusion 先試 0.35、Max Ray Distance 試 0.55；這是本練習尺寸的起點，不是通用值。確認作用中圖片再按 Bake。",
+                  "將該 Image Texture 的 Color 接 Normal Map 的 Color，Normal Map 選 Tangent、Strength 1，Normal 輸出接目前 Principled BSDF 的 Normal。不要接到 Base Color；兩個節點要使用同一張低模 UV。選低模按檢查。",
+                  "可暫時隱藏高模，以 Material Preview 轉動燈光或視角確認低模看得出起伏，並在 Image Editor 檢查射線漏點、接縫和外緣。要交件請手動 Pack 或儲存圖片再另存 .blend；不要做完就刪掉高模。"],
+                 ["Cycles CPU", "Normal · Tangent · Selected to Active", "Non-Color → Normal Map"],
+                 ["圖是一片平、邊緣缺塊或發黑？先確認高低模和作用中圖片，再小幅調 Cage Extrusion / Ray Distance。教練不會代烘焙，也不會從像素推斷來源或美感；漏點和接縫要自己實看。"]),
+    ),
+}
+
 _WARMUP_ORDER = ("warmup_dimensions", "warmup_axes")
 COURSE_ORDER = _WARMUP_ORDER + tuple(key for key in LESSONS if key not in _WARMUP_ORDER)

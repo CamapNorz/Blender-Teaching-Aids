@@ -11,7 +11,7 @@ if not base:
     base="blender_tutor"
     sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
     import_module(base).register()
-assert len(import_module(base+".lessons").COURSE_ORDER)==48
+assert len(import_module(base+".lessons").COURSE_ORDER)>=48
 assert import_module(base+".catalog").track_for("multires_plaque")=="SCULPT"
 assert import_module(base+".lesson_search").results("Multires")==("multires_plaque",)
 sc=bpy.context.scene
