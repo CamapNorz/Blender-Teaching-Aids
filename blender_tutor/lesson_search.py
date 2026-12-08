@@ -35,6 +35,7 @@ ALIASES = {
     "organizer_form": ("Capstone", "整合實作", "收納盤"),
     "organizer_delivery": ("Capstone", "整合實作", "UV", "交付"),
     "sculpt_base": ("Sculpt", "Voxel Remesh", "雕刻", "體素重網格"),
+    "multires_plaque": ("Multires", "Multiresolution", "多重解析度", "多級雕刻", "雕刻層級", "Viewport Sculpt Render"),
     "sculpt_detail": ("Sculpt Mask", "Overlays", "疊加顯示", "遮罩"),
     "lod_rock": ("Decimate", "LOD", "Collapse", "減面", "簡化", "三角面預算", "低細節"),
     "realtime_prop": ("GLB", "glTF", "即時資產", "遊戲網格", "匯出"),

@@ -128,6 +128,12 @@ class BT_OT_check_step(Operator):
                 state.completed=False
             state.target=result.subject
             state.practice_target=result.payload[0]
+        if step.validator == "multi_levels":
+            state.target=result.subject
+            state.multires_profile=result.payload[0]
+            for i in range(len(state.step_done)):
+                state.step_done[i]=False
+            state.completed=False
         if step.validator == "grid_rim":
             if state.target!=result.subject or tuple(state.grid_frame)!=result.payload:
                 for i in range(len(state.step_done)):
@@ -305,6 +311,8 @@ class BT_OT_reset_lesson(Operator):
         state.hint_level = 0
         state.target = None
         state.practice_target = None
+        if lesson_id(context.scene) == "multires_plaque":
+            state.multires_profile=""
         if lesson_id(context.scene) == "texture_handoff":
             state.handoff_image = None
         if lesson_id(context.scene) == "collection_reuse":

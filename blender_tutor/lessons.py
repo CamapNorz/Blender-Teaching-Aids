@@ -1135,5 +1135,29 @@ LESSONS["lod_rock"] = {
     ),
 }
 
+LESSONS["multires_plaque"] = {
+    "title":"第四十六課：Multires 多級雕刻練習牌",
+    "short":"Multires 多級雕刻",
+    "steps":(
+        exercise("保留低面底層，建立三個雕刻層級", "用一塊封閉淺牌練習；保留可編輯底層和獨立的顯示層級。", "multi_levels",
+                 ["用新立方體，進編輯模式全選 S X 1.5、S Z 0.35，得到約 3 × 2 × 0.70。回物件模式，維持封閉四邊面和 Scale 1。",
+                  "右側扳手 → Add Modifier → Generate → Multiresolution。按三次 Subdivide（一般平滑細分）建立三層；不要 Apply。",
+                  "將 Level Viewport（視窗）和 Sculpt（雕刻）各設 1，Render（渲染）設 3，保留修改器渲染開關。Viewport 影響物件模式的顯示，Sculpt 影響雕刻密度，Render 是渲染使用的等級。選牌面按檢查，記錄現在的低階形狀。"],
+                 ["三次 Subdivide", "Viewport 1 / Sculpt 1 / Render 3", "保留底層"],
+                 ["這一步先不要雕刻；要比較粗形，需要留一個未雕刻的低階起點。"]),
+        exercise("在第 1 層先雕出大形", "用低階做整體起伏，而不是第一筆就刻細紋。", "multi_coarse",
+                 ["切到 Sculpt Mode，確認 Multires 的 Sculpt Level 是 1。從斜上觀察，用大畫筆 Grab（抓取）輕輕抬起一角，或用 Sculpt Draw（雕刻筆）在正面加一片廣而低的起伏。",
+                  "保持淺牌形狀，不要整片拖走。回 Object Mode，確認 Viewport 仍是 1，選原物件檢查；教練量低階幾何有沒有真的變化。"],
+                 ["Sculpt 1", "大畫筆、低強度", "回物件模式檢查"],
+                 ["手感變重或細節太粗，先確認所處層級。一開始別用 Voxel Remesh：它會重新鋪網格，破壞既有 Multires 的頂點對應；若要重網格，放到另一個可丟棄副本先做。"]),
+        exercise("切到第 3 層看細節，自己做一條小刻線", "保留粗形，學會何時提高顯示層級；細節筆畫另外目視驗收。", "multi_preview",
+                 ["Sculpt 提到 3，在 Sculpt Mode 用小畫筆或 Crease（皺褶）在一角做短刻線；別再用整張牌大小的筆刷。沒有碰到畫面就先放大再刻。",
+                  "回物件模式，Viewport 設 3、Sculpt 3、Render 3，按檢查。教練會驗收細分後真的有高階四邊面且底層仍在，不會把能顯示第 3 層誤認成有刻線。",
+                  "自己來回切 Viewport 1 與 3：粗輪廓應還在，小刻線在 3 較清楚。檢查後可把 Viewport 降回 1 讓操作輕一些，但保留 Sculpt 與 Render 3。"],
+                 ["Sculpt 3", "小筆刷刻線", "自己比較 Viewport 1 與 3"],
+                 ["Blender 不提供可可靠驗證本課筆畫來源或細節品質的紀錄。教練只驗收低階形狀變化與高階幾何，最後的刻線需要你自己看。"]),
+    ),
+}
+
 _WARMUP_ORDER = ("warmup_dimensions", "warmup_axes")
 COURSE_ORDER = _WARMUP_ORDER + tuple(key for key in LESSONS if key not in _WARMUP_ORDER)

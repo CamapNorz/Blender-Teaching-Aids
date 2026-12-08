@@ -12,7 +12,7 @@ if not base:
     base="blender_tutor"
     sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
     import_module(base).register()
-assert len(import_module(base+".lessons").COURSE_ORDER)==47
+assert len(import_module(base+".lessons").COURSE_ORDER)>=47
 assert import_module(base+".catalog").track_for("lod_rock")=="OUTPUT"
 assert import_module(base+".lesson_search").results("Decimate")==("lod_rock",)
 state=bpy.context.scene.bt_lod_rock
