@@ -178,7 +178,7 @@ def _draw_modifier_route(layout, context, validator, width):
         return
     box=layout.box()
     box.label(text="找不到修改器？",icon="MODIFIER")
-    _wrapped_labels(box, "物件模式選網格；右側屬性（Properties）的扳手頁。", width)
+    _wrapped_labels(box, "回 Object Mode（繁中：物體模式）選網格；右側屬性扳手頁。", width)
     _wrapped_labels(box, route.path, width)
     if route.note:
         _wrapped_labels(box, route.note, width)
@@ -207,7 +207,7 @@ def _draw_native_overlays(layout, context, course, validator, width):
             note = "頂列右側先開兩個重疊圓。Tab 進編輯模式後，旁邊的網格圖示是 Mesh Edit Mode Overlays，裡面有 Faces（面）、Center（中心）。"
     elif validator in {"repair_flipped","repair_final","knob_shape"}:
         options.append("FACE_ORIENTATION")
-        note = "3D 視窗頂列右側：兩個重疊圓旁的小箭頭 → Geometry（幾何）→ Face Orientation（面朝向）。"
+        note = "3D 視窗頂列：兩個重疊圓旁的小箭頭 → 視圖疊層 → 幾何 → 面向。英文顯示為 Viewport Overlays → Geometry → Face Orientation。"
     elif validator in {"sculpt_mask","sculpt_notch"}:
         options.append("SCULPT_MASK")
         note = "進 Sculpt Mode（雕刻模式），先開兩個重疊圓；旁邊的雕刻圖示 → Sculpt Mode Overlays → Mask（遮罩）。"
@@ -222,7 +222,7 @@ def _draw_native_overlays(layout, context, course, validator, width):
     box = layout.box()
     box.label(text="找不到 Overlays？",icon="OVERLAY")
     _wrapped_labels(box, note, width)
-    _wrapped_labels(box, "這是 Blender 的疊加顯示，不是教練的「視窗教學卡」。", width)
+    _wrapped_labels(box, "這是 Blender 原生的「視圖疊層」，不是教練的教學卡。", width)
     for key in ("GENERAL", *options):
         title, done, mode, _ = viewport_tools.OPTIONS[key]
         ready, active, error = viewport_tools.option_state(context,key)

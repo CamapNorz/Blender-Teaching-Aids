@@ -134,7 +134,7 @@ EDIT_STEPS = (
     _READY,
     exercise("點：選一個頂點", "頂點是網格的位置，連起來才會形成邊。", "select_vertex",
              ["Tab 進 Edit Mode（編輯模式）。按鍵盤上排 1，或點 3D 視窗頂列左側的點選取圖示。Alt + A 清選，再左鍵點一個角。",
-              "看不到點？先找 3D 視窗頂列右側的兩個重疊圓，打開 Show Overlays（顯示疊加）。也可在本步 N 側欄按「開啟 Blender 疊加顯示」。"],
+              "看不到點？先找 3D 視窗頂列右側的兩個重疊圓，打開 Show Overlays（繁中：顯示疊層）。也可在本步 N 側欄按「開啟 Blender 疊層」。"],
              ["Tab → 上排 1", "Show Overlays（重疊雙圓）"], ["只留一個頂點亮起。小鍵盤 1 是切到正視，不是頂點選取。"]),
     exercise("邊：選取一條邊", "邊連接兩個頂點，是做環切的起點。", "select_edge",
              ["留在 Edit Mode（編輯模式）。上排 2 或頂列左側的邊圖示切到邊選取，Alt + A 清選。",
@@ -184,11 +184,11 @@ REPAIR_STEPS = (
              ["A", "F3 → Merge by Distance"], ["若整顆方塊合成一點，復原並改選 Merge by Distance。"]),
     exercise("辨認一個反向面", "法線代表面朝向，反轉一面會破壞外殼的一致性。", "repair_flipped",
              ["按 Alt + A 清選，只選一面，再按 Alt + N 選 Flip（翻轉）。",
-              "3D 視窗頂列右側，先開兩個重疊圓；點旁邊的小箭頭 → Geometry（幾何）→ Face Orientation（面朝向）。這是一般 Overlays 選單，不是網格圖示的選單。"],
+              "3D 視窗頂列右側，先開兩個重疊圓；點旁邊的小箭頭 → 「視圖疊層（Viewport Overlays）」→「幾何」→「面向（Face Orientation）」。不要選旁邊的網格圖示。"],
              ["Alt + N → Flip"], ["只翻一面，不要全選翻轉。"]),
     exercise("重算法線並驗收", "讓封閉外殼的六個面都朝外。", "repair_final",
              ["在編輯模式按 A 全選，再按 Shift + N 重算外側。",
-              "若有開 Face Orientation，觀察原本朝外卻標紅的面；修好後可從一般 Overlays 的 Geometry 關掉它。再按「完成最後檢查」。"],
+              "若已勾「面向（Face Orientation）」，觀察原本朝外卻標紅的面。修好後，可到「視圖疊層 → 幾何」取消勾選。再按「完成最後檢查」。"],
              ["A", "Shift + N"], ["用 Alt + N 選單也可找到 Recalculate Outside；不要選 Inside。"]),
 )
 
@@ -203,11 +203,11 @@ MIRROR_STEPS = (
               "按 X，選 Only Faces（僅面），保留四條邊界。"],
              ["Ctrl + Numpad 3", "X → Only Faces"], ["沒有數字小鍵盤：View → Viewpoint → Left。", "只刪 X = 0，不要刪 X = 1 的外側面。"]),
     exercise("加上 X 鏡射並合併中線", "保留一半作為編輯來源，讓修改器生成另一半。", "mirror_live",
-             ["Tab 回 Object Mode（物件模式），選剛修好的半邊網格。到右側 Properties（屬性）：扳手 Modifiers（修改器）→ Add Modifier（新增修改器）→ Generate（生成）→ Mirror（鏡像）。",
+             ["Tab 回 Object Mode（Blender 繁中：物體模式），選剛修好的半邊網格。到右側 Properties（屬性）：扳手 Modifiers（修改器）→ Add Modifier（新增修改器）→ Generate（生成）→ Mirror（鏡像）。",
               "如果右側扳手頁不在眼前，可以按教練的「切到右側修改器頁」。這只切分頁；仍需自己選 Mirror。",
               "只勾 X 軸，勾選 Merge（合併），不要按 Apply（套用）。"],
              ["Tab 回物件模式", "扳手 → 新增修改器 → 生成 → 鏡像"],
-             ["也可把滑鼠放進 3D 視窗再按 F3，英文搜 Mirror、繁中搜「鏡像」；選「新增修改器」下的項目，不要選變換鏡像。找不到就用扳手選單內的搜尋。",
+             ["也可把滑鼠放進 3D 視窗再按 F3，英文搜 Mirror、繁中搜「鏡像」；辨認「物體 → 修改器 → 新增修改器 → 生成 → 鏡像」，不要選 X 全域等變換項目。找不到就用扳手選單內的搜尋。",
               "兩側看似正常卻未通過：先確認只有 X 軸及 Merge 開啟，沒有套用修改器。"]),
 )
 

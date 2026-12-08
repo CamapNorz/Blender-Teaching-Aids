@@ -14,13 +14,13 @@ from .properties import lesson_id, lesson_state
 
 DURATION=18.0
 OVERLAY_TARGETS={
-    "select_vertex":("GENERAL","重疊雙圓","Show Overlays"),
-    "select_edge":("GENERAL","重疊雙圓","Show Overlays"),
+    "select_vertex":("GENERAL","重疊雙圓","顯示疊層（Show Overlays）"),
+    "select_edge":("GENERAL","重疊雙圓","顯示疊層（Show Overlays）"),
     "select_face":("EDIT_FACES","重疊雙圓，再找旁邊的網格圖示","Mesh Edit Mode Overlays → Faces / Center"),
     "select_top":("EDIT_FACES","重疊雙圓，再找旁邊的網格圖示","Mesh Edit Mode Overlays → Faces / Center"),
-    "repair_flipped":("FACE_ORIENTATION","重疊雙圓旁的小箭頭","Geometry → Face Orientation"),
-    "knob_shape":("FACE_ORIENTATION","重疊雙圓旁的小箭頭","Geometry → Face Orientation"),
-    "repair_final":("FACE_ORIENTATION","重疊雙圓旁的小箭頭","Geometry → Face Orientation"),
+    "repair_flipped":("FACE_ORIENTATION","重疊雙圓旁的小箭頭","視圖疊層 → 幾何 → 面向（Face Orientation）"),
+    "knob_shape":("FACE_ORIENTATION","重疊雙圓旁的小箭頭","視圖疊層 → 幾何 → 面向（Face Orientation）"),
+    "repair_final":("FACE_ORIENTATION","重疊雙圓旁的小箭頭","視圖疊層 → 幾何 → 面向（Face Orientation）"),
     "sculpt_mask":("SCULPT_MASK","重疊雙圓旁的雕刻圖示","Sculpt Mode Overlays → Mask"),
     "sculpt_notch":("SCULPT_MASK","重疊雙圓旁的雕刻圖示","Sculpt Mode Overlays → Mask"),
     "warm_snap":("CURSOR","重疊雙圓旁的小箭頭","Guides → 3D Cursor"),

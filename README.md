@@ -4,13 +4,13 @@
 
 ## 下載與安裝
 
-**[直接下載 v0.66.0 安裝 ZIP](https://raw.githubusercontent.com/CamapNorz/Blender-Teaching-Aids/main/downloads/blender_tutor-0.66.0.zip)**
+**[直接下載 v0.67.0 安裝 ZIP](https://raw.githubusercontent.com/CamapNorz/Blender-Teaching-Aids/main/downloads/blender_tutor-0.67.0.zip)**
 
 需要 **Blender 5.2 或更新版本**。已在 Linux 版 Blender 5.2.0 LTS 與 5.3.0 驗證安裝及背景測試。v0.50 修正 5.2 在幾何節點陣列與實體化課程讀錯實例位置的問題。
 
 [新手快速開始](docs/新手快速開始.md)：安裝、選課、桌腳尺寸、浮卡與 XP。
 
-1. 下載 `blender_tutor-0.66.0.zip`，**不要解壓縮**。別選 GitHub 的「Code → Download ZIP」，那是整個原始碼專案。
+1. 下載 `blender_tutor-0.67.0.zip`，**不要解壓縮**。別選 GitHub 的「Code → Download ZIP」，那是整個原始碼專案。
 2. 開啟 Blender，選 **編輯 → 偏好設定 → 取得擴充功能**（或「附加元件」）。
 3. 用右上方選單選 **從磁碟安裝（Install from Disk…）**，指定剛下載的 ZIP。若未啟用，到「附加元件」搜尋並勾選「Blender 建模教練」。
 
@@ -23,7 +23,7 @@
 
 進度跟著 `.blend` 存檔。切課不清除其他課進度；重設課程也不會刪除場景物件。部分課程會請你指定練習物件；請用新建的模型，不要拿正式作品當測試。教練能量測網格與修改器的結果；像比例美感、UV 拉伸是否可接受等，仍要由你目視判斷。
 
-找不到 Overlays？請看 3D 視窗右上角兩個重疊圓形與旁邊的箭頭。第二課可直接按面板上的「開啟 Blender 疊加顯示」；編輯模式的面與中心點另有按鈕。這是 Blender 原生顯示，與建模教練的視窗教學卡不同。
+找不到 Overlays（視圖疊層）？請看 3D 視窗右上角兩個重疊圓形與旁邊的箭頭；繁中介面的面朝向選項在「視圖疊層 → 幾何 → 面向」。第二課可直接按面板上的「開啟 Blender 疊加顯示」；編輯模式的面與中心點另有按鈕。這是 Blender 原生顯示，與建模教練的視窗教學卡不同。
 
 Overlays 或修改器相關步驟按「提示」，會短暫標出 3D 視窗標頭或屬性編輯器區域，並在側欄畫出該找的圖示。不會代點，也不畫猜測的原生按鈕位置。
 

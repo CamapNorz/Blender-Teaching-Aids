@@ -6,10 +6,10 @@ from bpy.types import Operator
 
 # (button text, status label, required context mode, enabled overlay fields)
 OPTIONS = {
-    "GENERAL": ("開啟 Blender 疊加顯示", "Blender 疊加已開", None, ()),
+    "GENERAL": ("開啟 Blender 疊層", "Blender 疊層已開", None, ()),
     "EDIT_FACES": ("顯示網格面與中心點", "面與中心點選項已開", "EDIT_MESH",
                    ("show_faces", "show_face_center")),
-    "FACE_ORIENTATION": ("顯示面朝向", "面朝向已開", None, ("show_face_orientation",)),
+    "FACE_ORIENTATION": ("開啟面向色彩", "面向色彩已開", None, ("show_face_orientation",)),
     "STATISTICS": ("顯示統計數字", "統計已開", None, ("show_stats",)),
     "SCULPT_MASK": ("顯示雕刻遮罩", "遮罩顯示已開", "SCULPT", ("show_sculpt_mask",)),
     "CURSOR": ("顯示 3D 游標", "3D 游標顯示已開", None, ("show_cursor",)),

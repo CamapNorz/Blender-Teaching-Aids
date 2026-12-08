@@ -54,7 +54,7 @@ TOPICS = {
         "Shift + N 找不到時：Mesh（網格）→ Normals（法線）→ Recalculate Outside。",
         "Shift + N 重算朝外；Alt + N 開的是法線選單，不會替你選重算朝外。",
         "Mesh（網格）→ Normals（法線）→ Recalculate Outside（重算外側），或在英文介面 F3 搜相同名稱。",
-        "先確認不是 Object Mode、不小心選到 Recalculate Inside，或只修了部分面。要看顏色是另一個功能：Overlays → Geometry → Face Orientation。"),
+        "先確認不是 Object Mode、不小心選到 Recalculate Inside，或只修了部分面。要看顏色是另一個功能：視圖疊層（Viewport Overlays）→ 幾何 → 面向（Face Orientation）。"),
     "UNDO": Topic(
         "取消或復原 / Cancel & Undo", "游標放在你剛操作的編輯器；文字欄位還在輸入時先結束輸入。",
         "還沒確認按 Esc；做完才發現錯，用 Ctrl + Z 或 Edit → Undo。",

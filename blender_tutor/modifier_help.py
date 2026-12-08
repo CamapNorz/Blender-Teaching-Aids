@@ -21,7 +21,7 @@ class Route:
 
 
 MIRROR=Route("MIRROR","Generate","生成","Mirror","鏡像",
-             "英文介面搜 Mirror；繁中可搜「鏡像」。只認「新增修改器」下的結果，不要選變換鏡像。")
+             "F3 英文搜 Mirror、繁中搜「鏡像」。認「新增修改器 → 生成」，不要選 X 全域等變換項目。")
 BEVEL=Route("BEVEL","Generate","生成","Bevel","倒角",
             "要加修改器，不是在編輯模式用 Ctrl + B 改網格。")
 SUBSURF=Route("SUBSURF","Generate","生成","Subdivision Surface","細分表面")
@@ -55,7 +55,7 @@ def target_properties(context):
         return None, "請從目標 3D 視窗操作。"
     obj=getattr(context,"active_object",None)
     if obj is None or obj.type!="MESH" or context.mode!="OBJECT":
-        return None, "先在物件模式選取練習網格。"
+        return None, "先在 Object Mode（繁中：物體模式）選取練習網格。"
     panels=[a for a in screen.areas if a.type=="PROPERTIES"]
     if len(panels)!=1:
         return None, "這個工作區沒有唯一的 Properties 編輯器，請手動找扳手或用 Object → Modifiers。"
