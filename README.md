@@ -4,11 +4,11 @@
 
 ## 下載與安裝
 
-**[直接下載 v0.15.0 安裝 ZIP](https://raw.githubusercontent.com/CamapNorz/Blender-Teaching-Aids/main/downloads/blender_tutor-0.15.0.zip)**
+**[直接下載 v0.16.0 安裝 ZIP](https://raw.githubusercontent.com/CamapNorz/Blender-Teaching-Aids/main/downloads/blender_tutor-0.16.0.zip)**
 
 需要 **Blender 5.2 或更新版本**。本版安裝與課程背景測試使用 Blender 5.3.0。
 
-1. 下載 `blender_tutor-0.15.0.zip`，**不要解壓縮**。別選 GitHub 的「Code → Download ZIP」，那是整個原始碼專案。
+1. 下載 `blender_tutor-0.16.0.zip`，**不要解壓縮**。別選 GitHub 的「Code → Download ZIP」，那是整個原始碼專案。
 2. 開啟 Blender，選 **編輯 → 偏好設定 → 取得擴充功能**（或「附加元件」）。
 3. 用右上方選單選 **從磁碟安裝（Install from Disk…）**，指定剛下載的 ZIP。若未啟用，到「附加元件」搜尋並勾選「Blender 建模教練」。
 
@@ -20,6 +20,10 @@
 4. 依面板提示操作，再按 **檢查並繼續**。如果找不到分頁，先確認滑鼠位於 3D 視窗、擴充功能已啟用，而且沒裝成只有桌子課的舊版。
 
 進度跟著 `.blend` 存檔。切課不清除其他課進度；重設課程也不會刪除場景物件。部分課程會請你指定練習物件；請用新建的模型，不要拿正式作品當測試。教練能量測網格與修改器的結果；像比例美感、UV 拉伸是否可接受等，仍要由你目視判斷。
+
+## 練習經驗值（XP）
+
+首次通過可驗證步驟獲得 10 XP，整堂課的實作驗收都完成再得 25 XP；每 100 XP 升一級。點提示、失敗、重設或換檔重複通過都不會刷分。XP 只存於本機 Blender 設定檔，不需登入、沒有排行榜、不限制選課。在附加元件偏好設定可關閉。舊 .blend 進度保留，但不自動回補 XP。
 
 ## 25 堂課，十二個主題
 

@@ -9,6 +9,7 @@ from .exercise_checks import check_exercise
 from .lessons import LESSONS, get_steps
 from .properties import lesson_id, lesson_state
 from .validators import validate
+from .xp import announce, award_verified, clear_notice
 
 
 def _state(context):
@@ -43,6 +44,7 @@ class BT_OT_start_lesson(Operator):
         key = self.lesson_key or lesson_id(scene)
         if key not in LESSONS:
             return {"CANCELLED"}
+        clear_notice()
         scene.bt_active_lesson = key
         scene.bt_catalog_track = track_for(key)
         state = _state(context)
@@ -81,6 +83,7 @@ class BT_OT_check_step(Operator):
         state.feedback = result.message
         state.feedback_kind = "SUCCESS" if result.ok else "ERROR"
         if not result.ok:
+            clear_notice()
             state.inspection_step = index
             state.inspection_reason = result.message
             state.inspection_actual = result.actual
@@ -117,6 +120,9 @@ class BT_OT_check_step(Operator):
             state.completed = True
         else:
             state.step_index = index + 1
+        reward = announce(context.scene, key, award_verified(key, step.validator))
+        if reward:
+            self.report({"INFO"}, reward)
         _redraw_viewports(context)
         return {"FINISHED"}
 
@@ -150,6 +156,7 @@ class BT_OT_previous_step(Operator):
 
     def execute(self, context):
         state = _state(context)
+        clear_notice()
         state.step_index = max(0, state.step_index - 1)
         state.hint_level = 0
         _clear_inspection(state)
@@ -176,6 +183,7 @@ class BT_OT_go_to_step(Operator):
             self.report({"WARNING"}, "請先完成前面的步驟。")
             return {"CANCELLED"}
         if self.step_index != state.step_index:
+            clear_notice()
             _clear_inspection(state)
             state.feedback = ""
             state.feedback_kind = "INFO"
@@ -215,6 +223,7 @@ class BT_OT_reset_lesson(Operator):
 
     def execute(self, context):
         state = _state(context)
+        clear_notice()
         state.started = False
         state.completed = False
         state.overlay_visible = True

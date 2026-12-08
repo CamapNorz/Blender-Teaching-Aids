@@ -10,6 +10,7 @@ from bpy.types import Panel
 from .catalog import TRACKS
 from .lessons import COURSE_ORDER, LESSONS, get_steps
 from .properties import lesson_id, lesson_state
+from . import xp
 
 
 def _wrapped_labels(layout, text: str, width: int = 34, icon: str = "NONE"):
@@ -57,6 +58,37 @@ def _draw_feedback(layout, state, step, width):
                  if state.feedback_kind == "HINT" else "檢查結果")
         box.label(text=label, icon=_feedback_icon(state.feedback_kind))
         _wrapped_labels(box, state.feedback, width)
+
+
+def _draw_xp(layout, scene, state, key, step, width):
+    stats = xp.profile()
+    if stats.status == "disabled":
+        return
+    box = layout.box()
+    notice = xp.recent_notice(scene, key)
+    if notice:
+        _wrapped_labels(box, notice, width, icon="INFO")
+    if stats.status != "ok":
+        if not notice:
+            _wrapped_labels(box, "本機 XP 目前無法讀取；可照常練習。", width, icon="INFO")
+        return
+    box.label(text=f"等級 {stats.level}　・　{stats.points} XP")
+    box.progress(factor=stats.in_level/xp.LEVEL_XP, type="BAR",
+                 text=f"距下一級 {stats.to_next} XP")
+    if not state.started:
+        _wrapped_labels(box, "第一次通過實作可得 10 XP；錯誤和提示不扣分。", width)
+    elif state.completed and xp.lesson_id(key) in stats.keys:
+        _wrapped_labels(box, "本課已領完課 XP；複習可強化技巧。", width)
+    else:
+        reward_id = xp.step_id(key, step.validator)
+        if reward_id is None:
+            advice = "這一步是準備；進到實作再開始累積。"
+        elif reward_id in stats.keys:
+            advice = ("複習不重複給分。若是舊進度，可重驗還沒記到的步驟。"
+                      if state.completed else "這一步已記 XP，仍能重新檢查。")
+        else:
+            advice = f"這一步首次通過可得 {xp.STEP_XP} XP。"
+        _wrapped_labels(box, advice, width)
 
 
 def draw_header_controls(self, context):
@@ -142,6 +174,8 @@ class BT_PT_lesson(Panel):
             if context.scene.bt_catalog_track != "WARM":
                 button = picker.operator("bt.start_lesson", text="從建模暖身開始", icon="PLAY")
                 button.lesson_key = "warmup_dimensions"
+        current = steps[min(state.step_index, len(steps) - 1)]
+        _draw_xp(layout, context.scene, state, key, current, wrap_width)
         if not state.started:
             intro = layout.box()
             intro.label(text="從零開始做出第一件作品", icon="OUTLINER_OB_MESH")
