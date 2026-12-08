@@ -10,7 +10,7 @@ from bpy.types import Panel
 from .catalog import TRACKS
 from .lessons import COURSE_ORDER, LESSONS, get_steps
 from .properties import lesson_id, lesson_state
-from . import shortcut_help, viewport_tools, xp
+from . import modifier_help, shortcut_help, viewport_tools, xp
 
 
 def _wrapped_labels(layout, text: str, width: int = 34, icon: str = "NONE"):
@@ -99,6 +99,28 @@ def _draw_shortcut_link(layout, validator, width):
     guide.topic = topic
 
 
+def _draw_modifier_route(layout, context, validator, width):
+    route=modifier_help.STEP_ROUTES.get(validator)
+    if route is None:
+        return
+    box=layout.box()
+    box.label(text="找不到修改器？",icon="MODIFIER")
+    _wrapped_labels(box, "物件模式選網格；右側屬性（Properties）的扳手頁。", width)
+    _wrapped_labels(box, route.path, width)
+    if route.note:
+        _wrapped_labels(box, route.note, width)
+    props, error=modifier_help.target_properties(context)
+    if props:
+        row=box.row()
+        is_open=props.spaces.active.context=="MODIFIER"
+        row.enabled=not is_open
+        row.operator("bt.show_modifier_tab",text="已在修改器頁" if is_open else "切到右側修改器頁",
+                     icon="CHECKMARK" if is_open else "MODIFIER")
+    elif getattr(context,"mode",None):
+        _wrapped_labels(box,error,width)
+    _wrapped_labels(box, "在「新增修改器」裡直接搜尋名稱，比 3D 視窗 F3 更容易分辨。", width)
+
+
 def _draw_native_overlays(layout, context, course, validator, width):
     basic = course == "mesh_basics"
     options = []
@@ -139,6 +161,47 @@ def _draw_native_overlays(layout, context, course, validator, width):
             _wrapped_labels(box,error,width)
 
 
+def _draw_primary_check(layout, state, steps):
+    row=layout.row()
+    row.scale_y=1.55
+    text="完成最後檢查" if state.step_index==len(steps)-1 else "檢查並繼續"
+    row.operator("bt.check_step",text=text,icon="CHECKMARK")
+
+
+def _draw_secondary_actions(layout, state, step):
+    row=layout.row(align=True)
+    previous=row.row(align=True)
+    previous.enabled=state.step_index>0
+    previous.operator("bt.previous_step",text="上一步",icon="BACK")
+    _hint_button(row,state,step)
+
+
+def _draw_course_picker(layout, context, key, state, width):
+    picker=layout.box()
+    picker.label(text="課程選單",icon="BOOKMARKS")
+    picker.prop(context.scene,"bt_catalog_track",text="學習路線")
+    track=TRACKS[context.scene.bt_catalog_track]
+    _wrapped_labels(picker,track[1],width)
+    for course in track[2]:
+        lesson=LESSONS[course]
+        progress=lesson_state(context.scene,course)
+        count=sum(bool(progress.step_done[n]) for n in range(len(lesson["steps"])))
+        action="複習" if progress.completed else ("繼續" if progress.started else "開始")
+        mark="CHECKMARK" if progress.completed else "PLAY"
+        button=picker.operator("bt.start_lesson",text=f"{action}：{lesson['short']}",
+                               depress=course==key and state.started,icon=mark)
+        button.lesson_key=course
+        if progress.started:
+            picker.label(text=f"已完成 {count}/{len(lesson['steps'])} 步")
+    if state.started:
+        _wrapped_labels(picker,f"目前：{LESSONS[key]['short']}（只瀏覽不會切換）",width)
+    else:
+        _wrapped_labels(picker,"第一次用 Blender？先暖身，再做桌子。",width)
+        if context.scene.bt_catalog_track!="WARM":
+            button=picker.operator("bt.start_lesson",text="從建模暖身開始",icon="PLAY")
+            button.lesson_key="warmup_dimensions"
+
+
 def draw_header_controls(self, context):
     if not hasattr(context.scene, "bt_lesson"):
         return
@@ -168,22 +231,15 @@ class BT_PT_quick_controls(Panel):
         step = steps[min(state.step_index, len(steps) - 1)]
 
         layout.label(text=f"步驟 {state.step_index + 1} / {len(steps)}　{step.title}", icon="MOD_BUILD")
-        _wrapped_labels(layout, step.goal, 30)
-        layout.separator()
-
-        layout.operator("bt.check_step", text="檢查並繼續", icon="CHECKMARK")
-        row = layout.row(align=True)
-        previous = row.row(align=True)
-        previous.enabled = state.step_index > 0
-        previous.operator("bt.previous_step", text="上一步", icon="BACK")
-        _hint_button(row, state, step)
+        _draw_primary_check(layout,state,steps)
+        _draw_feedback(layout,state,step,30)
+        _draw_secondary_actions(layout,state,step)
+        _wrapped_labels(layout,step.goal,30)
         layout.operator(
             "bt.toggle_overlay",
             text="隱藏視窗教學卡" if state.overlay_visible else "顯示視窗教學卡",
             icon="HIDE_OFF" if state.overlay_visible else "HIDE_ON",
         )
-
-        _draw_feedback(layout, state, step, 30)
 
 
 class BT_PT_lesson(Panel):
@@ -200,31 +256,10 @@ class BT_PT_lesson(Panel):
         wrap_width = _panel_wrap_width(context)
 
         key = lesson_id(context.scene)
-        picker = layout.box()
-        picker.label(text="課程選單", icon="BOOKMARKS")
-        picker.prop(context.scene, "bt_catalog_track", text="學習路線")
-        track = TRACKS[context.scene.bt_catalog_track]
-        _wrapped_labels(picker, track[1], wrap_width)
-        for course in track[2]:
-            lesson = LESSONS[course]
-            progress = lesson_state(context.scene, course)
-            count = sum(1 for n in range(len(lesson["steps"])) if progress.step_done[n])
-            action = "複習" if progress.completed else ("繼續" if progress.started else "開始")
-            mark = "CHECKMARK" if progress.completed else "PLAY"
-            button = picker.operator("bt.start_lesson", text=f"{action}：{lesson['short']}", depress=course==key and state.started, icon=mark)
-            button.lesson_key = course
-            if progress.started:
-                picker.label(text=f"已完成 {count}/{len(lesson['steps'])} 步")
-        if state.started:
-            _wrapped_labels(picker, f"目前：{LESSONS[key]['short']}（只瀏覽不會切換）", wrap_width)
-        else:
-            _wrapped_labels(picker, "第一次用 Blender？先暖身，再做桌子。", wrap_width)
-            if context.scene.bt_catalog_track != "WARM":
-                button = picker.operator("bt.start_lesson", text="從建模暖身開始", icon="PLAY")
-                button.lesson_key = "warmup_dimensions"
-        current = steps[min(state.step_index, len(steps) - 1)]
-        _draw_xp(layout, context.scene, state, key, current, wrap_width)
+        current=steps[min(state.step_index,len(steps)-1)]
         if not state.started:
+            _draw_course_picker(layout,context,key,state,wrap_width)
+            _draw_xp(layout,context.scene,state,key,current,wrap_width)
             intro = layout.box()
             intro.label(text="從零開始做出第一件作品", icon="OUTLINER_OB_MESH")
             _wrapped_labels(intro, "選上方課程開始；不會清空或自動改造你的場景。", wrap_width)
@@ -240,22 +275,22 @@ class BT_PT_lesson(Panel):
         step = steps[min(state.step_index, len(steps) - 1)]
         completed_count = sum(1 for index in range(len(steps)) if state.step_done[index])
 
-        header = layout.column(align=True)
-        header.label(text=lesson["title"], icon="MOD_BUILD")
-        header.label(text=f"進度 {completed_count} / {len(steps)}　目前步驟 {state.step_index + 1}")
-        progress = header.row()
-        progress.progress(
-            factor=completed_count / len(steps),
-            type="BAR",
-            text="已完成" if state.completed else f"{round(completed_count / len(steps) * 100)}%",
-        )
+        header=layout.box()
+        _wrapped_labels(header, lesson["title"], wrap_width, icon="MOD_BUILD")
+        _wrapped_labels(header, f"{state.step_index + 1}/{len(steps)}　{step.title}", wrap_width,
+                        icon="CHECKBOX_HLT" if state.step_done[state.step_index] else "DOT")
+        _draw_primary_check(header,state,steps)
+        _draw_feedback(header,state,step,wrap_width)
+        progress=header.row()
+        progress.progress(factor=completed_count/len(steps),type="BAR",
+                          text="已完成" if state.completed else f"進度 {completed_count}/{len(steps)}")
+        _draw_secondary_actions(header,state,step)
 
-        layout.separator()
-        task = layout.box()
+        task=layout.box()
+        _wrapped_labels(task,step.goal,wrap_width)
+        _draw_modifier_route(task, context, step.validator, wrap_width)
         if state.target is not None:
-            _wrapped_labels(task, f"練習網格：{state.target.name}", wrap_width)
-        task.label(text=step.title, icon="CHECKBOX_HLT" if state.step_done[state.step_index] else "DOT")
-        _wrapped_labels(task, step.goal, wrap_width)
+            _wrapped_labels(task,f"練習網格：{state.target.name}",wrap_width)
         overlay_row = task.row(align=True)
         overlay_row.operator(
             "bt.toggle_overlay",
@@ -277,16 +312,8 @@ class BT_PT_lesson(Panel):
 
         _draw_shortcut_link(task, step.validator, wrap_width)
         _draw_native_overlays(layout, context, key, step.validator, wrap_width)
-        _draw_feedback(layout, state, step, wrap_width)
-
-        actions = layout.column(align=True)
-        check_text = "完成最後檢查" if state.step_index == len(steps) - 1 else "檢查並繼續"
-        actions.operator("bt.check_step", text=check_text, icon="CHECKMARK")
-        row = actions.row(align=True)
-        previous = row.row(align=True)
-        previous.enabled = state.step_index > 0
-        previous.operator("bt.previous_step", text="上一步", icon="BACK")
-        _hint_button(row, state, step)
+        _draw_xp(layout,context.scene,state,key,current,wrap_width)
+        _draw_course_picker(layout,context,key,state,wrap_width)
 
         layout.separator()
         if state.completed:

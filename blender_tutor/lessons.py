@@ -87,10 +87,10 @@ TABLE_STEPS: tuple[LessonStep, ...] = (
         title="為桌面加入倒角",
         goal="用非破壞方式讓桌面邊緣不再完全銳利。",
         instructions=(
-            "選取桌面，在 Modifiers 中加入 Bevel Modifier。",
+            "在物件模式選桌面，到 Properties（屬性）的扳手頁：Add Modifier（新增修改器）→ Generate（生成）→ Bevel（倒角）。",
             "將 Amount 設為約 0.05，Segments 設為 2 或 3。",
         ),
-        shortcuts=("F3 搜尋 Bevel", "Amount 約 0.05"),
+        shortcuts=("扳手 → 新增修改器 → Bevel", "Amount 約 0.05"),
         hints=(
             "Modifiers 是右側 Properties 中的扳手圖示。",
             "如果倒角寬度不平均，回到前一步確認 Scale 已套用。",
@@ -202,9 +202,12 @@ MIRROR_STEPS = (
               "按 X，選 Only Faces（僅面），保留四條邊界。"],
              ["Ctrl + Numpad 3", "X → Only Faces"], ["沒有數字小鍵盤：View → Viewpoint → Left。", "只刪 X = 0，不要刪 X = 1 的外側面。"]),
     exercise("加上 X 鏡射並合併中線", "保留一半作為編輯來源，讓修改器生成另一半。", "mirror_live",
-             ["Tab 回物件模式，用 F3 搜尋 Add Mirror Modifier，或在扳手頁新增 Mirror。",
+             ["Tab 回 Object Mode（物件模式），選剛修好的半邊網格。到右側 Properties（屬性）：扳手 Modifiers（修改器）→ Add Modifier（新增修改器）→ Generate（生成）→ Mirror（鏡像）。",
+              "如果右側扳手頁不在眼前，可以按教練的「切到右側修改器頁」。這只切分頁；仍需自己選 Mirror。",
               "只勾 X 軸，勾選 Merge（合併），不要按 Apply（套用）。"],
-             ["Tab", "F3 → Add Mirror Modifier"], ["兩側看起來一樣但未過關時，先確認 Merge 有開。", "如果已套用修改器，復原；本題要驗證可隨時編輯的一半。"]),
+             ["Tab 回物件模式", "扳手 → 新增修改器 → 生成 → 鏡像"],
+             ["也可把滑鼠放進 3D 視窗再按 F3，英文搜 Mirror、繁中搜「鏡像」；選「新增修改器」下的項目，不要選變換鏡像。找不到就用扳手選單內的搜尋。",
+              "兩側看似正常卻未通過：先確認只有 X 軸及 Merge 開啟，沒有套用修改器。"]),
 )
 
 LESSONS.update({
@@ -224,15 +227,15 @@ BEVEL_STEPS = (
               "核對 Scale 變成 1、1、1，Dimensions 仍是 4、2、2。"],
              ["Ctrl + A → Scale"], ["不要手動把 Scale 的 X 改回 1，那會把長方體縮回去。"]),
     exercise("用修改器倒角", "檢查計算後的邊真的變圓，原始方塊仍只有六面。", "block_bevel",
-             ["加 Bevel Modifier（倒角修改器）。Affect 用 Edges，Width Type 用 Offset。",
+             ["物件模式選積木，扳手 → Add Modifier → Generate → Bevel（倒角）。Affect 用 Edges，Width Type 用 Offset。",
               "Amount 設 0.12，Segments 設 3。保留修改器，不要按 Apply。"],
-             ["F3 → Add Bevel Modifier"], ["到扳手頁找 Bevel，不是編輯模式的 Ctrl + B。", "若使用 Angle 限制，保持預設 30°；Limit Method 設 None 也可。"]),
+             ["扳手 → 生成 → Bevel"], ["到扳手頁找 Bevel，不是編輯模式的 Ctrl + B。", "若使用 Angle 限制，保持預設 30°；Limit Method 設 None 也可。"]),
 )
 
 SUBDIV_STEPS = (
     _READY,
     exercise("先看沒有支撐邊的圓化", "同一顆立方體，Catmull-Clark 會平滑稜角，簡單細分不會。", "subdiv_round",
-             ["在物件模式加 Subdivision Surface 修改器，模式選 Catmull-Clark。",
+             ["在物件模式選立方體，扳手 → Add Modifier → Generate → Subdivision Surface（細分表面），選 Catmull-Clark。",
               "Viewport Levels 設 2。旋轉視角看立方體稜角收縮，不要套用修改器。"],
              ["Ctrl + 2", "Catmull-Clark"], ["也可用扳手頁 Add Modifier 新增，別選 Simple 或只調 Render Levels。"]),
     exercise("在控制網格加入窄支撐邊", "保持同一個細分層級，讓密集的邊限制平滑。", "subdiv_support",
@@ -263,7 +266,7 @@ PANEL_STEPS=(
     exercise("以差集開出通孔", "保留原始板、圓柱與可回頭修改的 Boolean。", "panel_difference",
              ["重新選取面板，加 Boolean。選 Difference（差集）、Exact，把 Object 指向剛做的圓柱。",
               "在 Outliner 只把圓柱的眼睛關掉，不要刪除；從正面和反面查看圓孔，再確認。"],
-             ["F3 → Add Boolean Modifier", "Difference → Exact"],
+             ["扳手 → 生成 → Boolean（布林）", "Difference → Exact"],
              ["如果看到整顆圓柱，可用 Outliner 眼睛把圓柱隱藏。", "如果前面像凹槽但背面沒穿出，圓柱可能太短或移偏了。"]),
 )
 
@@ -354,11 +357,11 @@ CURVE_ARRAY_STEPS=(
               "在編輯模式全選，依序 S X 0.07、S Y 0.19、S Z 0.19，各自 Enter，再 Tab 回物件模式。"],
              ["S X 0.07","S Y 0.19","S Z 0.19"],["尺寸應約 0.14 × 0.38 × 0.38。不要在物件模式搬動標記或線材。"]),
     exercise("先排五個直線標記", "陣列先產生沿 X 的獨立齊距標記。","repeat_array",
-             ["在標記加 Array（陣列）。Count 5、關閉 Relative Offset、開啟 Constant Offset。",
+             ["物件模式選標記，扳手 → Add Modifier → Generate → Array (Legacy)（陣列 (舊版)）。本課不用同名的幾何節點 Array。Count 5、關閉 Relative Offset、開啟 Constant Offset。",
               "Constant Offset 設 X 1.45、Y 0、Z 0，Merge 保留關閉。"],
-             ["F3 → Add Array Modifier","Count 5"],["查看仍然只有一個基礎網格，另外四個是陣列產生。"]),
+             ["扳手 → 生成 → Array (Legacy)","Count 5"],["查看仍然只有一個基礎網格，另外四個是陣列產生。"]),
     exercise("用 Curve 讓標記沿線轉彎", "先排，再彎；檢查計算後五個標記是否真的沿著指定路線。","repeat_deform",
-             ["在 Array 下方加入 Curve 修改器。Curve Object 選原線材，Deform Axis 選 +X。",
+             ["在舊版 Array 下方加入 Curve（扳手 → Add Modifier → Deform → Curve）。Curve Object 選原線材，Deform Axis 選 +X。",
               "保留兩個修改器，不要套用。由側面觀察標記是否反向、偏移或互相穿過。"],
              ["Array → Curve","+X"],["若標記飛出去，先查物件原點是否重合，再確認 Curve 引用的是線材而非截面圓。", "標記是概念示範；鬆緊、安裝方式需要用實際零件另外檢查。"]),
 )
@@ -400,7 +403,7 @@ RETOPO_STEPS=(
              ["Subdivide（3 cuts）","R X 90","S 0.48 → G Y -1.40"],
              ["正面 Numpad 1 應看見一片方格。投影從 Y = -1.40 向 +Y，原點不必移動。"]),
     exercise("用 Shrinkwrap 貼覆有機表面","保留可編輯四邊面網格，驗證面片真的落在表面。","retopo_project",
-             ["選方格，加 Shrinkwrap。Target 指定卵石，Wrap Method 選 Project。",
+             ["物件模式選方格，扳手 → Add Modifier → Deform → Shrinkwrap（緊縮包覆）。Target 指定卵石，Wrap Method 選 Project。",
               "Axis 只勾 Y，Direction 只勾 Positive；Limit 2、Offset 0.025、Cull Faces 保留 Off。",
               "保留修改器不套用。自行目視檢查邊界與流向；此題只是局部貼覆，不等於完整角色重拓樸。"],
              ["Shrinkwrap → Project","+Y","Limit 2 / Offset 0.025"],

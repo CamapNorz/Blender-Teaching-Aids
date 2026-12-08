@@ -157,8 +157,10 @@ def check_curves(context,state,key):
     if key=="repeat_block":
         return _yes("標記基礎網格正確，與線材原點對齊。")
     mods=[m for m in active.modifiers if m.show_viewport]
-    if not mods or not _array(mods[0]):
-        return _no("第一個修改器應是 Array：Count 5、只有 Constant Offset +X 1.45、關閉 Merge。")
+    if not mods or mods[0].type!="ARRAY":
+        return _no("第一個要用 Array (Legacy)（陣列 (舊版)）：扳手 → 新增修改器 → 生成。不要選幾何節點 Array。")
+    if not _array(mods[0]):
+        return _no("Array (Legacy)：Count 5、只有 Constant Offset +X 1.45、關閉 Merge。")
     if key=="repeat_array":
         if len(mods)!=1:
             return _no("先只保留 Array，確認直線陣列後再加 Curve。")

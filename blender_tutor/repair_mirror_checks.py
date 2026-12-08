@@ -77,7 +77,7 @@ def check_mirror(context,target,bm,key):
         return _yes("中間隔板已移除，四條中線邊保留。")
     mods=[m for m in target.modifiers if m.type=="MIRROR" and m.show_viewport]
     if len(mods)!=1 or tuple(mods[0].use_axis)!=(True,False,False):
-        return _no("需要一個啟用中的 Mirror 修改器，且只勾 X。不要套用修改器。")
+        return _no("需要啟用的 Mirror（鏡像）且只勾 X。右側扳手 → 新增修改器 → 生成 → 鏡像；不要套用。")
     if mods[0].mirror_object is not None:
         return _no("此題用物件自己的原點，請清空 Mirror Object。")
     if not mods[0].use_mirror_merge:
