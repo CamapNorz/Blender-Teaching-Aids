@@ -8,6 +8,8 @@ from math import isclose
 import bpy
 from mathutils import Vector
 
+from .table_edge_evidence import rim_evidence
+
 
 @dataclass(frozen=True)
 class ValidationResult:
@@ -246,19 +248,14 @@ def _bevel(obj, depsgraph):
         return ValidationResult(False,"桌面還沒看到啟用且有效的倒角。",
                                 "需有顯示在視窗的 Bevel 修改器，Amount 大於 0。",
                                 "看扳手與螢幕圖示；Amount 建議約 0.05。")
-    if depsgraph is not None:
-        # On this small learning block, processing must add real geometry.
-        evaluated=obj.evaluated_get(depsgraph)
-        mesh=evaluated.to_mesh()
-        try:
-            if mesh is None or len(mesh.vertices)<=len(obj.data.vertices):
-                return ValidationResult(False,"Bevel 有設定，但實際可見網格沒有增加頂點。",
-                                        f"Amount {mod.width:.3f}，Segments {mod.segments}。",
-                                        "檢查作用範圍。初學可用 Affect Edges、Limit Method 選 None，再試小 Amount。")
-        finally:
-            if mesh is not None:
-                evaluated.to_mesh_clear()
-    return ValidationResult(True,"桌面保留啟用的倒角。", f"Amount {mod.width:.3f}，Segments {mod.segments}。",subject=obj)
+    graph=depsgraph or bpy.context.evaluated_depsgraph_get()
+    evidence=rim_evidence(obj,graph)
+    if evidence is None:
+        return ValidationResult(False,"Bevel 有設定，但沒有量到桌面外緣真的被倒角。",
+                                f"Amount {mod.width:.3f}，Segments {mod.segments}；新增細分線不等於倒角。",
+                                "看桌面 Bevel 的 Limit Method 與權重；若沒有邊被選中，可先用 None、Amount 約 0.05，再從斜側看一圈外緣。")
+    return ValidationResult(True,"桌面保留啟用的倒角，且外緣實際形成轉折。",
+                            f"Amount {mod.width:.3f}，Segments {mod.segments}；外緣樣點離原表面約 {evidence[1]:.3f}。",subject=obj)
 
 
 def validate(scene, validator_name, *, active=None, locked=None, depsgraph=None):

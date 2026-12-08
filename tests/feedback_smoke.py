@@ -148,7 +148,7 @@ check(False,"有效的倒角")
 bevel.show_viewport=True
 bevel.limit_method="ANGLE"
 bevel.angle_limit=radians(120)
-check(False,"沒有增加頂點","0.050")
+check(False,"沒有量到桌面外緣","0.050")
 bevel.limit_method="NONE"
 check(True,"啟用的倒角")
 check(True,"都通過")

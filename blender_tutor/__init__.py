@@ -3,7 +3,7 @@
 bl_info = {
     "name": "Blender 建模教練",
     "author": "CamapNorz",
-    "version": (0, 68, 0),
+    "version": (0, 69, 0),
     "blender": (5, 2, 0),
     "location": "3D Viewport > Sidebar > 建模教練",
     "description": "在 Blender 裡一步一步完成第一件建模作品",
