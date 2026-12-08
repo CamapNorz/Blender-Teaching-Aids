@@ -10,7 +10,7 @@ from bpy.types import Panel
 from .catalog import TRACKS
 from .lessons import COURSE_ORDER, LESSONS, get_steps
 from .properties import lesson_id, lesson_state
-from . import hint_locator, modifier_help, practice_scene, shortcut_help, viewport_tools, xp
+from . import hint_locator, modifier_help, practice_scene, shortcut_help, skill_map, viewport_tools, xp
 
 
 def _wrapped_labels(layout, text: str, width: int = 34, icon: str = "NONE"):
@@ -237,6 +237,8 @@ def _draw_practice(layout, context, width,hint=False):
 def _draw_course_picker(layout, context, key, state, width):
     picker=layout.box()
     picker.label(text="課程選單",icon="BOOKMARKS")
+    if hasattr(picker,"popover"):
+        picker.popover(panel=skill_map.PANEL_ID,text="技能地圖：續練與選課",icon="BOOKMARKS")
     picker.prop(context.scene,"bt_catalog_track",text="學習路線")
     track=TRACKS[context.scene.bt_catalog_track]
     _wrapped_labels(picker,track[1],width)
@@ -348,6 +350,8 @@ class BT_PT_lesson(Panel):
         progress.progress(factor=completed_count/len(steps),type="BAR",
                           text="已完成" if state.completed else f"進度 {completed_count}/{len(steps)}")
         _draw_secondary_actions(header,state,step)
+        if hasattr(header,"popover"):
+            header.popover(panel=skill_map.PANEL_ID,text="技能地圖：續練與選課",icon="BOOKMARKS")
 
         task=layout.box()
         _wrapped_labels(task,step.goal,wrap_width)

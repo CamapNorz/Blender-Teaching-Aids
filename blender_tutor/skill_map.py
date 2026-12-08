@@ -1,0 +1,197 @@
+"""Cross-course navigation: scene flags and local verified work stay separate."""
+
+from dataclasses import dataclass
+from textwrap import wrap
+
+import bpy
+from bpy.props import IntProperty
+from bpy.types import Operator, Panel
+
+from . import xp
+from .catalog import TRACKS, track_for
+from .lessons import COURSE_ORDER, LESSONS
+from .properties import lesson_id, lesson_state
+
+PANEL_ID="BT_PT_skill_map"
+PAGE_SIZE=5
+_LOCAL_NAMES={"NEW":"未練","DOING":"進行中","DONE":"已完成"}
+_FOUNDATION=tuple((*TRACKS["WARM"][2],*TRACKS["FOUND"][2]))
+
+
+@dataclass(frozen=True)
+class Course:
+    key: str
+    local: str
+    steps: int
+    step_total: int
+    verified: bool
+    verified_steps: int
+    eligible_steps: int
+
+    @property
+    def action(self):
+        return {"NEW":"開始","DOING":"繼續","DONE":"複習"}[self.local]
+
+
+@dataclass(frozen=True)
+class Map:
+    all_courses: tuple
+    matches: tuple
+    page: int
+    pages: int
+    resume: Course | None
+    recommended: Course | None
+    why_recommended: str
+    profile_status: str
+    ignore_filter: bool
+
+    @property
+    def visible(self):
+        start=(self.page-1)*PAGE_SIZE
+        return self.matches[start:start+PAGE_SIZE]
+
+
+def _course(scene,key,stats):
+    lesson=LESSONS[key]
+    state=lesson_state(scene,key)
+    size=len(lesson["steps"])
+    steps=sum(bool(state.step_done[i]) for i in range(size))
+    local="DONE" if state.completed else ("DOING" if state.started else "NEW")
+    keys=xp.required_keys(key)
+    verified=(stats.status=="ok" and xp.lesson_id(key) in stats.keys and keys.issubset(stats.keys))
+    measured=len(keys.intersection(stats.keys)) if stats.status=="ok" else 0
+    return Course(key,local,steps,size,verified,measured,len(keys))
+
+
+def build(scene,stats=None):
+    if stats is None:
+        stats=xp.profile()
+    all_courses=tuple(_course(scene,key,stats) for key in COURSE_ORDER)
+    by_key={c.key:c for c in all_courses}
+    track=TRACKS[scene.bt_catalog_track][2]
+    scoped=tuple(by_key[key] for key in track) if scene.bt_skill_scope=="TRACK" else all_courses
+    ignored=scene.bt_skill_filter=="VERIFIED" and stats.status!="ok"
+    find=scene.bt_skill_filter if not ignored else "ALL"
+    if find=="VERIFIED":
+        matches=tuple(c for c in scoped if c.verified)
+    elif find=="ALL":
+        matches=scoped
+    else:
+        matches=tuple(c for c in scoped if c.local==find)
+
+    current=by_key[lesson_id(scene)]
+    resume=(current if current.local=="DOING" else
+            next((c for c in all_courses if c.local=="DOING"),None))
+    primary=track if scene.bt_skill_scope=="TRACK" else _FOUNDATION
+    ordered=tuple(dict.fromkeys((*primary, *track, *(c.key for c in scoped))))
+    recommended=next((by_key[key] for key in ordered
+                      if by_key[key].local=="NEW" and not by_key[key].verified),None)
+    if recommended and scene.bt_skill_scope=="ALL" and recommended.key in _FOUNDATION:
+        why="先補一堂尚未練過的基礎；也可直接選其他課。"
+    elif recommended:
+        why="依你瀏覽的路線找下一個尚未練習的技能；不需要解鎖。"
+    else:
+        why="這個範圍沒有新的推薦；可複習，或換一條路線。"
+    pages=max(1,(len(matches)+PAGE_SIZE-1)//PAGE_SIZE)
+    page=max(1,min(scene.bt_skill_page,pages))
+    return Map(all_courses,matches,page,pages,resume,recommended,why,stats.status,ignored)
+
+
+def _label(layout,text,width=29,icon="NONE"):
+    for index,line in enumerate(wrap(text,width=width,break_long_words=True) or [""]):
+        layout.label(text=line,icon=icon if index==0 else "NONE")
+
+
+def _course_button(layout, course, label=None):
+    text=label or f"{course.action}：{LESSONS[course.key]['short']}"
+    op=layout.operator("bt.start_lesson",text=text,icon="CHECKMARK" if course.verified else "PLAY")
+    op.lesson_key=course.key
+
+
+class BT_OT_skill_page(Operator):
+    bl_idname="bt.skill_page"
+    bl_label="切換技能地圖頁次"
+    bl_description="只翻技能地圖，不開始或切換課程"
+
+    direction: IntProperty(default=1,min=-1,max=1)
+
+    def execute(self,context):
+        view=build(context.scene)
+        context.scene.bt_skill_page=max(1,min(view.pages,view.page+self.direction))
+        return {"FINISHED"}
+
+
+class BT_PT_skill_map(Panel):
+    bl_idname=PANEL_ID
+    bl_label="技能地圖"
+    bl_space_type="VIEW_3D"
+    bl_region_type="UI"
+    bl_category="建模教練"
+    bl_options={"DEFAULT_CLOSED"}
+    bl_ui_units_x=27
+
+    def draw(self,context):
+        scene=context.scene
+        view=build(scene)
+        layout=self.layout
+
+        summary=layout.box()
+        total=len(view.all_courses)
+        done=sum(c.local=="DONE" for c in view.all_courses)
+        summary.label(text=f"本場景完成 {done}/{total}")
+        if view.profile_status=="ok":
+            verified=sum(c.verified for c in view.all_courses)
+            summary.label(text=f"本機完整實作驗證 {verified}/{total}",icon="CHECKMARK")
+        else:
+            state="已關閉" if view.profile_status=="disabled" else "目前無法讀取"
+            summary.label(text=f"本機驗證 {state}；仍可照常選課。")
+        _label(summary,"本場景進度與跨檔的本機驗證分開；XP／等級不限制選課。")
+
+        choices=layout.box()
+        if view.resume:
+            _course_button(choices,view.resume,"續練："+LESSONS[view.resume.key]["short"])
+            _label(choices,"續練取自這個場景的課程進度。")
+        if view.recommended:
+            _course_button(choices,view.recommended,"推薦："+LESSONS[view.recommended.key]["short"])
+        _label(choices,view.why_recommended)
+
+        filters=layout.box()
+        filters.prop(scene,"bt_skill_scope",text="範圍")
+        if scene.bt_skill_scope=="TRACK":
+            filters.prop(scene,"bt_catalog_track",text="學習路線")
+        filters.prop(scene,"bt_skill_filter",text="進度篩選")
+        if view.ignore_filter:
+            _label(filters,"本機驗證目前不適用；暫顯示全部狀態。")
+        if not view.visible:
+            _label(layout,"這個條件沒有課程，可以換範圍或篩選。")
+        for c in view.visible:
+            box=layout.box()
+            _course_button(box,c)
+            route=TRACKS[track_for(c.key)][0]
+            _label(box,f"{route}｜本場景：{_LOCAL_NAMES[c.local]} {c.steps}/{c.step_total}")
+            if view.profile_status=="ok":
+                if c.verified:
+                    _label(box,"本機：完整實作已驗證",icon="CHECKMARK")
+                elif c.verified_steps:
+                    _label(box,f"本機：已驗證 {c.verified_steps}/{c.eligible_steps} 個計分步驟")
+                elif c.local=="DONE":
+                    _label(box,"本場景完成不等於本機驗證；可複習補記。")
+        if view.pages>1:
+            row=layout.row(align=True)
+            prev=row.row(align=True)
+            prev.enabled=view.page>1
+            prev.operator("bt.skill_page",text="上頁",icon="TRIA_LEFT").direction=-1
+            row.label(text=f"{view.page}/{view.pages} 頁")
+            nxt=row.row(align=True)
+            nxt.enabled=view.page<view.pages
+            nxt.operator("bt.skill_page",text="下頁",icon="TRIA_RIGHT").direction=1
+
+
+def register():
+    bpy.utils.register_class(BT_OT_skill_page)
+    bpy.utils.register_class(BT_PT_skill_map)
+
+
+def unregister():
+    bpy.utils.unregister_class(BT_PT_skill_map)
+    bpy.utils.unregister_class(BT_OT_skill_page)

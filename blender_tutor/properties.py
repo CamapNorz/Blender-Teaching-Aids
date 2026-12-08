@@ -39,17 +39,34 @@ def lesson_state(scene, key=None):
 CLASSES = (BT_LessonState,)
 
 
+def _map_filters_changed(scene, _context):
+    scene.bt_skill_page = 1
+
+
 def register():
     for cls in CLASSES:
         bpy.utils.register_class(cls)
     for state in LESSON_STATES.values():
         setattr(bpy.types.Scene, state, PointerProperty(type=BT_LessonState))
-    bpy.types.Scene.bt_catalog_track = EnumProperty(name="學習路線", items=TRACK_ITEMS, default="FOUND")
+    bpy.types.Scene.bt_skill_page = IntProperty(name="技能頁次",default=1,min=1,max=99)
+    bpy.types.Scene.bt_skill_scope = EnumProperty(name="範圍",items=(
+        ("ALL","全部路線","跨所有路線瀏覽",0),
+        ("TRACK","選定路線","只顯示目前瀏覽的學習路線",1),
+    ),default="TRACK",update=_map_filters_changed)
+    bpy.types.Scene.bt_skill_filter = EnumProperty(name="進度篩選",items=(
+        ("ALL","全部狀態","顯示此範圍所有課程",0),
+        ("NEW","未練（此場景）","本場景未開始，其他場景的練習仍可能有本機記錄",1),
+        ("DOING","進行中（此場景）","本場景已開始、尚未完成",2),
+        ("DONE","已完成（此場景）","按本場景的課程進度篩選",3),
+        ("VERIFIED","本機已驗證","本機實際通過完整課程檢查，不看舊場景的完成標記",4),
+    ),default="ALL",update=_map_filters_changed)
+    bpy.types.Scene.bt_catalog_track = EnumProperty(name="學習路線", items=TRACK_ITEMS, default="FOUND",
+                                                     update=_map_filters_changed)
     bpy.types.Scene.bt_active_lesson = StringProperty(name="目前課程", default="table_basics")
 
 
 def unregister():
-    for key in ("bt_catalog_track", "bt_active_lesson", *LESSON_STATES.values()):
+    for key in ("bt_catalog_track", "bt_active_lesson", "bt_skill_filter", "bt_skill_scope", "bt_skill_page", *LESSON_STATES.values()):
         if hasattr(bpy.types.Scene, key):
             delattr(bpy.types.Scene, key)
     for cls in reversed(CLASSES):
