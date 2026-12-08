@@ -84,6 +84,7 @@ line.inputs["Offset"].default_value = (.8, 0, 0)
 inst.inputs["Scale"].default_value = (1,1,1.3)
 check(False, "尺寸")
 inst.inputs["Scale"].default_value = (1,1,1)
+# Valid on Blender 5.2 and 5.3: inspect evaluated instance transforms.
 check(True, "4 個")
 count = iface.new_socket(name="Count", in_out="INPUT", socket_type="NodeSocketInt")
 count.default_value = 4

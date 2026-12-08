@@ -115,7 +115,7 @@ def _live(context, obj, amount, gap, size):
         return False
     refs = geo.instance_references()
     transforms = points.attributes.get("instance_transform")
-    if not transforms or any(
+    if not transforms or len(transforms.data)!=amount or any(
             not all(_same(row[:3], tuple(int(i == j) for j in range(3)))
                     for i, row in enumerate(v.value) if i < 3)
             for v in transforms.data):
@@ -123,7 +123,10 @@ def _live(context, obj, amount, gap, size):
     attr = points.attributes.get(".reference_index")
     if len(refs) != 1 or not attr or any(value.value != 0 for value in attr.data):
         return False
-    positions = sorted((tuple(p.co) for p in points.points))
+    # In Blender 5.2 the synthetic instance point cloud's Point.co buffer
+    # does not reliably contain placement. The evaluated instance matrix is
+    # the actual object-to-geometry transform in both Blender versions.
+    positions = sorted(tuple(item.value.translation) for item in transforms.data)
     return (hasattr(refs[0], "mesh") and all(_same(pos, (i*gap, 0, 0)) for i, pos in enumerate(positions))
             and _cube_mesh(refs[0].mesh, 1, gap, size))
 
