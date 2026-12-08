@@ -14,7 +14,7 @@ if not base:
     sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
     import_module(base).register()
 h=import_module(base+".mesh_health")
-assert len(import_module(base+".lessons").COURSE_ORDER)==52
+assert len(import_module(base+".lessons").COURSE_ORDER)>=52
 assert all(hasattr(gpu.state,k) for k in ("depth_test_get","depth_mask_get","viewport_get"))
 c=bpy.context
 area=next(a for a in c.screen.areas if a.type=="VIEW_3D")

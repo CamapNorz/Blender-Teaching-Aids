@@ -1236,5 +1236,20 @@ LESSONS["nodes_scatter"] = {
     ),
 }
 
+LESSONS["curve_trim"] = {
+    "title":"第五十一課：曲線裝飾條的漸細與滾轉",
+    "short":"曲線裝飾條：Radius 與 Tilt",
+    "steps":(
+        exercise("用控制點調半徑與傾斜，不要縮放整支裝飾條",
+                 "做一段可編輯的小裝飾條。沿同一條路徑，截面從粗變細，並逐段滾轉。用窄長或不對稱輪廓，才看得出截面的轉向。", "trim_taper_roll",
+                 ["用一條開放的 3D Bézier 做路徑，編輯模式做三點，局部 XY 平面從左往右，例如 (-3,0,0)、(0,0.8,0)、(3,0,0)。全選點，V → Automatic（自動握柄）。不要讓路徑回折。這題只量局部平面路徑，物件擺到場景其他位置沒關係。",
+                  "另做一個閉合的 2D Curve 截面，例如窄長矩形（寬 0.65、高 0.24）或低扁三角形，中心靠局部原點，別用圓。可由 Bézier Circle 開始，把四點調成長方形並用 V → Vector（向量握柄）；保留閉合。物件縮放可以先維持 1，以免截面難預測。",
+                  "選路徑，Object Data Properties（曲線資料）→ Geometry → Bevel 選 Object，再指定截面。只在路徑的 Edit Mode 選中點和末端，Alt+S 改控制點 Radius。初始值 1 時，中點可試 0.72、末端 0.46。若已改過，用 N → Item 的 Radius 輸入目標值，別再乘一次。",
+                  "仍在路徑編輯模式，Ctrl+T 調 Tilt；起點 0°、中點 +45°、末端 +90°，整體負方向也可。N → Item 可用數字確認 Tilt。從斜上及側面看截面的窄面是否逐段轉向；Tab 回物件模式選路徑按檢查。"],
+                 ["Alt+S：控制點 Radius", "Ctrl+T：控制點 Tilt", "Bevel Object 保留獨立輪廓"],
+                 ["只看到整條跟著旋轉？你可能在物件模式旋轉了路徑。只看見粗細變化沒有滾轉？先改用窄長截面，再確認各點的 Tilt 不一樣。"]),
+    ),
+}
+
 _WARMUP_ORDER = ("warmup_dimensions", "warmup_axes")
 COURSE_ORDER = _WARMUP_ORDER + tuple(key for key in LESSONS if key not in _WARMUP_ORDER)

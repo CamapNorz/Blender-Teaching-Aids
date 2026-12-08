@@ -2,6 +2,8 @@
 
 import bmesh
 
+from .trim_checks import KEY as TRIM_KEY, check_trim
+
 from .scatter_checks import KEYS as SCATTER_KEYS, check_scatter
 
 from .print_fit_checks import KEY as PRINT_FIT_KEY, check_print_fit
@@ -242,6 +244,8 @@ def check_exercise(context, state, key):
         return check_nodes(context, state, key)
     if key in ORGANIC_KEYS:
         return check_organic(context,state,key)
+    if key==TRIM_KEY:
+        return check_trim(context)
     if key in CURVE_KEYS:
         return check_curves(context,state,key)
     if key in UV_SHARED_KEYS:
