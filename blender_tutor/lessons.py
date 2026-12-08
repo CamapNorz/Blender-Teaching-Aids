@@ -1251,5 +1251,20 @@ LESSONS["curve_trim"] = {
     ),
 }
 
+LESSONS["focused_lid_rim"] = {
+    "title":"第五十二課：用權重只倒角蓋子的上緣",
+    "short":"局部倒角：上緣與接合面",
+    "steps":(
+        exercise("只讓上緣吃光，保留下緣的接合平面",
+                 "做一塊小型收納盒蓋的外形樣板。上緣倒角能接到亮邊，下緣仍保持平、直、方。這不是要求整件一起變圓。", "focused_lid_rim",
+                 ["做一塊矩形實心樣板，局部 X 約 4、Y 約 3、Z 約 0.70。確認上表面朝局部 +Z。物件模式 Ctrl+A → Scale（套用縮放）：尺寸不變，Scale 回到 1。也可直接在編輯模式縮放。",
+                  "Tab 到網格編輯模式，按主鍵盤 2 切邊選取，從斜上方選上表面外圍四條水平邊；不要一起選垂直邊或底邊。用視窗上方 Edge（邊）→ Bevel Weight（倒角權重），或把游標放在 3D 視窗按 F3 搜尋 Bevel Weight；不要選直接切網格的 Bevel Edges。拖到權重 1，或輸入 1 再 Enter。其他邊維持 0。",
+                  "回物件模式，屬性扳手 → Add Modifier → Generate → Bevel。Affect 選 Edges；Limit Method 選 Weight，Amount 可先用 0.10、Segments 2–3，保留修改器。也可以在頂點選取模式將四個上方頂點指定到單獨的 Vertex Group（頂點群組），修改器用 Limit Method: Vertex Group。",
+                  "從斜上、斜下各看一次：上面四邊有連續的亮邊，底部四邊和四角仍能貼平。選蓋子按檢查，別套用 Bevel。概念可用於接合外觀，但這題不保證真實組裝公差。"],
+                 ["選上緣四邊", "Bevel Weight 或 Vertex Group", "保留修改器，底緣不削"],
+                 ["如果底面也有亮邊，檢查是不是誤用 Angle 或把底邊權重也設成 1。只有一邊沒有效果時，切回邊選取看看那一邊的權重。"]),
+    ),
+}
+
 _WARMUP_ORDER = ("warmup_dimensions", "warmup_axes")
 COURSE_ORDER = _WARMUP_ORDER + tuple(key for key in LESSONS if key not in _WARMUP_ORDER)

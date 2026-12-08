@@ -18,6 +18,7 @@ ALIASES = {
     "crate": ("Inset", "內插", "內縮", "Extrude", "擠出"),
     "mesh_repair": ("Overlays", "疊加顯示", "Face Orientation", "面朝向", "法線", "Normals", "Merge by Distance", "依距離合併"),
     "mirror": ("Mirror Modifier", "鏡像", "鏡射", "對稱", "Clipping", "中線焊接"),
+    "focused_lid_rim": ("Bevel Weight", "Weight Limit", "Vertex Group Bevel", "局部倒角", "倒角權重", "上緣", "接合邊"),
     "bevel_block": ("Bevel Modifier", "倒角", "Apply Scale", "套用縮放"),
     "subdivision": ("Subdivision Surface", "細分曲面", "支撐線", "Support Loops"),
     "paired_panel": ("Boolean Bevel", "Modifier Order", "修改器順序", "雙孔", "孔緣", "差集倒角"),

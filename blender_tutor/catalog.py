@@ -4,7 +4,7 @@ TRACKS = {
     "WARM": ("建模前暖身", "物件與編輯模式、尺寸、軸向、吸附與樞紐", ("warmup_dimensions", "warmup_axes")),
     "FOUND": ("建模基礎", "從物件與編輯模式開始", ("table_basics","mesh_basics","crate","reference_stand","proportional_bulge","knife_score_panel")),
     "REPAIR": ("網格修復與鏡射", "修復法線、合併中線、保留需要的拓樸流向", ("mesh_repair","mirror","topology_hinge","bridge_duct","grid_fill_cap")),
-    "HARD": ("硬表面修改器", "倒角、薄殼、著色、非破壞變形與旋轉成形", ("bevel_block","subdivision","solidify_tray","shading_knob","lattice_canopy","lathe_vase")),
+    "HARD": ("硬表面修改器", "倒角、薄殼、著色、非破壞變形與旋轉成形", ("bevel_block","focused_lid_rim","subdivision","solidify_tray","shading_knob","lattice_canopy","lathe_vase")),
     "PANEL": ("功能零件與交件", "孔板、模組交件與跨檔重用", ("cable_panel","bake_panel","modular_assembly","paired_panel","collection_reuse")),
     "UV": ("UV 與貼圖準備", "展開、共用貼圖與可攜交件", ("unwrap_carton","pack_checker","uv_shared_atlas","texture_handoff","normal_bake_tile")),
     "CURVE": ("曲線與排列", "線材、沿線等距、徑向陣列與截面滾轉", ("curve_cable","curve_repeat","radial_dial","curve_trim")),

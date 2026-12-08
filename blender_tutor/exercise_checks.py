@@ -2,6 +2,8 @@
 
 import bmesh
 
+from .focused_rim_checks import KEY as FOCUSED_RIM_KEY, check_focused_rim
+
 from .trim_checks import KEY as TRIM_KEY, check_trim
 
 from .scatter_checks import KEYS as SCATTER_KEYS, check_scatter
@@ -186,6 +188,8 @@ def check_exercise(context, state, key):
         return check_knife(context, state, key)
     if key in BRIDGE_KEYS:
         return check_bridge(context, state, key)
+    if key==FOCUSED_RIM_KEY:
+        return check_focused_rim(context)
     if key in SURFACE_FIT_KEYS:
         return check_surface_fit(context, state, key)
     if key in FALLOFF_KEYS:
