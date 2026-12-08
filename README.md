@@ -4,17 +4,17 @@
 
 ## 下載與安裝
 
-**[直接下載 v0.19.0 安裝 ZIP](https://raw.githubusercontent.com/CamapNorz/Blender-Teaching-Aids/main/downloads/blender_tutor-0.19.0.zip)**
+**[直接下載 v0.20.0 安裝 ZIP](https://raw.githubusercontent.com/CamapNorz/Blender-Teaching-Aids/main/downloads/blender_tutor-0.20.0.zip)**
 
 需要 **Blender 5.2 或更新版本**。本版安裝與課程背景測試使用 Blender 5.3.0。
 
-1. 下載 `blender_tutor-0.19.0.zip`，**不要解壓縮**。別選 GitHub 的「Code → Download ZIP」，那是整個原始碼專案。
+1. 下載 `blender_tutor-0.20.0.zip`，**不要解壓縮**。別選 GitHub 的「Code → Download ZIP」，那是整個原始碼專案。
 2. 開啟 Blender，選 **編輯 → 偏好設定 → 取得擴充功能**（或「附加元件」）。
 3. 用右上方選單選 **從磁碟安裝（Install from Disk…）**，指定剛下載的 ZIP。若未啟用，到「附加元件」搜尋並勾選「Blender 建模教練」。
 
 ## 怎麼開其他課程？
 
-1. 建議先開 **檔案 → 新增 → 一般**，用新場景練習。
+1. 建議先開 **檔案 → 新增 → 一般**，用新場景練習。如果已開著自己的作品，可以在物件模式從建模教練按「開啟獨立練習場景」，確認後在同一個 .blend 裡新建一個場景。按「返回原場景」就能切回；原模型不會被移動，也不會自動存檔。
 2. 滑鼠放在 **3D 視窗**，按 `N` 打開右側欄，點 **建模教練**。
 3. 在 **課程選單**選主題，找到欲學的課並按「開始」或「繼續」。不用先做完桌子；也能用「課程地圖」找下一課。
 4. 依面板提示操作，再按 **檢查並繼續**。如果找不到分頁，先確認滑鼠位於 3D 視窗、擴充功能已啟用，而且沒裝成只有桌子課的舊版。

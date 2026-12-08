@@ -10,7 +10,7 @@ from bpy.types import Panel
 from .catalog import TRACKS
 from .lessons import COURSE_ORDER, LESSONS, get_steps
 from .properties import lesson_id, lesson_state
-from . import modifier_help, shortcut_help, viewport_tools, xp
+from . import modifier_help, practice_scene, shortcut_help, viewport_tools, xp
 
 
 def _wrapped_labels(layout, text: str, width: int = 34, icon: str = "NONE"):
@@ -176,6 +176,28 @@ def _draw_secondary_actions(layout, state, step):
     _hint_button(row,state,step)
 
 
+def _draw_practice(layout, context, width,hint=False):
+    scene=context.scene
+    box=layout.box()
+    if scene.bt_is_practice_scene:
+        box.label(text="獨立練習場景",icon="SCENE_DATA")
+        if practice_scene.has_origin(scene):
+            box.operator("bt.return_from_practice",text="返回原場景",icon="BACK")
+        else:
+            _wrapped_labels(box,practice_scene.MISSING_ORIGIN,width)
+        if hint:
+            _wrapped_labels(box,"原場景沒有改動。找不到立方體時可用 View → Frame Selected。",width)
+    else:
+        prior=practice_scene.related_practices(scene)
+        if len(prior)>1:
+            _wrapped_labels(box,practice_scene.AMBIGUOUS,width)
+            return
+        box.operator("bt.open_practice_scene",text="回到獨立練習場景" if prior else "開啟獨立練習場景",
+                     icon="SCENE_DATA")
+        if hint:
+            _wrapped_labels(box,"先保留原場景；練習只另建一顆立方體，不自動存檔。",width)
+
+
 def _draw_course_picker(layout, context, key, state, width):
     picker=layout.box()
     picker.label(text="課程選單",icon="BOOKMARKS")
@@ -258,6 +280,7 @@ class BT_PT_lesson(Panel):
         key = lesson_id(context.scene)
         current=steps[min(state.step_index,len(steps)-1)]
         if not state.started:
+            _draw_practice(layout,context,wrap_width,hint=True)
             _draw_course_picker(layout,context,key,state,wrap_width)
             _draw_xp(layout,context.scene,state,key,current,wrap_width)
             intro = layout.box()
@@ -281,6 +304,8 @@ class BT_PT_lesson(Panel):
                         icon="CHECKBOX_HLT" if state.step_done[state.step_index] else "DOT")
         _draw_primary_check(header,state,steps)
         _draw_feedback(header,state,step,wrap_width)
+        if context.scene.bt_is_practice_scene:
+            _draw_practice(layout,context,wrap_width)
         progress=header.row()
         progress.progress(factor=completed_count/len(steps),type="BAR",
                           text="已完成" if state.completed else f"進度 {completed_count}/{len(steps)}")
@@ -314,6 +339,8 @@ class BT_PT_lesson(Panel):
         _draw_native_overlays(layout, context, key, step.validator, wrap_width)
         _draw_xp(layout,context.scene,state,key,current,wrap_width)
         _draw_course_picker(layout,context,key,state,wrap_width)
+        if not context.scene.bt_is_practice_scene:
+            _draw_practice(layout,context,wrap_width)
 
         layout.separator()
         if state.completed:

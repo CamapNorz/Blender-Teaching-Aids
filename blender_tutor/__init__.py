@@ -3,17 +3,17 @@
 bl_info = {
     "name": "Blender 建模教練",
     "author": "CamapNorz",
-    "version": (0, 19, 0),
+    "version": (0, 20, 0),
     "blender": (5, 2, 0),
     "location": "3D Viewport > Sidebar > 建模教練",
     "description": "在 Blender 裡一步一步完成第一件建模作品",
     "category": "3D View",
 }
 
-from . import modifier_help, operators, overlay, properties, shortcut_help, ui, viewport_tools, xp
+from . import modifier_help, operators, overlay, practice_scene, properties, shortcut_help, ui, viewport_tools, xp
 
 
-MODULES = (properties, xp, viewport_tools, shortcut_help, modifier_help, operators, overlay, ui)
+MODULES = (properties, xp, viewport_tools, shortcut_help, modifier_help, practice_scene, operators, overlay, ui)
 
 
 def register():
