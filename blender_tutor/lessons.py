@@ -1097,5 +1097,24 @@ LESSONS["texture_handoff"] = {
     ),
 }
 
+LESSONS["grid_fill_cap"] = {
+    "title":"第四十四課：Grid Fill 封出四邊面上蓋",
+    "short":"Grid Fill 四邊面上蓋",
+    "steps":(
+        exercise("做出一個八點開口的淺盒", "先留下單一完整上緣，底面與外壁保留。", "grid_rim",
+                 ["Add → Mesh → Plane 新增平面。進 Edit Mode 全選 S X 1.5，得到約 3 × 2。右鍵 → Subdivide（細分），Cuts 1，底面應成 2 × 2 格。",
+                  "切到邊選取（鍵盤上排 2），Alt + A 取消選取；選 Select → Select All by Trait → Non-Manifold（非流形），可在 F3 搜尋同名。此時只有八條外邊界會選到。",
+                  "E 再 Z，移動 0.30，從原邊界向上擠出八片外壁；保留底面、讓上方開口。新上緣仍選著，按檢查。若已封上方先復原封面。"],
+                 ["平面細分一次", "選外邊界", "E Z 0.30"],
+                 ["由斜上看，當前只有上緣是開口。如果整片底面一起被擠出，復原後改用邊選取，只選外圈。"]),
+        exercise("直接用原上緣填出一片四邊面網格", "與 F 的單一 n-gon 對照，再讓格線沿四個角對齊。", "grid_cap",
+                 ["確認只選上緣八邊。可以先按 F 看一片八邊面長什麼樣，然後 Ctrl + Z 回到開口。平坦、不變形的面有時適合 n-gon，但這題需要連續四邊面。",
+                  "從 Face（面）→ Grid Fill（網格填補），或在 3D 視窗按 F3 搜尋 Grid Fill。F9 開啟「調整上一步」，Span（跨度）先用 2，Offset（偏移）微調直到兩條格線對齊矩形四角。",
+                  "從頂視確認上蓋通常為 2 × 2；新面必須和原上緣共用頂點、沒有第二層浮蓋或尖長面。最後 A 全選、Shift + N 重算外側，再檢查。手動接成合理四邊面也可以。"],
+                 ["Grid Fill", "Span 2、Offset 對齊", "Shift + N"],
+                 ["Span 決定格線分配，Offset 轉動沿邊界的對應起點。Bridge Edge Loops 主要連兩圈；這裡只有一圈開口，所以用 Grid Fill。"]),
+    ),
+}
+
 _WARMUP_ORDER = ("warmup_dimensions", "warmup_axes")
 COURSE_ORDER = _WARMUP_ORDER + tuple(key for key in LESSONS if key not in _WARMUP_ORDER)

@@ -128,6 +128,13 @@ class BT_OT_check_step(Operator):
                 state.completed=False
             state.target=result.subject
             state.practice_target=result.payload[0]
+        if step.validator == "grid_rim":
+            if state.target!=result.subject or tuple(state.grid_frame)!=result.payload:
+                for i in range(len(state.step_done)):
+                    state.step_done[i]=False
+                state.completed=False
+            state.target=result.subject
+            state.grid_frame=result.payload
         if step.validator == "knife_panel":
             state.target=result.subject
             state.knife_frame=result.payload
@@ -311,6 +318,8 @@ class BT_OT_reset_lesson(Operator):
             state.falloff_footprint=(0,0,0,0)
         if lesson_id(context.scene) == "bridge_duct":
             state.bridge_frame=(0,)*9
+        if lesson_id(context.scene) == "grid_fill_cap":
+            state.grid_frame=(0,)*6
         if lesson_id(context.scene) == "knife_score_panel":
             state.knife_frame=(0,)*6
         state.show_instructions = False

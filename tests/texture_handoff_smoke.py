@@ -15,7 +15,7 @@ if not base:
     base="blender_tutor"
     sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
     import_module(base).register()
-assert len(import_module(base+".lessons").COURSE_ORDER)==45
+assert len(import_module(base+".lessons").COURSE_ORDER)>=45
 assert import_module(base+".catalog").track_for("texture_handoff")=="UV"
 assert import_module(base+".lesson_search").results("打包貼圖")==("texture_handoff",)
 

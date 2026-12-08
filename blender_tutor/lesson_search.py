@@ -51,6 +51,7 @@ ALIASES = {
     "figure_blockout": ("Character Blockout", "角色建模", "角色大形", "比例"),
     "proportional_bulge": ("Proportional Editing", "比例編輯", "衰減"),
     "surface_fit_label": ("Face Project", "面吸附", "Shrinkwrap", "縮裹", "收縮包裹", "曲面貼合"),
+    "grid_fill_cap": ("Grid Fill", "網格填補", "格線填補", "填補", "Span Offset", "封口", "封蓋"),
     "bridge_duct": ("Bridge Edge Loops", "橋接環邊", "橋接邊循環", "橋接環線"),
     "knife_score_panel": ("Knife Tool", "切刀", "刀具", "切割", "割刀"),
     "texture_handoff": ("Pack Image", "Pack Resources", "PNG", "打包貼圖", "內嵌圖片", "相對路徑", "貼圖交件", "Image Texture"),
