@@ -2,7 +2,7 @@
 
 TRACKS = {
     "WARM": ("建模前暖身", "物件與編輯模式、尺寸、軸向、吸附與樞紐", ("warmup_dimensions", "warmup_axes")),
-    "FOUND": ("建模基礎", "從物件與編輯模式開始", ("table_basics","mesh_basics","crate")),
+    "FOUND": ("建模基礎", "從物件與編輯模式開始", ("table_basics","mesh_basics","crate","reference_stand")),
     "REPAIR": ("網格修復與鏡射", "修復法線、合併中線", ("mesh_repair","mirror")),
     "HARD": ("硬表面修改器", "倒角、細分、支撐邊與薄殼厚度", ("bevel_block","subdivision","solidify_tray")),
     "PANEL": ("功能零件與交件", "走線面板與獨立副本", ("cable_panel","bake_panel")),

@@ -692,5 +692,28 @@ LESSONS["solidify_tray"] = {
 }
 
 
+REFERENCE_STAND = (
+    exercise("讀正視與右視，先對齊底座", "用兩張無透視的工程式示意，比對世界軸向與尺寸。", "stand_footprint",
+             ["按「看結果示意」。Front（正視）看 X 寬 × Z 高，Right（右視）看 Y 深 × Z 高；兩張圖共用 Z，只有右視才看得到階梯。切視角在 View → Viewpoint，不用旋轉物件。",
+              "用新檔或獨立練習場景。預設立方體在物件模式 N → Item，把 Dimensions（尺寸）設 X 4、Y 3、Z 1；若是預設居中原點，Location 設 X 0、Y 0、Z 0.5。",
+              "圖上 1 單位＝1 BU（Blender 場景單位）；用預設無單位的新場景，先不用換算成公尺。底座應跨過世界原點的左右／前後一半，貼地 Z 0。"],
+             ["Front：X/Z", "Right：Y/Z", "底座寬 4・深 3・貼地 Z 0"],
+             ["正視用小鍵盤 1；右視用小鍵盤 3。沒有小鍵盤，用 View（視圖）→ Viewpoint（視角）→ Front / Right。",
+              "若一開始就做完兩級也可以：這步只驗證底座外框和對齊，不要求按特定方法。"]),
+    exercise("讓兩個視角都吻合兩級展示台", "前半頂 Z 1，後半頂 Z 2；從側面能看出階梯，正視仍是矩形。", "stand_silhouette",
+             ["做法 A：保留高度 1 的底座，在編輯模式用單一環切沿 Y 深度分半（Y 0）。在頂視與右視確認切線位置，選後半的頂面（+Y），向上 E 1；保持前半頂面在 Z 1。",
+              "做法 B：用 4 × 3 × 2 的盒子貼地，新增切割盒覆蓋前半的上部（讓它穿過前、左、右、頂，內邊到 Y 0，底到 Z 1）。本體用 Boolean → Difference，保留或套用修改器。隱藏切割盒以便觀察，最後選本體。",
+              "回物件模式。正視應是 4 × 2 矩形；右視左邊（−Y）低、右邊（+Y）高；頂視確認階線沒有斜掉且平台橫跨整個寬度。"],
+             ["前 −Y：Z 1", "後 +Y：Z 2", "階線 Y 0"],
+             ["若低高相反，先確認是原生 Right 而不是 Left。仍相反時再看兩側的世界 Y，不是看你的螢幕左右猜方向。",
+              "只是兩盒相交會留下內部面；用連續網格或布林。教練依視窗結果採樣，不能保證找出任意小凹洞。"]),
+)
+LESSONS["reference_stand"] = {
+    "title":"第二十六課：兩視圖讀尺寸與展示台",
+    "short":"兩視圖與階梯展示台",
+    "steps":REFERENCE_STAND,
+}
+
+
 _WARMUP_ORDER = ("warmup_dimensions", "warmup_axes")
 COURSE_ORDER = _WARMUP_ORDER + tuple(key for key in LESSONS if key not in _WARMUP_ORDER)

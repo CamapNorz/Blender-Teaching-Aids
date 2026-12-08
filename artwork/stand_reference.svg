@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+<defs>
+  <marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto-start-reverse"><path d="M0 0L7 3.5L0 7Z" fill="#304259"/></marker>
+  <pattern id="grid" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M0 30V0H30" fill="none" stroke="#cbdae5" stroke-width="1.5"/></pattern>
+</defs>
+<rect width="512" height="512" rx="24" fill="#ecf3f7"/>
+<g style="font-family:DejaVu Sans,sans-serif">
+<rect x="18" y="18" width="476" height="50" rx="12" fill="#152938"/>
+<text x="37" y="50" fill="#fff" font-size="24" font-weight="bold">STEPPED DISPLAY STAND</text>
+<g fill="#fff" stroke="#bbcdd7" stroke-width="1.5">
+  <rect x="18" y="82" width="476" height="194" rx="14"/>
+  <rect x="18" y="287" width="476" height="194" rx="14"/>
+</g>
+<g fill="#102a3a" font-size="24" font-weight="bold">
+<text x="38" y="119">FRONT</text><text x="38" y="324">RIGHT</text>
+</g>
+<g fill="#3b5368" font-size="19">
+<text x="38" y="146">X–Z</text><text x="38" y="351">Y–Z</text>
+<text x="38" y="248">1 grid = 1 BU</text><text x="38" y="450">1 grid = 1 BU</text>
+</g>
+
+<!-- FRONT; screen X=320+30*worldX, screen Y=214-30*worldZ -->
+<rect x="230" y="124" width="180" height="120" fill="url(#grid)" transform="translate(20 4)"/>
+<path d="M260 214V154H380V214Z" fill="#bfe4f7" stroke="#145782" stroke-width="3"/>
+<path d="M261 184H379" fill="none" stroke="#145782" stroke-width="2.2" stroke-dasharray="5 4"/>
+<path d="M246 214H428M320 223V129" fill="none" stroke="#304259" stroke-width="1.6" marker-end="url(#arrow)"/>
+<path d="M262 236H378M400 212V156" fill="none" stroke="#304259" stroke-width="1.5" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+<g font-size="20" fill="#102a3a" font-weight="bold">
+<text x="436" y="221">X</text><text x="311" y="121">Z</text>
+<text x="312" y="259">4</text><text x="410" y="190">2</text>
+</g>
+<text x="179" y="190" font-size="16" fill="#145782">Z = 1</text><path d="M225 184H256" stroke="#145782" stroke-width="1.5"/>
+<text x="208" y="221" font-size="15" fill="#304259">Z = 0</text>
+
+<!-- RIGHT; screen X=320+30*worldY, screen Y=419-30*worldZ -->
+<rect x="240" y="339" width="180" height="109" fill="url(#grid)"/>
+<path d="M275 419V389H320V359H365V419Z" fill="#caecdc" stroke="#176047" stroke-width="3"/>
+<path d="M239 419H428M320 428V334" fill="none" stroke="#304259" stroke-width="1.6" marker-end="url(#arrow)"/>
+<path d="M277 442H363" fill="none" stroke="#304259" stroke-width="1.5" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+<g font-size="20" fill="#102a3a" font-weight="bold">
+<text x="436" y="426">Y</text><text x="311" y="326">Z</text><text x="313" y="466">3</text>
+</g>
+<g font-size="16" font-weight="bold" fill="#176047">
+<text x="157" y="395">−Y / FRONT</text><text x="374" y="364">+Y / BACK</text>
+</g>
+<path d="M260 389H273M366 359H371" stroke="#176047" stroke-width="1.5"/>
+<text x="208" y="426" font-size="15" fill="#304259">Z = 0</text>
+</g>
+</svg>

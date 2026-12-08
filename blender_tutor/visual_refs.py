@@ -35,6 +35,10 @@ CARDS={
         "橘色是同一條水平環切：前側實線、背後以虛線表示。它不是四段獨立切線。",
         "從側面看，切線上下各約一半。四個側面各分成上下兩片，頂面與底面不切。",
     ),"角度與顏色只是示意。確認外形沒改，切線沒有斜掉或只出現在一個面上。"),
+    "STAND_REFERENCE":Card("展示台：正視與右視","stand_reference.png",(
+        "正視（X–Z）為寬 4、高 2 的矩形；虛線標前台頂 Z 1。高台在前台後面，所以整體外輪廓沒有階梯。",
+        "右視（Y–Z）左側為前（−Y）、右側為後（+Y）。全深 3；階線在 Y 0，前頂 Z 1、後頂 Z 2。",
+    ),"這是本課的尺寸標靶（1 格＝1 BU），不是指定做法。底部 Z 0；外框左右與前後各跨原點一半。"),
 }
 STEP_CARDS={
     "tabletop":"TABLETOP",
@@ -42,6 +46,8 @@ STEP_CARDS={
     "mirror_open":"MIRROR_SEAM",
     "mirror_live":"MIRROR_SEAM",
     "center_loop":"CENTER_LOOP",
+    "stand_footprint":"STAND_REFERENCE",
+    "stand_silhouette":"STAND_REFERENCE",
 }
 _ITEMS=tuple((key,card.title,"只顯示結果示意") for key,card in CARDS.items())
 _ASSET_DIR=Path(__file__).resolve().parent/"visual_refs"
