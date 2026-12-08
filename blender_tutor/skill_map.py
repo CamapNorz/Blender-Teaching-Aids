@@ -8,7 +8,7 @@ from bpy.app.handlers import persistent
 from bpy.props import EnumProperty, IntProperty
 from bpy.types import Operator, Panel
 
-from . import xp
+from . import route_transfer, xp
 from .catalog import TRACKS, track_for
 from .lessons import COURSE_ORDER, LESSONS
 from .properties import lesson_id, lesson_state
@@ -212,6 +212,8 @@ class BT_PT_skill_map(Panel):
             route=getattr(wm,ROUTE_PROP,"ALL")
             if route in GOALS:
                 nav.prop_enum(wm,ROUTE_PROP,"ALL",text="返回所有課程與篩選",icon="BACK")
+                transfer=nav.operator("bt.route_transfer",text="獨立任務卡",icon="FILE_TEXT")
+                transfer.route=route
                 _draw_goal(layout,build_goal(scene,route),getattr(self,"is_popover",False))
                 return
             _goal_labels(nav,"挑一個實作目標，或往下照原本的範圍和進度找課。",width=66 if getattr(self,"is_popover",False) else 27)
@@ -281,6 +283,7 @@ def register():
         name="目標導覽",description="只切換瀏覽，不切換課程；進度以本場景為準",
         items=_ROUTE_ITEMS,default="ALL",options={"SKIP_SAVE"}))
     bpy.app.handlers.load_post.append(_on_load)
+    bpy.utils.register_class(route_transfer.BT_OT_route_transfer)
     bpy.utils.register_class(BT_OT_skill_page)
     bpy.utils.register_class(BT_PT_skill_map)
 
@@ -288,5 +291,6 @@ def register():
 def unregister():
     bpy.utils.unregister_class(BT_PT_skill_map)
     bpy.utils.unregister_class(BT_OT_skill_page)
+    bpy.utils.unregister_class(route_transfer.BT_OT_route_transfer)
     bpy.app.handlers.load_post.remove(_on_load)
     delattr(bpy.types.WindowManager,ROUTE_PROP)
