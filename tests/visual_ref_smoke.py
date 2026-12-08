@@ -89,6 +89,8 @@ panel("reference_stand",0,"STAND_REFERENCE")
 panel("reference_stand",1,"STAND_REFERENCE",cls=ui.BT_PT_quick_controls)
 panel("topology_hinge",0,"HINGE_FLOW")
 panel("topology_hinge",1,"HINGE_FLOW",cls=ui.BT_PT_quick_controls)
+panel("figure_blockout",0,"FIGURE_BLOCKOUT")
+panel("figure_blockout",1,"FIGURE_BLOCKOUT",cls=ui.BT_PT_quick_controls)
 snap=snapshot()
 called=[]
 mock=NS(window_manager=NS(invoke_popup=lambda obj,width: called.append(width) or {"RUNNING_MODAL"}))
@@ -123,7 +125,7 @@ for key,card in ref.CARDS.items():
         assert "不是 Blender 截圖" in "".join(art.labels) and "畫面上要看什麼？" in art.labels
     finally:
         ref._icon=old
-assert len(pics)==5 and snapshot()==snap
+assert len(pics)==6 and snapshot()==snap
 
 # Absent packaged file fails closed, retaining guide text and scene state.
 old_dir=ref._ASSET_DIR

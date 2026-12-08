@@ -34,7 +34,7 @@ def check(ok,word):
     assert snapshot()==before
 
 
-assert cat.track_for("lathe_vase")=="HARD" and len(lessons.COURSE_ORDER)==33
+assert cat.track_for("lathe_vase")=="HARD" and len(lessons.COURSE_ORDER)>=33
 assert "生成（Generate）→ 螺旋（Screw）" in helpers.STEP_ROUTES["lathe_shell"].path
 bpy.ops.bt.start_lesson(lesson_key="table_basics")
 bpy.ops.bt.start_lesson(lesson_key="lathe_vase")

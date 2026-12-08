@@ -43,6 +43,10 @@ CARDS={
         "頂視示意：X 橫向、Y 縱向。中央三條線在 X −1、0、+1，沿整片板的 Y 方向連續。",
         "外區的藍色區塊是靜態面。溶解外側多餘的線後，可以是長四邊面、三角或 n-gon，重點是外框仍完整。",
     ),"本課檢查平面的連接和局部流向；圖上畫四排只是例子，中央至少要有三排，左右在中線共用每段邊。"),
+    "FIGURE_BLOCKOUT":Card("角色大形：正視配對、右視看前後","figure_blockout.png",(
+        "正視可看清頭、身體、兩臂、兩腿的相對位置，中心線是左右比較的基準。兩腳接近同一高度。",
+        "右視時左右成對部件可能互相重疊，這很正常。此時看頭有沒有向前太多，腿有沒有承在身體下。",
+    ),"圖只示範站姿比例，不規定形狀、顏色、名稱或精確尺寸。轉回三分之四角度，看大形和空隙是否清楚。"),
 }
 STEP_CARDS={
     "tabletop":"TABLETOP",
@@ -54,6 +58,8 @@ STEP_CARDS={
     "stand_silhouette":"STAND_REFERENCE",
     "flow_outline":"HINGE_FLOW",
     "flow_hinge":"HINGE_FLOW",
+    "figure_core":"FIGURE_BLOCKOUT",
+    "figure_limbs":"FIGURE_BLOCKOUT",
 }
 _ITEMS=tuple((key,card.title,"只顯示結果示意") for key,card in CARDS.items())
 _ASSET_DIR=Path(__file__).resolve().parent/"visual_refs"

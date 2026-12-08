@@ -96,6 +96,13 @@ class BT_OT_check_step(Operator):
             return {"CANCELLED"}
 
         _clear_inspection(state)
+        if step.validator == "figure_core":
+            if state.target!=result.subject or state.practice_target!=result.payload[0]:
+                for i in range(len(state.step_done)):
+                    state.step_done[i]=False
+                state.completed=False
+            state.target=result.subject
+            state.practice_target=result.payload[0]
         if step.validator == "assembly_layout":
             assembly_checks.capture(state,result)
         if key == "table_basics" and result.subject is not None and (state.target is None or step.validator == "tabletop"):
