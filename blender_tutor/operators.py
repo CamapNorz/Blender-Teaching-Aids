@@ -97,6 +97,13 @@ class BT_OT_check_step(Operator):
             return {"CANCELLED"}
 
         _clear_inspection(state)
+        if step.validator == "atlas_pair":
+            if {state.target,state.practice_target}!={result.subject,*result.payload}:
+                for i in range(len(state.step_done)):
+                    state.step_done[i]=False
+                state.completed=False
+            state.target=result.subject
+            state.practice_target=result.payload[0]
         if step.validator == "knife_panel":
             state.target=result.subject
             state.knife_frame=result.payload

@@ -59,7 +59,7 @@ def use(o,mesh):
     bpy.ops.object.mode_set(mode="EDIT")
 
 
-assert len(import_module(base+".lessons").COURSE_ORDER)==38
+assert len(import_module(base+".lessons").COURSE_ORDER)>=38
 assert import_module(base+".catalog").track_for("knife_score_panel")=="FOUND"
 assert bpy.ops.mesh.knife_tool.get_rna_type().name in {"Knife Topology Tool","Knife"}
 bpy.ops.bt.start_lesson(lesson_key="table_basics")

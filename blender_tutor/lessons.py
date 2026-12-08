@@ -956,5 +956,25 @@ LESSONS["knife_score_panel"] = {
 }
 
 
+LESSONS["uv_shared_atlas"] = {
+    "title":"第三十七課：多物件 UV 共用貼圖與密度",
+    "short":"共用貼圖與密度",
+    "steps":(
+        exercise("準備大小不同的兩塊牌面", "做一塊 2 × 1 長牌面和一塊 1 × 1 方牌面，作為共用一張貼圖的模組。", "atlas_pair",
+                 ["從兩個不同的 Plane 開始（Add → Mesh → Plane）；在編輯模式縮放各自網格，或在物件模式設好尺寸，再 Ctrl + A → Scale（套用縮放）。",
+                  "平面預設是 2 × 2。長牌面在編輯模式用 S Y 0.5；方牌面用 S 0.5。移開其中一塊，留成兩個物件，各一個四邊面。",
+                  "回物件模式，Shift 同時選兩塊（不要選相機或其他物件），檢查記住對象。"],
+                 ["兩個獨立 Plane", "3D 面積約 2：1", "同時選取"],
+                 ["套用 Scale 不會改畫面形狀；可讓後續 UV 工具用正確面積。教練檢查的是世界空間的實際面積，不是 Scale 欄位數值。"]),
+        exercise("讓兩塊使用同一張 0–1 貼圖", "使每世界單位有近似的像素數，再確認沒有跨物件重疊。", "atlas_shared",
+                 ["切到 UV Editing（UV 編輯）工作區。確認兩塊都在同一個編輯模式：若只有一個，Tab 回物件模式，Shift 選齊再 Tab；3D 視窗 A 選全兩個面，U → Unwrap（展開）。",
+                  "移到 UV Editor，A 選全部。先用 UV → Average Islands Scale（平均島縮放），再 UV → Pack Islands（排列島）。保留 Scale；用 Fraction（比例）模式，Margin 先試 0.01，再確認。不要把兩個物件分開排。",
+                  "大牌面面積兩倍，UV 面積也應約兩倍，不是兩片都填滿一樣大的方格。此題以 1024² 為例，島間與外框都至少 4 px；正式專案的解析度、縮圖和濾波可能需要更多。",
+                  "可用手動縮放、移動等做出合格結果；仍要用同一張棋盤格目視看兩塊的格子大小和拉伸。教練不檢查材質、UV 方向或匯出。"],
+                 ["多物件 Edit", "Average Islands Scale", "一起 Pack Islands"],
+                 ["UV Editor 只看到一塊？把滑鼠移回 3D 視窗，A 選兩個面，再回 UV Editor。若大牌面的方格看起來比較大，先確認兩塊都被選入同一次平均。"]),
+    ),
+}
+
 _WARMUP_ORDER = ("warmup_dimensions", "warmup_axes")
 COURSE_ORDER = _WARMUP_ORDER + tuple(key for key in LESSONS if key not in _WARMUP_ORDER)

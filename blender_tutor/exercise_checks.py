@@ -6,6 +6,7 @@ from .validators import ValidationResult
 from .repair_mirror_checks import check_repair, check_mirror
 from .surface_checks import OBJECT_KEYS, check_surface
 from .panel_checks import KEYS as PANEL_KEYS, check_panel
+from .uv_shared_checks import KEYS as UV_SHARED_KEYS, check_uv_shared
 from .uv_checks import KEYS as UV_KEYS, check_uv
 from .curve_checks import KEYS as CURVE_KEYS, check_curves
 from .organic_checks import KEYS as ORGANIC_KEYS, check_organic
@@ -185,6 +186,8 @@ def check_exercise(context, state, key):
         return check_organic(context,state,key)
     if key in CURVE_KEYS:
         return check_curves(context,state,key)
+    if key in UV_SHARED_KEYS:
+        return check_uv_shared(context,state,key)
     if key in UV_KEYS:
         return check_uv(context,state,key)
     if key in PANEL_KEYS:
