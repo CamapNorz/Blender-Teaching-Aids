@@ -73,7 +73,7 @@ class BT_OT_check_step(Operator):
             _redraw_viewports(context)
             return {"CANCELLED"}
 
-        if step.validator in {"exercise_cube", "handoff_reference", "uv_pack_reference", "curve_reference", "repeat_reference", "organic_reference", "retopo_reference", "nodes_reference", "realize_reference", "organizer_reference", "delivery_reference", "sculpt_source", "sculpt_detail_reference", "realtime_source", "print_source"}:
+        if step.validator in {"exercise_cube", "handoff_reference", "uv_pack_reference", "curve_reference", "repeat_reference", "organic_reference", "retopo_reference", "nodes_reference", "realize_reference", "organizer_reference", "delivery_reference", "sculpt_source", "sculpt_detail_reference", "realtime_source", "print_source", "warm_dimensions_ref", "warm_axes_ref"}:
             target = context.active_object
             if state.target != target:
                 state.practice_target = None

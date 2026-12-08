@@ -572,3 +572,59 @@ LESSONS.update({
     "realtime_prop":{"title":"第二十二課：小道具的即時網格與 GLB 自檢","short":"小道具：即時網格交付","steps":REALTIME_PROP},
     "print_tray":{"title":"第二十三課：毫米、留肉與列印小樣","short":"列印小樣：單位與壁厚","steps":PRINT_TRAY},
 })
+
+
+WARMUP_DIMENSIONS = (
+    exercise("從未改動的立方體開始", "辨認物件模式的整件物件，與編輯模式的頂點。", "warm_dimensions_ref",
+             ["先用新檔。把滑鼠放在 3D 視窗，左上角應顯示 Object Mode（物件模式）。選預設立方體；沒有就 Shift + A → Mesh → Cube。",
+              "按 N，在 Item（項目）查看 Location、Rotation、Scale 與 Dimensions（尺寸）。預設立方體是 2 × 2 × 2，Scale 是 1、1、1。"],
+             ["N → Item", "選立方體 → 檢查"],
+             ["按錯 Tab 進了編輯模式？再按 Tab 回來。不要選到相機。"]),
+    exercise("只改物件縮放，讓高度變 1", "成品高度與 Scale 都會變，但立方體本身的八個點還沒被改。", "warm_object_scale",
+             ["留在物件模式，確認上方 Transform Orientation 是 Global，樞紐是 Median Point（中點），只選練習立方體。",
+              "按 S → Z → 0.5 → Enter；或在 N → Item 直接把 Scale Z 輸入 0.5。外觀是 2 × 2 × 1。"],
+             ["S Z 0.5", "數值替代：Scale Z = 0.5"],
+             ["按 Esc 取消還沒確認的動作；按過 Enter 再用 Ctrl + Z。不要把 Dimensions 的高度誤輸成 Scale。"]),
+    exercise("換一種做法：編頂點，尺寸照樣準", "得到同一外形，但這次尺寸記在網格，物件 Scale 不變。", "warm_edit_scale",
+             ["先在 N → Item 將 Scale Z 改回 1，回到原立方體。按 Tab 進編輯模式，A 全選頂點，S → Z → 0.5 → Enter，再 Tab 回物件模式檢查。",
+              "此時 Dimensions 仍是 2 × 2 × 1，Scale 卻是 1、1、1。若模型已做好且只想保留外觀，也可以在物件模式 Ctrl + A → Scale；這是另一種得到相同結果的方法。"],
+             ["Tab → A → S Z 0.5 → Tab", "比較 Scale 與 Dimensions"],
+             ["若高度變成 0.5，通常是還沒把物件 Scale Z 改回 1。Ctrl + Z 復原，再核對 N 面板。"]),
+)
+
+WARMUP_AXES = (
+    exercise("做一支有方向的練習積木", "細長邊讓你看得出物件局部 X 與世界 X 的不同。", "warm_axes_ref",
+             ["這堂另用新檔（或把上課練習物件先隱藏）。Shift + S → Cursor to World Origin，新增預設 Cube。",
+              "保持物件位置、旋轉均為 0，Scale 為 1。Tab → A，按 S Y 0.5、S Z 0.5（每次 Enter），再 Tab 回物件模式。"],
+             ["編輯模式 S Y 0.5 → S Z 0.5", "尺寸約 2 × 1 × 1"],
+             ["長邊應沿著世界 X。若上課改過樞紐或方向，先切回 Median Point、Global。"]),
+    exercise("比較局部 X 和世界 X", "先轉積木，讓局部 X 朝世界 Y，再沿兩種不同方向移動。", "warm_axes_move",
+             ["物件模式、Global、Median Point，只選積木。R Z 90 → Enter。G X X 2 → Enter 沿積木的局部 X；此時世界 Y 變成 2。",
+              "再 G X -1 → Enter 沿世界 X；最後 N → Item 的 Location 應為 (-1, 2, 0)，Rotation Z 為 90°。"],
+             ["R Z 90", "G X X 2（局部 X）", "G X -1（世界 X）"],
+             ["鍵盤不好操作時，先轉 90°觀察長邊，再用 N 面板直接填 Rotation 和 Location。教練檢查最後狀態，不會推測你按了什麼。"]),
+    exercise("把積木原點吸附到指定位置", "3D 游標是可精確定位的參考點，不是滑鼠指標。", "warm_snap",
+             ["在 N → View（視圖）→ 3D Cursor（3D 游標）把 Location 設為 (3, 2, 0)。保持只選積木。",
+              "滑鼠回 3D 視窗，Shift + S → Selection to Cursor（選取項至游標，不選 Keep Offset）。看積木整件移到新位置。"],
+             ["N → View → 3D Cursor", "Shift + S → Selection to Cursor"],
+             ["若改到物件的 Location，3D 游標不會跟過去。要復原剛才的位置，用 Ctrl + Z；游標位置也可在 View 面板重填。"]),
+    exercise("把物件原點放在底部，但不搬積木", "前一步移了模型；這一步只改旋轉和擺放時使用的原點。", "warm_origin",
+             ["在 N → View → 3D Cursor，保留 X=3、Y=2，把 Z 改成 -0.5。",
+              "只選積木，物件模式用 Object → Set Origin → Origin to 3D Cursor（也可 F3 搜尋）。請留意積木沒有跟著向下移。"],
+             ["游標 (3, 2, -0.5)", "Origin to 3D Cursor"],
+             ["若你再次使用 Selection to Cursor，積木會整件往下。請 Ctrl + Z，再用 Set Origin。"]),
+    exercise("改樞紐，讓積木繞游標走半圈", "原點屬於物件；旋轉樞紐可以改成場景裡另外一點。", "warm_pivot",
+             ["把 3D 游標 Location 改成 (0, 2, -0.5)。在上方 Transform Pivot Point 選 3D Cursor（也可按句點鍵開選單）。",
+              "保持 Global，按 R Z 180 → Enter。積木原點應變成 (-3, 2, -0.5)，底部高度不變。先保留游標樞紐接受檢查。",
+              "練習通過後，把樞紐切回 Median Point，Shift + S → Cursor to World Origin，避免影響接下來的新物件。"],
+             ["Pivot Point → 3D Cursor", "R Z 180", "通過後切回 Median Point"],
+             ["如果只停在原地轉，是樞紐沒切。用 Ctrl + Z 復原後再轉。完成後不用改動其他課程。"]),
+)
+
+LESSONS.update({
+    "warmup_dimensions":{"title":"建模暖身 A：物件／編輯模式與精確尺寸","short":"暖身 A：模式與尺寸","steps":WARMUP_DIMENSIONS},
+    "warmup_axes":{"title":"建模暖身 B：軸向、吸附、原點與樞紐","short":"暖身 B：軸向與樞紐","steps":WARMUP_AXES},
+})
+
+_WARMUP_ORDER = ("warmup_dimensions", "warmup_axes")
+COURSE_ORDER = _WARMUP_ORDER + tuple(key for key in LESSONS if key not in _WARMUP_ORDER)

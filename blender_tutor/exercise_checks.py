@@ -13,6 +13,7 @@ from .nodes_checks import NODES_KEYS, check_nodes
 from .capstone_checks import CAPSTONE_KEYS, check_capstone
 from .sculpt_checks import SCULPT_KEYS, check_sculpt
 from .output_checks import OUTPUT_KEYS, check_output
+from .warmup_checks import WARMUP_KEYS, check_warmup
 
 
 def _ok(message):
@@ -126,6 +127,8 @@ def _crate_recess(bm, final):
 
 
 def check_exercise(context, state, key):
+    if key in WARMUP_KEYS:
+        return check_warmup(context, state, key)
     if key in OUTPUT_KEYS:
         return check_output(context, state, key)
     if key in SCULPT_KEYS:

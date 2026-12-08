@@ -1,6 +1,7 @@
 """Ordered learning tracks, separate from the scene's active lesson."""
 
 TRACKS = {
+    "WARM": ("建模前暖身", "物件與編輯模式、尺寸、軸向、吸附與樞紐", ("warmup_dimensions", "warmup_axes")),
     "FOUND": ("建模基礎", "從物件與編輯模式開始", ("table_basics","mesh_basics","crate")),
     "REPAIR": ("網格修復與鏡射", "修復法線、合併中線", ("mesh_repair","mirror")),
     "HARD": ("硬表面修改器", "倒角、細分與支撐邊", ("bevel_block","subdivision")),
@@ -13,7 +14,14 @@ TRACKS = {
     "CAPSTONE": ("整合實作與作品交付", "桌上雙格收納盤、貼圖與交件檢查", ("organizer_form", "organizer_delivery")),
     "OUTPUT": ("即時資產與列印交付", "遊戲網格、GLB 自檢與列印壁厚", ("realtime_prop", "print_tray")),
 }
-TRACK_ITEMS=tuple((key,name,subtitle) for key,(name,subtitle,_) in TRACKS.items())
+# Blender persists enum integers in .blend files, not just the identifiers.
+# Keep pre-v0.14 values unchanged even though the new route is displayed first.
+_TRACK_NUMBERS = {
+    "FOUND": 0, "REPAIR": 1, "HARD": 2, "PANEL": 3, "UV": 4, "CURVE": 5,
+    "ORGANIC": 6, "NODES": 7, "SCULPT": 8, "CAPSTONE": 9, "OUTPUT": 10, "WARM": 11,
+}
+TRACK_ITEMS = tuple((key, name, subtitle, _TRACK_NUMBERS[key])
+                    for key, (name, subtitle, _) in TRACKS.items())
 
 
 def track_for(lesson):

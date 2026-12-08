@@ -8,7 +8,7 @@ import bpy
 from bpy.types import Panel
 
 from .catalog import TRACKS
-from .lessons import LESSONS, get_steps
+from .lessons import COURSE_ORDER, LESSONS, get_steps
 from .properties import lesson_id, lesson_state
 
 
@@ -117,7 +117,10 @@ class BT_PT_lesson(Panel):
         if state.started:
             _wrapped_labels(picker, f"目前：{LESSONS[key]['short']}（只瀏覽不會切換）", wrap_width)
         else:
-            _wrapped_labels(picker, "不知道從哪開始？先選建模基礎。", wrap_width)
+            _wrapped_labels(picker, "第一次用 Blender？先暖身，再做桌子。", wrap_width)
+            if context.scene.bt_catalog_track != "WARM":
+                button = picker.operator("bt.start_lesson", text="從建模暖身開始", icon="PLAY")
+                button.lesson_key = "warmup_dimensions"
         if not state.started:
             intro = layout.box()
             intro.label(text="從零開始做出第一件作品", icon="OUTLINER_OB_MESH")
@@ -182,7 +185,7 @@ class BT_PT_lesson(Panel):
 
         layout.separator()
         if state.completed:
-            keys = tuple(LESSONS)
+            keys = COURSE_ORDER
             position = keys.index(key)
             if position + 1 < len(keys):
                 nxt = keys[position + 1]
