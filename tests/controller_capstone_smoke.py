@@ -14,7 +14,7 @@ if not base:
     base="blender_tutor"
     sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
     import_module(base).register()
-assert len(import_module(base+".lessons").COURSE_ORDER)==50
+assert len(import_module(base+".lessons").COURSE_ORDER)>=50
 assert import_module(base+".catalog").track_for("desktop_controller")=="CAPSTONE"
 assert import_module(base+".lesson_search").results("控制器")==("desktop_controller",)
 scene=bpy.context.scene

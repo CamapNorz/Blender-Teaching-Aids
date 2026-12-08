@@ -2,6 +2,8 @@
 
 import bmesh
 
+from .print_fit_checks import KEY as PRINT_FIT_KEY, check_print_fit
+
 from .validators import ValidationResult
 from .repair_mirror_checks import check_repair, check_mirror
 from .surface_checks import OBJECT_KEYS, check_surface
@@ -224,6 +226,8 @@ def check_exercise(context, state, key):
         return check_transfer(context, state, key)
     if key in WARMUP_KEYS:
         return check_warmup(context, state, key)
+    if key==PRINT_FIT_KEY:
+        return check_print_fit(context)
     if key in OUTPUT_KEYS:
         return check_output(context, state, key)
     if key in SCULPT_KEYS:

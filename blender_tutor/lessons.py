@@ -1198,5 +1198,21 @@ LESSONS["desktop_controller"] = {
     ),
 }
 
+LESSONS["print_fit_coupon"] = {
+    "title":"第四十九課：毫米公差與插銷驗配",
+    "short":"列印小樣：插銷與裝配間隙",
+    "steps":(
+        exercise("做一組直孔與圓銷，量出真正的裝配間隙",
+                 "小樣任務：做一塊可用手試插的孔板與直圓銷，理解名義直徑不等於實際最窄孔徑。", "print_fit_pair",
+                 ["Scene Properties → Units：Unit System 選 Metric（公制），Length 可選 Millimeters。N → Item → Dimensions 直接輸入帶 mm 的尺寸；Unit Scale 不必改成某個固定值。",
+                  "孔板本體可用 24 × 24 × 5 mm 的方塊，驗收平面尺寸 18–35 mm、厚 3–8 mm。新增 32 段以上的圓柱刀具，在局部 Z 沿板中心，直徑可先試 10.4 mm，高度要穿過整板。孔板加 Boolean（布林）→ Difference（差集），指定圓柱；做完先隱藏刀具，不要把刀具當插銷。也可從環形剖面擠出孔板，只要是連成單一封閉網格的真通孔。",
+                  "另做獨立插銷，名義 Ø 10.0 mm（接受 9.7–10.3）、比板至少長 2 mm 且不超過 18 mm。兩件可分開擺，小導角可保留；兩件各以物件局部 Z 為插合軸。",
+                  "物件模式先選插銷、再 Shift 選孔板，讓孔板為作用中（亮橘色）。讀檢查結果：孔徑減插銷直徑是總間隙；同心時再除以二才是單側。例如 10.40 − 10.00 = 0.40 mm，單側約 0.20 mm。本題只驗收 0.12–0.85 mm 的數位總間隙。",
+                  "自己在切片預覽從兩面檢查開孔與支撐。用實際設備印這一小樣，清理後量測，輕試插、不強壓，記下哪個方向與尺寸能順利裝配。不同機器、材料、列印方向會改變實際配合，這不是通用公差。"],
+                 ["Metric：輸入 mm", "Boolean Difference 或直接做環形剖面", "間隙 = 孔 − 銷；單側再除以二"],
+                 ["數字太緊，先找是否有盲孔、孔壁凸片或偏心，而不是只放大其中一個入口。教練不移動、匯出或列印兩件，只做局部 Z 同心直插的保守數位量測。"]),
+    ),
+}
+
 _WARMUP_ORDER = ("warmup_dimensions", "warmup_axes")
 COURSE_ORDER = _WARMUP_ORDER + tuple(key for key in LESSONS if key not in _WARMUP_ORDER)

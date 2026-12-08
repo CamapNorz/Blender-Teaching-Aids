@@ -12,7 +12,7 @@ TRACKS = {
     "NODES": ("幾何節點入門", "實例、可調欄杆與獨立網格交件", ("nodes_row", "nodes_realize", "nodes_railing")),
     "SCULPT": ("雕刻入門", "體素重網格、遮罩與多級雕刻", ("sculpt_base", "sculpt_detail", "multires_plaque")),
     "CAPSTONE": ("整合實作與作品交付", "收納盤、層架挑戰與桌上控制器交件", ("organizer_form", "organizer_delivery", "transfer_shelf", "desktop_controller")),
-    "OUTPUT": ("即時資產與列印交付", "遊戲網格、LOD、GLB 自檢與列印壁厚", ("realtime_prop", "print_tray", "lod_rock")),
+    "OUTPUT": ("即時資產與列印交付", "遊戲網格、LOD、GLB 自檢、列印壁厚與裝配間隙", ("realtime_prop", "print_tray", "lod_rock", "print_fit_coupon")),
 }
 # Blender persists enum integers in .blend files, not just the identifiers.
 # Keep pre-v0.14 values unchanged even though the new route is displayed first.

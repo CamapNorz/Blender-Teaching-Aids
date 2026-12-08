@@ -40,6 +40,7 @@ ALIASES = {
     "sculpt_detail": ("Sculpt Mask", "Overlays", "疊加顯示", "遮罩"),
     "lod_rock": ("Decimate", "LOD", "Collapse", "減面", "簡化", "三角面預算", "低細節"),
     "realtime_prop": ("GLB", "glTF", "即時資產", "遊戲網格", "匯出"),
+    "print_fit_coupon": ("Fit", "Tolerance", "Clearance", "Press Fit", "孔徑", "公差", "間隙", "試插", "列印"),
     "print_tray": ("3D Print", "列印", "STL", "壁厚"),
     "transfer_shelf": ("Shelf", "層架", "層板", "獨立挑戰"),
     "solidify_tray": ("Solidify", "實體化", "加厚", "薄殼", "Face Orientation", "面朝向"),
