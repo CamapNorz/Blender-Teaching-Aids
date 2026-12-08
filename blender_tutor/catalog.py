@@ -7,7 +7,7 @@ TRACKS = {
     "HARD": ("硬表面修改器", "倒角、薄殼、著色、非破壞變形與旋轉成形", ("bevel_block","focused_lid_rim","subdivision","solidify_tray","shading_knob","lattice_canopy","lathe_vase")),
     "PANEL": ("功能零件與交件", "孔板、模組交件與跨檔重用", ("cable_panel","bake_panel","modular_assembly","paired_panel","collection_reuse")),
     "UV": ("UV 與貼圖準備", "展開、共用貼圖與可攜交件", ("unwrap_carton","pack_checker","uv_shared_atlas","texture_handoff","normal_bake_tile")),
-    "CURVE": ("曲線與排列", "線材、沿線等距、徑向陣列與截面滾轉", ("curve_cable","curve_repeat","radial_dial","curve_trim")),
+    "CURVE": ("曲線與排列", "線材、沿線等距、徑向陣列與截面滾轉", ("curve_cable","curve_repeat","radial_dial","curve_trim","compound_curve_badge")),
     "ORGANIC": ("有機建模與重拓樸", "角色大形、表面貼合與變形拓樸", ("organic_seed","retopo_patch","retopo_vent","figure_blockout","surface_fit_label","elbow_sleeve")),
     "NODES": ("幾何節點入門", "實例、可調欄杆、曲面散布與網格交件", ("nodes_row", "nodes_realize", "nodes_railing", "nodes_scatter")),
     "SCULPT": ("雕刻入門", "體素重網格、遮罩與多級雕刻", ("sculpt_base", "sculpt_detail", "multires_plaque")),

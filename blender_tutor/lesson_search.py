@@ -26,6 +26,7 @@ ALIASES = {
     "bake_panel": ("Apply Modifier", "套用修改器", "清理網格", "備份"),
     "unwrap_carton": ("Unwrap", "UV", "Seams", "接縫"),
     "pack_checker": ("UV", "Pack Islands", "棋盤格", "UV Grid", "排列島"),
+    "compound_curve_badge": ("2D Curve Fill", "Compound Contour", "Switch Direction", "曲線填色", "徽章", "內外輪廓"),
     "curve_trim": ("Taper", "Tilt", "Curve Radius", "Bevel Object", "截面", "漸細", "滾轉", "曲線傾斜"),
     "curve_cable": ("Bezier", "曲線線材", "Bevel Depth", "截面"),
     "curve_repeat": ("Array Curve", "陣列曲線", "Curve Modifier", "沿曲線排列"),

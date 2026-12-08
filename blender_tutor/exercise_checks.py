@@ -2,6 +2,8 @@
 
 import bmesh
 
+from .compound_curve_checks import KEY as COMPOUND_CURVE_KEY, check_compound_curve
+
 from .retopo_vent_checks import KEY as RETOPO_VENT_KEY, check_vent
 
 from .focused_rim_checks import KEY as FOCUSED_RIM_KEY, check_focused_rim
@@ -254,6 +256,8 @@ def check_exercise(context, state, key):
         return check_organic(context,state,key)
     if key==TRIM_KEY:
         return check_trim(context)
+    if key==COMPOUND_CURVE_KEY:
+        return check_compound_curve(context)
     if key in CURVE_KEYS:
         return check_curves(context,state,key)
     if key in UV_SHARED_KEYS:

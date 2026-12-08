@@ -1281,5 +1281,20 @@ LESSONS["retopo_vent"] = {
     ),
 }
 
+LESSONS["compound_curve_badge"] = {
+    "title":"第五十四課：2D 曲線的內外輪廓與中空徽章",
+    "short":"2D 曲線填色：中空徽章",
+    "steps":(
+        exercise("不用布林或轉網格，做有真正通孔的曲線徽章",
+                 "用一個 2D Curve 裡的兩條閉合輪廓，填出外框內的面，保留中央開口，再擠出厚度。", "compound_curve_badge",
+                 ["新增 Bézier Circle 當外框。在 Object Data Properties（曲線資料）→ Shape 把 Dimensions 設 2D，Fill Mode 選 Both（兩側）。外框寬高各約 2.4–7，例如直徑 4；可保留圓形，也可做橢圓或圓角外形。",
+                  "在同一物件的 Edit Mode，滑鼠指著外框按 L 選一圈，Shift+D 後 Esc，將複製的圈 S 縮小，例如 0.45。內外不要碰到。這是同一物件的兩條閉合曲線，不是兩個物件。若某圈是開的，單獨選它，再找 Toggle Cyclic（切換循環）。",
+                  "練習讓內外方向相反：滑鼠指著內圈按 L（若外圈還選著，先取消選取），F3 → Switch Direction（切換方向），只翻內圈。此機制因填色方式而異：即使 Blender 同向時也正確挖孔，反向仍是清楚的內孔標記。教練會另外回報，真通孔不會因同向被判不存在。",
+                  "曲線資料 → Geometry：Offset 保持 0（它推移 2D 輪廓，不增加厚度），Extrude 試 0.12（由中間往兩側出厚，總厚約 0.24），這題先不加 Bevel。從正上方與斜下方檢查前後被填色、中央都透得過去。Tab 回物件模式，保留 Curve 原件再檢查；若以後要做網格交件，先複製再轉換。"],
+                 ["同一 2D 物件：兩條閉合輪廓", "Switch Direction 只翻內圈", "Offset 是平面偏移，Extrude 才是厚度"],
+                 ["線看得到但沒有蓋面？先看兩圈是否閉合、Fill Mode 是否 Both。內孔塌掉時先把 Offset 還原 0，再檢查內外圈重疊與是否仍在同一 2D 物件。"]),
+    ),
+}
+
 _WARMUP_ORDER = ("warmup_dimensions", "warmup_axes")
 COURSE_ORDER = _WARMUP_ORDER + tuple(key for key in LESSONS if key not in _WARMUP_ORDER)
