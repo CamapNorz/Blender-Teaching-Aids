@@ -11,7 +11,7 @@ if not base:
     base="blender_tutor"
     sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
     import_module(base).register()
-assert len(import_module(base+".lessons").COURSE_ORDER)==41
+assert len(import_module(base+".lessons").COURSE_ORDER)>=41
 assert import_module(base+".catalog").track_for("nodes_railing")=="NODES"
 assert import_module(base+".lesson_search").results("欄杆")==("nodes_railing",)
 

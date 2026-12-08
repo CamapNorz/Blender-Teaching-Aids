@@ -20,6 +20,7 @@ ALIASES = {
     "mirror": ("Mirror Modifier", "鏡像", "鏡射", "對稱", "Clipping", "中線焊接"),
     "bevel_block": ("Bevel Modifier", "倒角", "Apply Scale", "套用縮放"),
     "subdivision": ("Subdivision Surface", "細分曲面", "支撐線", "Support Loops"),
+    "paired_panel": ("Boolean Bevel", "Modifier Order", "修改器順序", "雙孔", "孔緣", "差集倒角"),
     "cable_panel": ("Boolean", "Difference", "布林", "布林差集"),
     "bake_panel": ("Apply Modifier", "套用修改器", "清理網格", "備份"),
     "unwrap_carton": ("Unwrap", "UV", "Seams", "接縫"),

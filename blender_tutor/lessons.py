@@ -1018,5 +1018,25 @@ LESSONS["nodes_railing"] = {
     ),
 }
 
+LESSONS["paired_panel"] = {
+    "title":"第四十課：雙孔面板與修改器順序",
+    "short":"雙孔面板：先切再倒角",
+    "steps":(
+        exercise("留兩個可調的貫穿孔", "做一塊仍能調孔位的板，而不是把兩個孔直接烘焙到原網格。", "pair_cut",
+                 ["建議完成「差集通孔面板」後再做。新增未旋轉的立方體置中；在編輯模式全選，S X 2、S Z 0.15，得到 4 × 2 × 0.30，物件 Scale 維持 1。",
+                  "做兩個 32 邊圓柱，半徑約 0.32，軸向 Z，中心相對板原點分別是 X −0.90、+0.90、Y 0。若用預設圓柱，在編輯模式全選後 S X 0.32、S Y 0.32，Z 不動就足夠穿過板。",
+                  "選面板，到屬性扳手 → Add Modifier → Generate → Boolean。Difference（差集）、Exact（精確），Object 各指定一個圓柱；兩個 Boolean 都保留不套用。也可用一個專用刀具集合做差集。",
+                  "在 Outliner 隱藏兩個刀具的眼睛（不要刪除）。確認從正上、正下都看得穿，選面板按檢查。"],
+                 ["2 個刀具", "Boolean／Difference", "保留可編輯"],
+                 ["只挖出凹坑不是通孔；從側視看，圓柱必須同時超過面板上、下兩面。若做成集合，面板不要放入刀具集合。"]),
+        exercise("比較倒角放在差集前後", "先切出的孔緣，才能和外緣一起接到最後的斜面。", "pair_rims",
+                 ["選擇面板，屬性扳手 → Add Modifier → Generate → Bevel（倒角）。Edges；Width Type 選 Offset，Amount 先試 0.045、Segments 1、Limit Method：Angle 約 30°。",
+                  "把 Bevel 拖到所有 Boolean 的下方。修改器由上往下：差集先生成新的孔緣，倒角才有新稜可處理。從斜上和斜下看孔口及面板外沿。",
+                  "想比較可暫移 Bevel 到 Boolean 上方再檢查：外邊可以有斜面，新切的孔口通常仍銳利。最後把 Bevel 拖回下方，按完成；保留刀具與兩種修改器。"],
+                 ["Boolean 在上", "Bevel 在下", "Offset 約 0.045"],
+                 ["Amount 太小就看不到斜面；太寬會吃掉薄板。不要把倒角套用，也不要用平滑著色假裝有斜面；教練真的量了孔緣和外緣。高光仍與材質、光線和觀看角度有關。"]),
+    ),
+}
+
 _WARMUP_ORDER = ("warmup_dimensions", "warmup_axes")
 COURSE_ORDER = _WARMUP_ORDER + tuple(key for key in LESSONS if key not in _WARMUP_ORDER)

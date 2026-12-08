@@ -5,6 +5,7 @@ import bmesh
 from .validators import ValidationResult
 from .repair_mirror_checks import check_repair, check_mirror
 from .surface_checks import OBJECT_KEYS, check_surface
+from .panel_stack_checks import KEYS as PANEL_STACK_KEYS, check_panel_stack
 from .panel_checks import KEYS as PANEL_KEYS, check_panel
 from .uv_shared_checks import KEYS as UV_SHARED_KEYS, check_uv_shared
 from .uv_checks import KEYS as UV_KEYS, check_uv
@@ -196,6 +197,8 @@ def check_exercise(context, state, key):
         return check_uv_shared(context,state,key)
     if key in UV_KEYS:
         return check_uv(context,state,key)
+    if key in PANEL_STACK_KEYS:
+        return check_panel_stack(context,state,key)
     if key in PANEL_KEYS:
         return check_panel(context,state,key)
     target = context.active_object if key == "exercise_cube" else state.target
