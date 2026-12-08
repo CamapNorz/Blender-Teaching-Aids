@@ -42,17 +42,57 @@ def _hint_button(layout, state, step):
     row.operator("bt.show_hint", text=label, icon="LIGHT")
 
 
-def _draw_feedback(layout, state, step, width):
-    current_failure = state.inspection_step == state.step_index and bool(state.inspection_reason)
+def _has_current_failure(state):
+    return state.inspection_step == state.step_index and bool(state.inspection_reason)
+
+
+def _failure_lines(layout, text, columns):
+    # Leave space for nested box borders and the left label inset; native
+    # labels do not wrap and clip content silently when they overflow.
+    for line in wrap_tokens(text,columns):
+        layout.label(text=line)
+
+
+def _failure_details(layout, state, columns):
+    _failure_lines(layout,state.inspection_reason,columns)
+    if state.inspection_actual:
+        _failure_lines(layout,"量到："+state.inspection_actual,columns)
+    if state.inspection_suggestion:
+        _failure_lines(layout,"先改："+state.inspection_suggestion,columns)
+    _failure_lines(layout,"修改後再檢查；數值不會自動刷新。",columns)
+
+
+class BT_OT_read_check_details(bpy.types.Operator):
+    bl_idname="bt.read_check_details"
+    bl_label="完整檢查結果"
+    bl_description="用較寬的視窗閱讀本步檢查結果；不重新檢查或修改模型"
+
+    @classmethod
+    def poll(cls,context):
+        return context.scene is not None and _has_current_failure(lesson_state(context.scene))
+
+    def invoke(self,context,event):
+        return context.window_manager.invoke_popup(self,width=480)
+
+    def draw(self,context):
+        state=lesson_state(context.scene)
+        root=self.layout
+        root.label(text="完整檢查結果｜這一步還沒通過",icon="ERROR")
+        if _has_current_failure(state):
+            _failure_details(root.box(),state,54)
+
+    def execute(self,context):
+        return {"FINISHED"}
+
+
+def _draw_feedback(layout, state, step, width, expand_failure=False):
+    current_failure = _has_current_failure(state)
     if current_failure:
         box = layout.box()
         box.label(text="上次檢查：這一步還沒通過", icon="ERROR")
-        _wrapped_labels(box, state.inspection_reason, width)
-        if state.inspection_actual:
-            _wrapped_labels(box, "量到：" + state.inspection_actual, width)
-        if state.inspection_suggestion:
-            _wrapped_labels(box, "先改：" + state.inspection_suggestion, width)
-        _wrapped_labels(box, "修改後再檢查；數值不會自動刷新。", width)
+        if expand_failure:
+            box.operator("bt.read_check_details",text="完整檢查結果",icon="INFO")
+        _failure_details(box,state,max(14,width*2-12))
     if feedback_is_previous_success(state):
         layout.label(text="上一步已通過",icon="CHECKMARK")
         return
@@ -424,7 +464,7 @@ class BT_PT_lesson(Panel):
         if context.scene.bt_is_practice_scene:
             header.label(text="在練習場景檢查 · 進度分開",icon="SCENE_DATA")
         _draw_primary_check(header,state,steps)
-        _draw_feedback(header,state,step,wrap_width)
+        _draw_feedback(header,state,step,wrap_width,expand_failure=True)
         _draw_hint_locator(header,context,wrap_width)
         if context.scene.bt_is_practice_scene:
             _draw_practice(layout,context,wrap_width)
@@ -559,7 +599,7 @@ class BT_PT_roadmap(Panel):
             row.enabled = index <= state.step_index or state.step_done[index] or (index > 0 and state.step_done[index - 1])
 
 
-CLASSES = (BT_PT_quick_controls, BT_PT_lesson, BT_PT_mesh_health, BT_PT_roadmap)
+CLASSES = (BT_OT_read_check_details, BT_PT_quick_controls, BT_PT_lesson, BT_PT_mesh_health, BT_PT_roadmap)
 
 
 def register():
