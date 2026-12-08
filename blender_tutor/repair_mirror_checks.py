@@ -36,19 +36,33 @@ def _sealed(bm):
 
 def check_repair(bm,key):
     if key=="repair_duplicate":
-        original={tuple(round(float(n),3) for n in v.co) for v in bm.verts}
         loose = [f for f in bm.faces if all(len(v.link_faces)==1 for v in f.verts)]
-        if len(bm.verts)!=12 or original!=CUBE or not _quads(bm,7) or len(loose)!=1:
+        if len(bm.verts)!=12 or not _quads(bm,7) or len(loose)!=1:
             return _no("找不到完全重疊的複製面。只選一面，Shift + D 後按 Esc。")
-        corners=lambda face: frozenset(tuple(round(float(n),3) for n in v.co) for v in face.verts)
-        side_faces={frozenset(p for p in CUBE if p[axis]==sign) for axis in range(3) for sign in (-1,1)}
-        remaining=[f for f in bm.faces if f!=loose[0]]
-        if {corners(f) for f in remaining}!=side_faces or any(not e.is_manifold for f in remaining for e in f.edges):
+        if any(not e.link_faces for e in bm.edges):
+            return ValidationResult(False,"找到額外的游離邊，不是單純的一片重疊面。",
+                                    suggestion="只移除沒有連到面的游離邊，保留真正複製的四邊面。")
+        def corner(v):
+            return tuple(1 if p>0 else -1 for p in v.co) if all(abs(abs(p)-1)<.025 for p in v.co) else None
+        corners=lambda face: frozenset(corner(v) for v in face.verts)
+        expected={frozenset(p for p in CUBE if p[axis]==sign) for axis in range(3) for sign in (-1,1)}
+        originals=[f for f in bm.faces if f!=loose[0]]
+        if ({corners(f) for f in originals}!=expected
+                or any(not e.is_manifold for f in originals for e in f.edges)
+                or any(not e.is_boundary for e in loose[0].edges)):
             return _no("原本的方塊還應保留六片外側面；先恢復完整方塊。")
-        if corners(loose[0]) not in side_faces:
+        reference=next((f for f in originals if corners(f)==corners(loose[0])),None)
+        if reference is None:
             return ValidationResult(False,"多了一片分離面，但它並沒有蓋在方塊外側的原面上。",
                                     "分離面的四角沒有對準同一片外側面。",
                                     "刪除多出的斜面，只選現有的一片外側面，Shift + D 後按 Esc，留下原地副本。")
+        originals_by_corner={corner(v):v.co for v in reference.verts}
+        # Match the actual approved base, not rounded ideal stock coordinates.
+        delta=max((v.co-originals_by_corner[corner(v)]).length for v in loose[0].verts)
+        if delta>.0001:
+            return ValidationResult(False,"複製面沒有完全貼回原面。",
+                                    f"對應角落最遠相差 {delta:.4f} 單位。",
+                                    "復原移動，或重做 Shift + D 後直接按 Esc，取消位移而不取消副本。")
         return _yes("找到重疊的複製面：新的四角與同一片原外側面重合。")
     if not (_points(bm,CUBE) and _quads(bm,6) and len(bm.edges)==12 and all(e.is_manifold for e in bm.edges)):
         return _no("方塊應恢復為封閉的 8 點、12 邊、6 面。請全選再依距離合併。")

@@ -1,7 +1,7 @@
 schema_version = "1.0.0"
 
 id = "blender_tutor"
-version = "0.45.0"
+version = "0.46.0"
 name = "Blender 建模教練"
 tagline = "在 Blender 裡分步學習基礎建模與網格編輯"
 maintainer = "CamapNorz"

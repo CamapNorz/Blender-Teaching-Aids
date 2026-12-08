@@ -97,10 +97,29 @@ def _center_loop(bm):
     cut = [v for v in bm.verts if not all(_near(abs(axis),1,.04) for axis in v.co)]
     if len(cut) != 4 or any(not (_near(v.co.z,0) and _near(abs(v.co.x),1) and _near(abs(v.co.y),1)) for v in cut):
         return _no("新環線沒有水平置中。重新環切，左鍵建立後按右鍵，取消位移。")
-    if (sum(all(v in cut for v in e.verts) for e in bm.edges) != 4
-            or any(len(f.verts) != 4 for f in bm.faces)
-            or any(not e.is_manifold or not e.is_contiguous for e in bm.edges)):
-        return _no("中間四點需要由連續環線接起，側面仍須是四邊面。")
+    corners = {(v.co.x>0,v.co.y>0) for v in cut}
+    if len(corners)!=4:
+        return ValidationResult(False,"環線雖然在中間，但有角落的頂點疊在一起或移錯位置。",
+                                f"中間四點只占到 {len(corners)}／4 個側面交角。",
+                                "由頂視看，中間四點要各自對齊原方塊的一根垂直稜；復原錯移，再讓環線置中。")
+    points = {v:(v.co.x>0,v.co.y>0,0 if v in cut else (1 if v.co.z>0 else -1))
+              for v in bm.verts}
+    expected = {frozenset((x,y,z) for x in (False,True) for y in (False,True))
+                for z in (-1,1)}
+    for fixed in (0,1):
+        for side in (False,True):
+            for levels in ((-1,0),(0,1)):
+                expected.add(frozenset(p for p in points.values() if p[fixed]==side and p[2] in levels))
+    actual={frozenset(points[v] for v in f.verts) for f in bm.faces}
+    if actual!=expected or any(len(f.verts)!=4 or f.calc_area()<=1e-7 for f in bm.faces):
+        return ValidationResult(False,"環線沒有把原來的四個側面各切成上下兩片。",
+                                f"符合原側面或上下蓋的面：{len(actual & expected)}／10。",
+                                "頂面與底面各留一片；每一個側面只應出現一條水平中線，不要接到斜對角。")
+    if any(not e.is_manifold for e in bm.edges):
+        return _no("環線有破口或游離線。四個側面和原本的上下蓋，應共用原來的邊。")
+    if any(not e.is_contiguous for e in bm.edges):
+        return ValidationResult(False,"水平環線已找到，但有些面方向不同。",
+                                suggestion="編輯模式全選（A）→ Shift + N（重算外側），不必重做環切。")
     volume=bm.calc_volume(signed=True)
     if volume<=1e-7:
         return ValidationResult(False,"環切置中，但這個封閉方塊的面全部朝內。",
@@ -212,7 +231,7 @@ def check_exercise(context, state, key):
         return _no(f"請用 Tab 回物件模式並選回「{target.name}」，再檢查。")
     if key not in ({"exercise_cube", "mirror_live"} | OBJECT_KEYS) and (context.mode != "EDIT_MESH" or context.active_object != target):
         return _no(f"請選回「{target.name}」，再按 Tab 進入網格編輯模式。")
-    if key not in ({"exercise_cube", "mirror_live"} | OBJECT_KEYS) and len(context.objects_in_mode) != 1:
+    if key not in ({"exercise_cube", "mirror_live", "center_loop"} | OBJECT_KEYS) and len(context.objects_in_mode) != 1:
         return _no("目前有多個物件一起進入編輯模式。Tab 退出，只選練習網格再重進。")
     own = target.mode != "EDIT"
     bm = bmesh.new() if own else bmesh.from_edit_mesh(target.data)
