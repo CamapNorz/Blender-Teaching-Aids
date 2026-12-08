@@ -8,6 +8,7 @@ TRACKS = {
     "UV": ("UV 與貼圖準備", "展開、排版與棋盤驗收", ("unwrap_carton","pack_checker")),
     "CURVE": ("曲線與沿線排列", "可改截面的線材、沿線等距重複", ("curve_cable","curve_repeat")),
     "ORGANIC": ("有機建模與重拓樸", "有機輪廓、四邊面與表面投影", ("organic_seed","retopo_patch")),
+    "NODES": ("幾何節點入門", "可調式實例陣列與獨立網格交件", ("nodes_row", "nodes_realize")),
 }
 TRACK_ITEMS=tuple((key,name,subtitle) for key,(name,subtitle,_) in TRACKS.items())
 

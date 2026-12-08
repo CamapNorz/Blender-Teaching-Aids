@@ -404,3 +404,43 @@ LESSONS.update({
     "organic_seed":{"title":"第十四課：控制籠與有機卵石輪廓","short":"有機卵石輪廓","steps":ORGANIC_STEPS},
     "retopo_patch":{"title":"第十五課：四邊面局部重拓樸","short":"四邊面貼覆","steps":RETOPO_STEPS},
 })
+
+
+NODES_ROW = (
+    exercise("指定幾何節點的載體", "在一個可還原的物件上建立程序化造型。", "nodes_reference",
+             ["在物件模式新增 Mesh → Cube，保留未編輯的立方體，將它留在選取狀態。"],
+             ["Shift + A → Mesh → Cube"], ["這顆立方體只是容器，後面顯示的是節點輸出。"]),
+    exercise("在四個點上放方塊", "一份方塊幾何由四個實例共用，而非複製四份網格。", "nodes_four",
+             ["開啟 Geometry Nodes 工作區，點 New。用 Shift + A 搜尋 Mesh Line、Cube、Instance on Points。",
+              "Mesh Line 用 Offset 模式：Count 4、Start Location (0, 0, 0)、Offset (0.8, 0, 0)。Cube 的 Size 設 (0.3, 0.3, 0.3)。",
+              "Mesh Line → Points，Cube → Instance，Instances → Group Output 的 Geometry（取代舊連線）。不要加 Realize Instances。"],
+             ["Geometry Nodes → New", "Mesh Line → Points", "Cube → Instance"],
+             ["回 3D Viewport，按 N → 建模教練 → 檢查。方塊疊在一起時先確認 Mesh Line 的 X Offset。"]),
+    exercise("把數量變成修改器參數", "不進節點就能把四個方塊變成七個。", "nodes_seven",
+             ["從 Group Input 底部的空白輸出圓點拖到 Mesh Line 的 Count，建立名為 Count 的整數輸入。",
+              "到右側扳手（Modifiers），把 Count 改成 7，看到七個方塊後檢查。"],
+             ["Group Input → Count", "Modifiers → Count = 7"],
+             ["若修改器沒有 Count，確認拉的是 Group Input 的空白插口，不是 Geometry。"]),
+)
+
+NODES_REALIZE = (
+    exercise("指定仍可改數量的陣列", "留一份不破壞、可重用的參數來源。", "realize_reference",
+             ["沿用上一課，在 3D 視窗物件模式選取七個方塊的節點物件。"],
+             ["選取原陣列 → 檢查"], ["Count 應仍為 7；別套用修改器。"]),
+    exercise("把一排方塊改成五個長形格塊", "在修改器調整數量、位移向量及方塊尺寸，不需重新拉線。", "nodes_adjust",
+             ["再從 Group Input 的空白輸出分別拉到 Mesh Line 的 Offset、Cube 的 Size，保留名稱 Offset、Size。",
+              "只到扳手的修改器調整 Count 5、Offset (0.65, 0, 0)、Size (0.45, 0.35, 0.25)。"],
+             ["Count 5", "Offset (0.65, 0, 0)", "Size (0.45, 0.35, 0.25)"],
+             ["Offset 是相鄰中心的位移，不是每格的寬；0.65 - 0.45 = 0.20 是 X 向的空隙。"]),
+    exercise("只在獨立副本實體化", "可編輯網格與可調參數來源分開，並比較實例和實體網格的差異。", "nodes_realized",
+             ["物件模式選原件，Shift + D 複製，按 Esc 取消移動（勿用 Alt + D）。保持選副本。",
+              "在 Geometry Nodes 編輯器上方，點節點群組名稱旁的使用者數字（通常是 2），讓副本用獨立節點群組。確認兩者不是同一個群組後再改線。",
+              "在副本插入 Realize Instances：Instance on Points → Realize Instances → Group Output。保留修改器，檢查後如要手動改點，再另存副本並套用該副本的修改器。"],
+             ["Shift + D → Esc", "Make Single User", "Realize Instances"],
+             ["副本保留原地便於比對；可先在 Outliner 暫時隱藏其中一個避免重疊顯示。", "本題只驗證網格就緒，沒有輸出檔案，也不等於已驗收特定格式。"]),
+)
+
+LESSONS.update({
+    "nodes_row":{"title":"第十六課：幾何節點可調式方塊陣列","short":"可調式方塊陣列","steps":NODES_ROW},
+    "nodes_realize":{"title":"第十七課：調整陣列並實體化獨立副本","short":"參數調整與實體化","steps":NODES_REALIZE},
+})
