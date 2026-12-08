@@ -1058,5 +1058,25 @@ LESSONS["elbow_sleeve"] = {
     ),
 }
 
+LESSONS["collection_reuse"] = {
+    "title":"第四十二課：跨檔重用集合，Append 與 Link",
+    "short":"跨檔重用：Append／Link",
+    "steps":(
+        exercise("在另一份檔附加一組可編輯零件", "用自己做的兩件練習集合，確認 Append 是本機獨立副本。", "reuse_append",
+                 ["先用空白練習檔做兩個簡單網格，例如矮底座加高支柱。零件在空間可辨認且不完全重疊，不要讓相機、燈光或第三件留在要匯入的集合。選兩件按 M → New Collection，命名例如 Reuse Parts。",
+                  "把來源存成新練習檔 Parts.blend。另開乾淨檔，存成同資料夾但不同名稱 Layout.blend，別覆蓋原件。老師或客戶專案不必拿來試。",
+                  "在 Layout 裡 File → Append（附加），進 Parts.blend → Collection → Reuse Parts。可關掉 Instance Collections，讓兩件可直接選取；保留預設的 Reuse Data／重用本機資料。只選匯入的任一零件（或它的集合實例）後檢查。"],
+                 ["Parts.blend", "Layout.blend", "File → Append → Collection"],
+                 ["Append 進來的物件和網格可單獨編輯，不會回寫來源。先別把集合改成 Override，也不要只匯入一個 Object。"]),
+        exercise("連結同一集合，保留相對路徑", "對照一份本機副本與一份外部引用，知道搬動專案時要一起帶什麼。", "reuse_link",
+                 ["留在 Layout，File → Link（連結），同樣進 Parts.blend → Collection → Reuse Parts。開 Relative Path（相對路徑），也可開 Instance Collections，讓它顯示為一個可移動的集合實例。",
+                  "選新連結的集合實例 Empty（或直接匯入的任一連結零件），不要選剛才 Append 的本機版。若兩份重疊，可暫時只移動 Linked 實例的 Empty，看清楚哪份是哪份；移動 Empty 不會改來源網格。",
+                  "按檢查。要搬專案，把 Layout 和 Parts 一起搬，保留彼此資料夾位置。相對路徑不是打包；如果只搬 Layout，重新開檔可能缺來源。",
+                  "Linked 資料由來源 .blend 管理；修改來源後儲存並在目標檔重開或重新載入才看得到更新，並非兩個視窗即時同步。Append 的本機副本不會自動變。"],
+                 ["File → Link → Collection", "Relative Path", "來源檔一起帶"],
+                 ["若已用絕對路徑，可在這兩份練習檔使用 File → External Data → Make Paths Relative，或重 Link 時開相對路徑。教練不會掃描、開啟或替你存任何檔案。"]),
+    ),
+}
+
 _WARMUP_ORDER = ("warmup_dimensions", "warmup_axes")
 COURSE_ORDER = _WARMUP_ORDER + tuple(key for key in LESSONS if key not in _WARMUP_ORDER)

@@ -43,6 +43,7 @@ ALIASES = {
     "reference_stand": ("Orthographic", "正交視圖", "參考圖", "兩視圖"),
     "topology_hinge": ("Topology", "拓撲", "拓樸", "四邊面", "N-gon", "三角面"),
     "shading_knob": ("Shade Smooth", "Auto Smooth", "平滑著色", "銳邊", "面朝向"),
+    "collection_reuse": ("Append", "Link", "Library", "Collection", "相對路徑", "跨檔", "附加", "連結", "外部資料庫"),
     "modular_assembly": ("Keep Transform", "Parent", "Linked Duplicate", "父子層級", "連結複製", "集合"),
     "lattice_canopy": ("Lattice Modifier", "晶格", "格點變形"),
     "lathe_vase": ("Screw Modifier", "螺旋", "旋轉成形", "花瓶"),

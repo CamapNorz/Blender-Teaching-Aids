@@ -5,7 +5,7 @@ TRACKS = {
     "FOUND": ("建模基礎", "從物件與編輯模式開始", ("table_basics","mesh_basics","crate","reference_stand","proportional_bulge","knife_score_panel")),
     "REPAIR": ("網格修復與鏡射", "修復法線、合併中線、保留需要的拓樸流向", ("mesh_repair","mirror","topology_hinge","bridge_duct")),
     "HARD": ("硬表面修改器", "倒角、薄殼、著色、非破壞變形與旋轉成形", ("bevel_block","subdivision","solidify_tray","shading_knob","lattice_canopy","lathe_vase")),
-    "PANEL": ("功能零件與交件", "孔板、修改器順序與模組交件", ("cable_panel","bake_panel","modular_assembly","paired_panel")),
+    "PANEL": ("功能零件與交件", "孔板、模組交件與跨檔重用", ("cable_panel","bake_panel","modular_assembly","paired_panel","collection_reuse")),
     "UV": ("UV 與貼圖準備", "展開、棋盤驗收與多物件共用貼圖", ("unwrap_carton","pack_checker","uv_shared_atlas")),
     "CURVE": ("曲線與排列", "線材、沿線等距與徑向等角陣列", ("curve_cable","curve_repeat","radial_dial")),
     "ORGANIC": ("有機建模與重拓樸", "角色大形、表面貼合與變形拓樸", ("organic_seed","retopo_patch","figure_blockout","surface_fit_label","elbow_sleeve")),

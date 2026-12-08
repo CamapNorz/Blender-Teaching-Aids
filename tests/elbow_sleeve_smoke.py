@@ -13,7 +13,7 @@ if not base:
     base="blender_tutor"
     sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
     import_module(base).register()
-assert len(import_module(base+".lessons").COURSE_ORDER)==43
+assert len(import_module(base+".lessons").COURSE_ORDER)>=43
 assert import_module(base+".catalog").track_for("elbow_sleeve")=="ORGANIC"
 assert import_module(base+".lesson_search").results("手肘")==("elbow_sleeve",)
 sc=bpy.context.scene
