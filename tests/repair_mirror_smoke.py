@@ -46,6 +46,11 @@ def update(bm,o):
 
 o,bm=begin("mesh_repair")
 check(False,"重疊")
+diagonal=bm.faces.new([bm.verts.new(co) for co in ((-1,-1,-1),(-1,-1,1),(1,1,1),(1,1,-1))])
+update(bm,o)
+check(False,"沒有蓋在")
+bmesh.ops.delete(bm,geom=list(diagonal.verts),context="VERTS")
+update(bm,o)
 sc.tool_settings.mesh_select_mode=(False,False,True)
 bm.select_mode={"FACE"}
 for items in (bm.faces,bm.edges,bm.verts):
@@ -64,7 +69,14 @@ check(False,"0 個")
 next(iter(bm.faces)).normal_flip()
 update(bm,o)
 check()
-check(False,"重算")
+check(False,"面方向還不一致")
+assert "1／6" in sc.bt_mesh_repair.inspection_actual
+for f in bm.faces:
+    if f.normal.dot(f.calc_center_median())>0:
+        f.normal_flip()
+update(bm,o)
+check(False,"六個面都朝內")
+assert "6／6" in sc.bt_mesh_repair.inspection_actual
 bpy.ops.mesh.select_all(action="SELECT")
 bpy.ops.mesh.normals_make_consistent(inside=False)
 check(True,"修復通過")

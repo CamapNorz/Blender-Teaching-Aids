@@ -40,7 +40,16 @@ def check_repair(bm,key):
         loose = [f for f in bm.faces if all(len(v.link_faces)==1 for v in f.verts)]
         if len(bm.verts)!=12 or original!=CUBE or not _quads(bm,7) or len(loose)!=1:
             return _no("找不到完全重疊的複製面。只選一面，Shift + D 後按 Esc。")
-        return _yes("找到重疊的複製面：12 個頂點只佔 8 個位置。")
+        corners=lambda face: frozenset(tuple(round(float(n),3) for n in v.co) for v in face.verts)
+        side_faces={frozenset(p for p in CUBE if p[axis]==sign) for axis in range(3) for sign in (-1,1)}
+        remaining=[f for f in bm.faces if f!=loose[0]]
+        if {corners(f) for f in remaining}!=side_faces or any(not e.is_manifold for f in remaining for e in f.edges):
+            return _no("原本的方塊還應保留六片外側面；先恢復完整方塊。")
+        if corners(loose[0]) not in side_faces:
+            return ValidationResult(False,"多了一片分離面，但它並沒有蓋在方塊外側的原面上。",
+                                    "分離面的四角沒有對準同一片外側面。",
+                                    "刪除多出的斜面，只選現有的一片外側面，Shift + D 後按 Esc，留下原地副本。")
+        return _yes("找到重疊的複製面：新的四角與同一片原外側面重合。")
     if not (_points(bm,CUBE) and _quads(bm,6) and len(bm.edges)==12 and all(e.is_manifold for e in bm.edges)):
         return _no("方塊應恢復為封閉的 8 點、12 邊、6 面。請全選再依距離合併。")
     # Only this centered, convex exercise cube permits the radial normal test.
@@ -50,7 +59,10 @@ def check_repair(bm,key):
             return _no(f"目前找到 {inward} 個朝內的面；請只選一面，Alt + N → Flip。")
         return _yes("找到一個反向面。下一步修復它。")
     if inward or not _sealed(bm) or bm.calc_volume(signed=True)<=1e-7:
-        return _no("面方向還不一致。全選後按 Shift + N，重算外側。")
+        return ValidationResult(False,
+                                "六個面都朝內，還沒有重算成朝外。" if inward==6 else "面方向還不一致。",
+                                f"{inward}／6 個面朝內。",
+                                "編輯模式全選（A）→ Shift + N（Recalculate Outside／重算外側）。")
     if key=="repair_weld":
         return _yes("已清除重疊頂點與面，回復封閉的方塊。")
     return _yes("修復通過：網格封閉，六個面方向都朝外。")

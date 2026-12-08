@@ -125,10 +125,55 @@ def _scale(obj, root):
     return ValidationResult(True, "桌面 Scale 已是 1、1、1。編輯模式成形也可以。", root.actual, subject=obj)
 
 
-def _legs(scene, top, needed, selected=None):
+def _vertical_surface(obj, base, z, direction, depsgraph):
+    """Ray-cast the visible mesh in world Z, including unapplied transforms."""
+    matrix=obj.matrix_world
+    inverse=matrix.inverted_safe()
+    start=inverse @ (base + WORLD[2]*z)
+    travel=(inverse.to_3x3() @ (WORLD[2]*direction*12))
+    if travel.length < 1e-6:
+        return None
+    hit,position,_,_=obj.ray_cast(start,travel.normalized(),distance=travel.length,
+                                 depsgraph=depsgraph)
+    return (matrix @ position).z if hit else None
+
+
+def _corner_contact(top,obj,frame,origin,target,b,graph):
+    """Compare actual leg-top and tabletop underside at shared XY samples."""
+    top_mesh=top.evaluated_get(graph)
+    leg_mesh=obj.evaluated_get(graph)
+    width,depth,_=b.dims
+    x,y,_=b.center
+    start_under=origin.z+min(target.lo[2],b.lo[2])-2
+    start_over=origin.z+max(target.hi[2],b.hi[2])+2
+    samples=[]
+    for dx in (-.22,0,.22):
+        for dy in (-.22,0,.22):
+            base=origin+frame[0]*(x+dx*width)+frame[1]*(y+dy*depth)
+            base.z=0
+            underside=_vertical_surface(top_mesh,base,start_under,1,graph)
+            tip=_vertical_surface(leg_mesh,base,start_over,-1,graph)
+            if underside is not None and tip is not None:
+                samples.append(underside-tip)
+    touching=sum(-.10 <= g <= .06 for g in samples)
+    actual=f"{obj.name}：實際接合點 {touching}／9"
+    if samples:
+        actual+=f"，有相對表面的位置落差 {min(samples):+.2f} 到 {max(samples):+.2f}"
+    actual+="。"
+    if not samples:
+        return False,actual,"腳頂上方沒有測到桌面底面。從底視檢查是否落在孔洞，或把腳移到有實際桌面的角落。"
+    if min(samples)<-.10:
+        return False,actual,"負值代表腳穿進桌面。選腳調整 Location Z 或 Dimensions Z，再從側面確認接合。"
+    if touching<2:
+        return False,actual,"正值代表腳和桌面有空隙。從側面看，讓腳頂靠近實際桌底；不要只對齊外框。"
+    return True,actual,""
+
+
+def _legs(scene, top, needed, selected=None, depsgraph=None):
     frame=_frame(top)
     origin=top.matrix_world.translation
     target=_bounds(top,frame,origin)
+    graph=depsgraph or bpy.context.evaluated_depsgraph_get()
     tx,ty,_=target.center
     w,d,_=target.dims
     accepted={}
@@ -162,16 +207,20 @@ def _legs(scene, top, needed, selected=None):
         elif gap>.16 or gap<-.16:
             hints.append((0, f"{obj.name}：腳頂到桌面底的落差 {gap:+.2f}。",
                           "正值代表分離、負值代表穿入。調桌腳高度或位置，使落差接近 0。"))
-        elif abs(ground)>.29:
+        elif abs(ground)>.08:
             hints.append((0, f"{obj.name}：腳底高度 Z {ground:+.2f}。",
                           "請從側面確認腳底接近地面 Z 0。"))
         else:
+            ok,actual,suggestion=_corner_contact(top,obj,frame,origin,target,b,graph)
+            if not ok:
+                hints.append((0,actual,suggestion))
+                continue
             accepted[(1 if x>=0 else -1,1 if y>=0 else -1)] = obj
     count=len(accepted)
     if count>=needed:
         return ValidationResult(True, "找到符合位置與接合的桌腳。" if needed==1
                                 else "四個不同角落都有接近桌面底部且落地的桌腳。",
-                                f"目前 {count}／{needed} 個有效角落。",subject=top)
+                                f"目前 {count}／{needed} 個有效角落（取樣確認腳頂與桌底在同一位置）。",subject=top)
     missing="、".join(CORNER_LABELS[k] for k in CORNER_LABELS if k not in accepted)
     if hints:
         _,actual,suggestion=min(hints)
@@ -219,13 +268,13 @@ def validate(scene, validator_name, *, active=None, locked=None, depsgraph=None)
     if validator_name=="tabletop_scale":
         return _scale(obj,top)
     if validator_name=="first_leg":
-        return _legs(scene,obj,1,active)
+        return _legs(scene,obj,1,active,depsgraph)
     if validator_name=="four_legs":
-        return _legs(scene,obj,4)
+        return _legs(scene,obj,4,depsgraph=depsgraph)
     if validator_name=="bevel":
         return _bevel(obj,depsgraph)
     if validator_name=="final_table":
-        for step in (lambda:_scale(obj,top),lambda:_legs(scene,obj,4),lambda:_bevel(obj,depsgraph)):
+        for step in (lambda:_scale(obj,top),lambda:_legs(scene,obj,4,depsgraph=depsgraph),lambda:_bevel(obj,depsgraph)):
             result=step()
             if not result.ok:
                 return ValidationResult(False,"最後檢查：" + result.message,result.actual,result.suggestion)

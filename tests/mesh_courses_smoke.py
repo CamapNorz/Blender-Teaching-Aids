@@ -102,6 +102,13 @@ for v in bm.verts:
     if abs(v.co.z-.35) < .001:
         v.co.z=0
 bmesh.update_edit_mesh(cube.data)
+for f in bm.faces:
+    f.normal_flip()
+bmesh.update_edit_mesh(cube.data)
+active_check(False,"面全部朝內")
+assert "+8" not in sc.bt_mesh_basics.inspection_actual and "−8" in sc.bt_mesh_basics.inspection_actual.replace("-", "−")
+bpy.ops.mesh.select_all(action="SELECT")
+bpy.ops.mesh.normals_make_consistent(inside=False)
 active_check(True,"水平環切通過")
 assert sc.bt_mesh_basics.completed
 

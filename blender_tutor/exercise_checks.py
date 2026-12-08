@@ -86,6 +86,11 @@ def _center_loop(bm):
             or any(len(f.verts) != 4 for f in bm.faces)
             or any(not e.is_manifold or not e.is_contiguous for e in bm.edges)):
         return _no("中間四點需要由連續環線接起，側面仍須是四邊面。")
+    volume=bm.calc_volume(signed=True)
+    if volume<=1e-7:
+        return ValidationResult(False,"環切置中，但這個封閉方塊的面全部朝內。",
+                                f"有向體積 {volume:+.2f}；這顆方塊朝外時應為正值。",
+                                "編輯模式全選（A）→ Shift + N（Recalculate Outside／重算外側），不用重做環切。")
     return _ok("水平環切通過：四個側面各分成兩片，外形維持不變。")
 
 
