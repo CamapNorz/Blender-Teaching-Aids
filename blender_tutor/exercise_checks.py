@@ -19,6 +19,7 @@ from .solidify_checks import SOLIDIFY_KEYS, check_solidify
 from .reference_checks import REFERENCE_KEYS, check_reference
 from .topology_checks import TOPOLOGY_KEYS, check_topology
 from .shading_checks import SHADING_KEYS, check_shading
+from .assembly_checks import ASSEMBLY_KEYS, check_assembly
 
 
 def _ok(message):
@@ -137,6 +138,8 @@ def _crate_recess(bm, final):
 
 
 def check_exercise(context, state, key):
+    if key in ASSEMBLY_KEYS:
+        return check_assembly(context, state, key)
     if key in SHADING_KEYS:
         return check_shading(context, state, key)
     if key in TOPOLOGY_KEYS:

@@ -70,7 +70,7 @@ def score_scene():
 sc.bt_skill_scope="ALL"
 empty=m.build(sc,xp.Profile())
 assert len(empty.all_courses)==len(m.COURSE_ORDER) and empty.recommended.key=="warmup_dimensions"
-assert len(empty.visible)==5 and empty.pages==6
+assert len(empty.visible)==m.PAGE_SIZE and empty.pages==(len(m.COURSE_ORDER)+m.PAGE_SIZE-1)//m.PAGE_SIZE
 assert empty.resume is None
 xp_before=xp.profile().points
 raw_button=panel(ui.BT_PT_lesson,sc)

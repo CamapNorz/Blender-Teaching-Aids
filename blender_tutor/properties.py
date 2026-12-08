@@ -1,12 +1,17 @@
 """Persistent per-course state stored inside the .blend scene."""
 
 import bpy
-from bpy.props import BoolProperty, BoolVectorProperty, EnumProperty, IntProperty, PointerProperty, StringProperty
+from bpy.props import BoolProperty, BoolVectorProperty, EnumProperty, IntProperty, FloatVectorProperty, CollectionProperty, PointerProperty, StringProperty
 from bpy.types import PropertyGroup
 
 from .catalog import TRACK_ITEMS
 
-LESSON_STATES = {"table_basics": "bt_lesson", "mesh_basics": "bt_mesh_basics", "crate": "bt_crate", "mesh_repair": "bt_mesh_repair", "mirror": "bt_mirror", "bevel_block": "bt_bevel_block", "subdivision": "bt_subdivision", "cable_panel": "bt_cable_panel", "bake_panel": "bt_bake_panel", "unwrap_carton": "bt_unwrap_carton", "pack_checker": "bt_pack_checker", "curve_cable": "bt_curve_cable", "curve_repeat": "bt_curve_repeat", "organic_seed": "bt_organic_seed", "retopo_patch": "bt_retopo_patch", "nodes_row": "bt_nodes_row", "nodes_realize": "bt_nodes_realize", "organizer_form": "bt_organizer_form", "organizer_delivery": "bt_organizer_delivery", "sculpt_base": "bt_sculpt_base", "sculpt_detail": "bt_sculpt_detail", "realtime_prop": "bt_realtime_prop", "print_tray": "bt_print_tray", "warmup_dimensions": "bt_warmup_dimensions", "warmup_axes": "bt_warmup_axes", "transfer_shelf": "bt_transfer_shelf", "solidify_tray": "bt_solidify_tray", "reference_stand": "bt_reference_stand", "topology_hinge": "bt_topology_hinge", "shading_knob": "bt_shading_knob"}
+LESSON_STATES = {"table_basics": "bt_lesson", "mesh_basics": "bt_mesh_basics", "crate": "bt_crate", "mesh_repair": "bt_mesh_repair", "mirror": "bt_mirror", "bevel_block": "bt_bevel_block", "subdivision": "bt_subdivision", "cable_panel": "bt_cable_panel", "bake_panel": "bt_bake_panel", "unwrap_carton": "bt_unwrap_carton", "pack_checker": "bt_pack_checker", "curve_cable": "bt_curve_cable", "curve_repeat": "bt_curve_repeat", "organic_seed": "bt_organic_seed", "retopo_patch": "bt_retopo_patch", "nodes_row": "bt_nodes_row", "nodes_realize": "bt_nodes_realize", "organizer_form": "bt_organizer_form", "organizer_delivery": "bt_organizer_delivery", "sculpt_base": "bt_sculpt_base", "sculpt_detail": "bt_sculpt_detail", "realtime_prop": "bt_realtime_prop", "print_tray": "bt_print_tray", "warmup_dimensions": "bt_warmup_dimensions", "warmup_axes": "bt_warmup_axes", "transfer_shelf": "bt_transfer_shelf", "solidify_tray": "bt_solidify_tray", "reference_stand": "bt_reference_stand", "topology_hinge": "bt_topology_hinge", "shading_knob": "bt_shading_knob", "modular_assembly": "bt_modular_assembly"}
+
+
+class BT_AssemblyMember(PropertyGroup):
+    object: PointerProperty(type=bpy.types.Object)
+    world_matrix: FloatVectorProperty(size=16)
 
 
 class BT_LessonState(PropertyGroup):
@@ -24,6 +29,7 @@ class BT_LessonState(PropertyGroup):
     inspection_suggestion: StringProperty(default="")
     show_instructions: BoolProperty(name="展開完整步驟", default=False)
     target: PointerProperty(name="練習網格", type=bpy.types.Object)
+    assembly_items: CollectionProperty(type=BT_AssemblyMember)
     practice_target: PointerProperty(name="指定練習副本", type=bpy.types.Object)
 
 
@@ -36,7 +42,7 @@ def lesson_state(scene, key=None):
     return getattr(scene, LESSON_STATES[key or lesson_id(scene)])
 
 
-CLASSES = (BT_LessonState,)
+CLASSES = (BT_AssemblyMember,BT_LessonState)
 
 
 def _map_filters_changed(scene, _context):

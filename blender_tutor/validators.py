@@ -16,6 +16,7 @@ class ValidationResult:
     actual: str = ""
     suggestion: str = ""
     subject: bpy.types.Object | None = None
+    payload: tuple = ()
 
 
 WORLD = (Vector((1,0,0)), Vector((0,1,0)), Vector((0,0,1)))

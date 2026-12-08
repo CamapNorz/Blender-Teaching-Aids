@@ -41,7 +41,7 @@ def knob():
     return bpy.context.object
 
 
-assert len(lessons.COURSE_ORDER)==30 and cat.track_for("shading_knob")=="HARD"
+assert len(lessons.COURSE_ORDER)>=30 and cat.track_for("shading_knob")=="HARD"
 assert bpy.ops.object.shade_auto_smooth.get_rna_type().name=="Shade Auto Smooth"
 assert bpy.ops.mesh.faces_shade_flat.get_rna_type().name=="Shade Flat"
 assert bpy.ops.mesh.mark_sharp.get_rna_type().name=="Mark Sharp"

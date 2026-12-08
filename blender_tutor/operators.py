@@ -4,7 +4,7 @@ import bpy
 from bpy.props import IntProperty, StringProperty
 from bpy.types import Operator
 
-from . import hint_locator
+from . import assembly_checks, hint_locator
 from .catalog import track_for
 from .exercise_checks import check_exercise
 from .lessons import LESSONS, get_steps
@@ -96,6 +96,8 @@ class BT_OT_check_step(Operator):
             return {"CANCELLED"}
 
         _clear_inspection(state)
+        if step.validator == "assembly_layout":
+            assembly_checks.capture(state,result)
         if key == "table_basics" and result.subject is not None and (state.target is None or step.validator == "tabletop"):
             if state.target is not None and state.target != result.subject:
                 for i in range(index + 1, len(state.step_done)):
@@ -239,6 +241,8 @@ class BT_OT_reset_lesson(Operator):
         state.hint_level = 0
         state.target = None
         state.practice_target = None
+        if lesson_id(context.scene) == "modular_assembly":
+            state.assembly_items.clear()
         state.show_instructions = False
         _clear_inspection(state)
         state.feedback = "教學進度已重設。"

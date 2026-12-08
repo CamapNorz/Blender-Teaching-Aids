@@ -760,5 +760,38 @@ LESSONS["shading_knob"] = {
 }
 
 
+MODULAR_ASSEMBLY = (
+    exercise("排出三格桌面模組，記下原始擺位", "組裝電線收納座的四個基本塊：底座一片、三個可替換模組。", "assembly_layout",
+             ["在新檔或獨立練習場景新增底座。預設立方體的 N → Item → Dimensions（尺寸）：約 6 × 2.4 × 0.30；Location (0, 0, 0.15)。也可以先用自己的底座尺寸。",
+              "做左側模組：新的 Cube，尺寸約 0.90 × 1.30 × 0.64；參考位置 (−1.7, 0, 0.62)。Alt + D → X → 3.4 放到右邊（連結複製）；用 Shift + D → X 從任一側複製中間模組（要獨立，放到 X 0）。",
+              "用頂視看三件分開排在底座上，側視確認都有坐在上面。選三個模組，Shift 最後選底座讓它成為活動件，按檢查記住實際擺位。不要先做 Parent。"],
+             ["一片底座＋三件模組", "左／右連結，中間獨立", "先檢查，再設父級"],
+             ["若 Alt + D 被系統攔截：物件模式 Object → Duplicate Linked。Shift + D 的對應指令是 Object → Duplicate Objects。",
+              "把三件小盒想成可替換的收納格；本課練組裝關係，不要求先做凹槽或倒角。"]),
+    exercise("把模組連到底座，但不要讓它們跳位", "底座成為父級；以後搬動整組，只要移底座。", "assembly_parent",
+             ["確認底座最後被選，在物件模式用 Object（物件）→ Parent（父級）→ Object (Keep Transform)（物件，保留變換）。也可以 Ctrl + P 再選同名項目。",
+              "先看三件模組有沒有跳位置或轉向；保留原地直接檢查，先不要搬整組。只需要讓底座成為活動件，不必重新選三個模組。"],
+             ["模組先選、底座最後選", "Object (Keep Transform)"],
+             ["若按完跳位，Ctrl + Z 復原，確認選的是 Keep Transform，不是其他 Parent 項目。不必照指令歷史作答；教練只比對關係和實際變換。"]),
+    exercise("驗證兩側可一起改、中間能單獨改", "差異在 Mesh 資料，不是外觀、物件名或它是否有父級。", "assembly_data",
+             ["在右側 Object Data Properties（物件資料屬性，綠色三角）各看一次三件模組的 Mesh 資料名稱。左右可以共用同一份；中間應不同。",
+              "若兩側沒有共用：先選接收那件，再 Shift 選正確來源；Object → Link/Transfer Data → Link Object Data。中間若也共用，選它後點 Mesh 資料名稱旁的使用者數字複製。不要刪掉原物件。",
+              "想感受差異可先存副本。編輯左側的一個面，應只影響左右；復原後回物件模式再檢查。從這一步開始可移動整組，只要相對擺位不變。"],
+             ["Mesh 名稱與使用者數", "Alt + D 共用", "Shift + D 獨立"],
+             ["同一個名稱看起來很像並不等於共用；教練實際比較 Blender 的資料關係。兩側的物件位置仍是互相獨立的。"]),
+    exercise("把四件放進可單獨交接的集合", "整理到同一個專用集合，就能單獨顯示、選取或準備交件。", "assembly_collection",
+             ["選底座與三件模組，底座最後選。按 M → New Collection（新增集合）；名稱由你決定。可在 Outliner（大綱）展開確認只有這四件網格。",
+              "可自選是否加子集合。不要把相機、燈光或旁邊的作品放進此交接集合。檢查不會改動物件名稱或替你輸出。",
+              "通過後可以自己移動底座試一次：三個子件要一起走。未來交件再依格式決定要不要保留共享網格和階層。"],
+             ["M → New Collection", "集合只含這套的四件"],
+             ["Collection（集合）分類與 Parent（父級）跟隨是不同功能。移到集合不會自動親子連動，也不代表任何格式都會保留關係。"]),
+)
+LESSONS["modular_assembly"] = {
+    "title":"第二十九課：模組組裝、共用資料與交接集合",
+    "short":"模組組裝與集合",
+    "steps":MODULAR_ASSEMBLY,
+}
+
+
 _WARMUP_ORDER = ("warmup_dimensions", "warmup_axes")
 COURSE_ORDER = _WARMUP_ORDER + tuple(key for key in LESSONS if key not in _WARMUP_ORDER)
