@@ -4,7 +4,7 @@ import bpy
 from bpy.props import IntProperty, StringProperty
 from bpy.types import Operator
 
-from . import assembly_checks, hint_locator
+from . import assembly_checks, hint_locator, lesson_search
 from .catalog import track_for
 from .exercise_checks import check_exercise
 from .lessons import LESSONS, get_steps
@@ -47,6 +47,7 @@ class BT_OT_start_lesson(Operator):
             return {"CANCELLED"}
         hint_locator.stop(context)
         clear_notice()
+        lesson_search.clear(context)
         scene.bt_active_lesson = key
         scene.bt_catalog_track = track_for(key)
         state = _state(context)

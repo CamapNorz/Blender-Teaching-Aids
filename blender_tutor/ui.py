@@ -5,11 +5,11 @@ from __future__ import annotations
 import bpy
 from bpy.types import Panel
 
-from .catalog import TRACKS
+from .catalog import TRACKS, track_for
 from .lessons import COURSE_ORDER, LESSONS, get_steps
 from .properties import lesson_id, lesson_state, feedback_is_previous_success
 from .textlayout import wrap_tokens
-from . import cards, hint_locator, mesh_health, modifier_help, practice_scene, shortcut_help, skill_map, viewport_tools, visual_refs, xp
+from . import cards, hint_locator, lesson_search, mesh_health, modifier_help, practice_scene, shortcut_help, skill_map, viewport_tools, visual_refs, xp
 
 
 def _wrapped_labels(layout, text: str, width: int = 34, icon: str = "NONE"):
@@ -272,6 +272,38 @@ def _draw_practice(layout, context, width,hint=False):
             _wrapped_labels(box,"先保留原場景；練習只另建一顆立方體，不自動存檔。",width)
 
 
+def _draw_lesson_search(layout,context,key,state,width):
+    wm=getattr(context,"window_manager",None)
+    if wm is None:
+        return False
+    query=getattr(wm,lesson_search.QUERY,"")
+    box=layout.box()
+    box.label(text="搜尋課程",icon="VIEWZOOM")
+    row=box.row(align=True)
+    row.prop(wm,lesson_search.QUERY,text="")
+    if not query:
+        _wrapped_labels(box,"例如：桌腳、Mirror、Overlays、UV",width)
+        return False
+    matches=lesson_search.results(query)
+    if not matches:
+        _wrapped_labels(box,"找不到符合的課程。試試較短的詞，或按 × 回到路線。",width)
+    else:
+        _wrapped_labels(box,f"找到 {len(matches)} 堂；點選才切換課程。",width)
+        for course in matches[:lesson_search.MAX_RESULTS]:
+            lesson=LESSONS[course]
+            progress=lesson_state(context.scene,course)
+            action="複習" if progress.completed else ("繼續" if progress.started else "開始")
+            # Keep the native button compact at the usual N-panel width.
+            button=box.operator("bt.start_lesson",text=lesson["short"],
+                                depress=course==key and state.started,
+                                icon="CHECKMARK" if progress.completed else "PLAY")
+            button.lesson_key=course
+            _wrapped_labels(box,f"{TRACKS[track_for(course)][0]} · {action}",width)
+        if len(matches)>lesson_search.MAX_RESULTS:
+            _wrapped_labels(box,"只顯示前六堂；可再加一個關鍵字。",width)
+    return True
+
+
 def _draw_course_picker(layout, context, key, state, width):
     picker=layout.box()
     picker.label(text="課程選單",icon="BOOKMARKS")
@@ -357,8 +389,10 @@ class BT_PT_lesson(Panel):
         key = lesson_id(context.scene)
         current=steps[min(state.step_index,len(steps)-1)]
         if not state.started:
+            searching=_draw_lesson_search(layout,context,key,state,wrap_width)
             _draw_practice(layout,context,wrap_width,hint=True)
-            _draw_course_picker(layout,context,key,state,wrap_width)
+            if not searching:
+                _draw_course_picker(layout,context,key,state,wrap_width)
             _draw_xp(layout,context.scene,state,key,current,wrap_width)
             _draw_floating_controls(layout,context,state,wrap_width)
             intro = layout.box()
@@ -392,6 +426,7 @@ class BT_PT_lesson(Panel):
         if hasattr(header,"popover"):
             header.popover(panel=skill_map.PANEL_ID,text="技能地圖：續練與選課",icon="BOOKMARKS")
 
+        searching=_draw_lesson_search(layout,context,key,state,wrap_width)
         task=layout.box()
         _wrapped_labels(task,step.goal,wrap_width)
         if step.validator=="knife_seam":
@@ -423,7 +458,8 @@ class BT_PT_lesson(Panel):
         _draw_floating_controls(layout,context,state,wrap_width)
         _draw_native_overlays(layout, context, key, step.validator, wrap_width)
         _draw_xp(layout,context.scene,state,key,current,wrap_width)
-        _draw_course_picker(layout,context,key,state,wrap_width)
+        if not searching:
+            _draw_course_picker(layout,context,key,state,wrap_width)
         if not context.scene.bt_is_practice_scene:
             _draw_practice(layout,context,wrap_width)
 
