@@ -246,7 +246,12 @@ def _draw_floating_controls(layout, context, state, width):
             tool.card="XP"; tool.action="LOCK"
             reset=row.operator("bt.viewport_card",text="",icon="LOOP_BACK")
             reset.card="XP"; reset.action="RESET"
-    if view and any(not a.locked for a in view.cards.values()):
+    if view and view.unplaced:
+        if "XP" in view.unplaced:
+            _wrapped_labels(box,"視窗空間不足，XP 詳情仍可在下方查看。",width,icon="INFO")
+        if "TEACH" in view.unplaced:
+            _wrapped_labels(box,"視窗空間不足，請使用本側欄的完整步驟。",width,icon="INFO")
+    if view and any(not a.locked for k,a in view.cards.items() if k not in view.unplaced):
         _wrapped_labels(box,"在卡片左上角的 :: 握把拖動；右上 OPEN 可鎖回。",width)
 
 

@@ -79,14 +79,13 @@ def _draw_frame(layout, state, accent, name):
         _draw_text_line(name,grip.x+2,grip.y+6,13.,accent,"bold")
 
 
-def _teach(context,view,canvas,scale,also_xp):
+def _teach_content(context,canvas,scale):
     state=lesson_state(context.scene)
     steps=get_steps(lesson_id(context.scene))
     step=steps[min(state.step_index,len(steps)-1)]
     w=min(canvas.w,510*scale,max(215*scale,canvas.w*.41))
-    available=canvas.h-(92 if also_xp else 0)
-    if w<170 or available<76:
-        return
+    if w<170 or canvas.h<cards.TEACH_MIN_HEIGHT:
+        return None
     padding=14*scale
     text_w=w-padding*2
     lines=[(line,17*scale,19*scale,(1.,1.,1.,1.)) for line in _wrap_pixels(step.title,text_w,17*scale)[:2]]
@@ -104,9 +103,13 @@ def _teach(context,view,canvas,scale,also_xp):
     if shown and state.feedback_kind!="ERROR":
         lines.extend((line,13*scale,17*scale,(.97,.82,.58,1.))
                      for line in _wrap_pixels(shown,text_w,13*scale))
-    h=min(46+sum(row[2] for row in lines)+10,available)
-    layout=cards.prepare_layout(view,"TEACH",canvas,w,h)
-    view.layouts["TEACH"]=layout
+    # Leave a little vertical travel even when long instructions fill the screen.
+    h=min(46+sum(row[2] for row in lines)+10,max(cards.TEACH_MIN_HEIGHT,canvas.h-44.))
+    return state,steps,padding,lines,(w,h)
+
+
+def _paint_teach(view,layout,content):
+    state,steps,padding,lines,_=content
     r=layout.card
     _draw_frame(layout,view.cards["TEACH"],(.98,.59,.30,1.),f"{state.step_index+1}/{len(steps)}")
     yy=r.y+r.h-48
@@ -121,14 +124,23 @@ def _teach(context,view,canvas,scale,also_xp):
     _draw_rect(r.x,r.y,r.w*progress,3,(.98,.59,.30,1.))
 
 
-def _draw_xp_card(view,canvas,scale):
-    if canvas.w<148 or canvas.h<84:
-        return
+def _teach(context,view,canvas,scale,also_xp=False):
+    # Draw a standalone teaching card (also used by the text-rendering harness).
+    content=_teach_content(context,canvas,scale)
+    if content:
+        layout=cards.prepare_layout(view,"TEACH",canvas,*content[-1])
+        view.layouts["TEACH"]=layout
+        _paint_teach(view,layout,content)
+
+
+def _draw_xp_card(view,layout):
     stats=xp.profile()
-    layout=cards.prepare_layout(view,"XP",canvas,min(230*scale,canvas.w),84)
-    view.layouts["XP"]=layout
     r=layout.card
     _draw_frame(layout,view.cards["XP"],(.36,.88,.76,1.),"XP")
+    if r.h<=cards.COMPACT_XP[1]:
+        message=f"Lv {stats.level} / {stats.points} XP" if stats.status=="ok" else "XP: --"
+        _draw_text_line(message,r.x+11,r.y+9,13.,(.93,.99,.98,1.),"bold")
+        return
     if stats.status!="ok":
         _draw_text_line("XP: --",r.x+13,r.y+18,17.,(.93,.99,.98,1.))
         return
@@ -151,15 +163,25 @@ def _draw_lesson_card_impl():
     view.stamp=cards.native_stamp(context.area,reg,canvas)
     teach=cards.is_visible(context,view,"TEACH")
     xp_visible=cards.is_visible(context,view,"XP")
-    if not teach and not xp_visible:
-        return
     scale=max(.85,min(1.35,context.preferences.system.ui_scale))
+    content=_teach_content(context,canvas,scale) if teach else None
+    sizes={}
+    if content:
+        sizes["TEACH"]=content[-1]
+    if xp_visible and canvas.w>=cards.COMPACT_XP[0] and canvas.h>=cards.COMPACT_XP[1]:
+        sizes["XP"]=(min(230*scale,canvas.w),84.) if canvas.h>=84 else cards.COMPACT_XP
+    view.layouts.update(cards.plan_layouts(view,canvas,sizes))
+    view.unplaced=tuple(k for k,visible in (("TEACH",teach),("XP",xp_visible))
+                        if visible and k not in view.layouts)
+    if not view.layouts:
+        return
     gpu.state.blend_set("ALPHA")
     try:
-        if teach:
-            _teach(context,view,canvas,scale,xp_visible)
-        if xp_visible:
-            _draw_xp_card(view,canvas,scale)
+        for name,layout in view.layouts.items():
+            if name=="TEACH":
+                _paint_teach(view,layout,content)
+            else:
+                _draw_xp_card(view,layout)
     finally:
         gpu.state.blend_set("NONE")
         blf.disable(_FONT_ID,blf.SHADOW)

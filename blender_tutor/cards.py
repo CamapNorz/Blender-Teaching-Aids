@@ -17,6 +17,9 @@ _ACTIONS=(("LOCK","切換鎖定",""),("RESET","歸位",""),("HIDE_XP","切換 XP
 _STATES=OrderedDict()
 _LISTENERS={}
 _LIMIT=24
+CARD_GAP=8.
+COMPACT_XP=(148.,56.)
+TEACH_MIN_HEIGHT=105.
 
 
 @dataclass(frozen=True)
@@ -52,6 +55,9 @@ class Drag:
     dy: float
     before: tuple
     canvas: Rect
+    point: tuple
+    frozen: dict
+    moved: bool=False
 
 
 @dataclass
@@ -60,6 +66,8 @@ class View:
     layouts: dict=field(default_factory=dict)
     stamp: tuple|None=None
     drag: Drag|None=None
+    priority: str="TEACH"
+    unplaced: tuple=()
 
 
 def _clamp(p):
@@ -141,20 +149,112 @@ def prepare_layout(state,name,bounds,width,height):
     ax,ay=state.cards[name].anchor
     x=bounds.x+(bounds.w-w)*_clamp(ax)
     y=bounds.y+(bounds.h-h)*_clamp(ay)
-    card=Rect(x,y,w,h)
+    return _layout(Rect(x,y,w,h),bounds)
+
+
+def _layout(card,bounds):
+    x,y,w,h=card.x,card.y,card.w,card.h
     # Both zones are strictly inside the actual drawn rectangle.
     grip=Rect(x+8,y+h-31,max(0,min(98,w-69)),23)
     lock=Rect(x+w-48,y+h-31,39,23)
     return Layout(card,grip,lock,bounds)
 
 
+
+def overlap(a,b,gap=0.):
+    return (a.x < b.x+b.w+gap and b.x < a.x+a.w+gap
+            and a.y < b.y+b.h+gap and b.y < a.y+a.h+gap)
+
+
+def _slide(rect,obstacle,canvas):
+    if not overlap(rect,obstacle,CARD_GAP):
+        return rect
+    candidates=(Rect(obstacle.x-rect.w-CARD_GAP,rect.y,rect.w,rect.h),
+                Rect(obstacle.x+obstacle.w+CARD_GAP,rect.y,rect.w,rect.h),
+                Rect(rect.x,obstacle.y-rect.h-CARD_GAP,rect.w,rect.h),
+                Rect(rect.x,obstacle.y+obstacle.h+CARD_GAP,rect.w,rect.h))
+    valid=[r for r in candidates if r.x>=canvas.x and r.y>=canvas.y
+           and r.x+r.w<=canvas.x+canvas.w and r.y+r.h<=canvas.y+canvas.h]
+    return min(valid,key=lambda r:(r.x-rect.x)**2+(r.y-rect.y)**2,default=None)
+
+
+def plan_layouts(state,canvas,sizes):
+    """Plan visible geometry, independent of anchors except explicit drag."""
+    drag=state.drag
+    if drag and (drag.canvas!=canvas or drag.name not in sizes):
+        cancel_drag(state)
+        drag=None
+    if drag:
+        frozen=drag.frozen
+        out={k:v for k,v in frozen.items() if k!=drag.name and k in sizes}
+        prior=frozen[drag.name]
+        out[drag.name]=(prepare_layout(state,drag.name,canvas,prior.card.w,prior.card.h)
+                        if drag.moved else prior)
+        return out
+    if len(sizes)<2:
+        return {k:prepare_layout(state,k,canvas,*size) for k,size in sizes.items()}
+
+    def place(dims):
+        first=state.priority
+        second="XP" if first=="TEACH" else "TEACH"
+        a=prepare_layout(state,first,canvas,*dims[first])
+        b=prepare_layout(state,second,canvas,*dims[second])
+        shifted=_slide(b.card,a.card,canvas)
+        # Fit both if the preferred card sits in the middle of all free space.
+        if shifted is None:
+            pairs=[]
+            for horizontal in (False,True):
+                for forward in (False,True):
+                    r,s=(a.card,b.card) if forward else (b.card,a.card)
+                    alo,ahi=(canvas.x,canvas.x+canvas.w) if horizontal else (canvas.y,canvas.y+canvas.h)
+                    rz,sz=(r.w,s.w) if horizontal else (r.h,s.h)
+                    if rz+sz+CARD_GAP>ahi-alo:
+                        continue
+                    ar,bs=(r.x,s.x) if horizontal else (r.y,s.y)
+                    if forward:
+                        ar=max(alo,min(ar,ahi-rz-CARD_GAP-sz))
+                        bs=max(ar+rz+CARD_GAP,min(bs,ahi-sz))
+                    else:
+                        bs=min(ahi-sz,max(bs,alo+rz+CARD_GAP))
+                        ar=min(bs-rz-CARD_GAP,max(alo,ar))
+                    rr=Rect(ar,r.y,r.w,r.h) if horizontal else Rect(r.x,ar,r.w,r.h)
+                    ss=Rect(bs,s.y,s.w,s.h) if horizontal else Rect(s.x,bs,s.w,s.h)
+                    aa,bb=(rr,ss) if forward else (ss,rr)
+                    distance=lambda p,q:(p.x-q.x)**2+(p.y-q.y)**2
+                    pairs.append((distance(aa,a.card),distance(bb,b.card),aa,bb))
+            if not pairs:
+                return None
+            _,_,want,shifted=min(pairs,key=lambda pair:pair[:2])
+            a=_layout(want,canvas)
+        both={first:a,second:_layout(shifted,canvas)}
+        return {k:both[k] for k in ("TEACH","XP")}
+
+    out=place(sizes)
+    if out:
+        return out
+    small={**sizes,"XP":COMPACT_XP}
+    out=place(small)
+    if out:
+        return out
+    height=canvas.h-COMPACT_XP[1]-CARD_GAP
+    if height>=TEACH_MIN_HEIGHT:
+        small["TEACH"]=(sizes["TEACH"][0],min(sizes["TEACH"][1],height))
+        out=place(small)
+        if out:
+            return out
+    return {"TEACH":prepare_layout(state,"TEACH",canvas,*sizes["TEACH"])}
+
 def native_stamp(area,region,canvas):
     return (region.x,region.y,region.width,region.height,canvas)
 
 
 def _round_drag(state,point,layout):
-    card,bounds=layout.card,layout.canvas
+    if point==state.drag.point and not state.drag.moved:
+        return
     drag=state.drag
+    drag.moved=True
+    original=drag.frozen[drag.name]
+    card,bounds=original.card,original.canvas
     xx=point[0]-drag.dx-bounds.x
     yy=point[1]-drag.dy-bounds.y
     wr=bounds.w-card.w
@@ -191,6 +291,8 @@ def route_event(state,kind,value,point,usable,modified=False):
             return True
         if kind=="LEFTMOUSE" and value=="RELEASE":
             _round_drag(state,point,layout)
+            if drag.moved:
+                state.priority=drag.name
             state.drag=None
             return True
         if kind=="MOUSEMOVE":
@@ -214,7 +316,7 @@ def route_event(state,kind,value,point,usable,modified=False):
             card.locked=True
             return True
         if layout.grip.contains(*point):
-            state.drag=Drag(name,point[0]-layout.card.x,point[1]-layout.card.y,card.anchor,layout.canvas)
+            state.drag=Drag(name,point[0]-layout.card.x,point[1]-layout.card.y,card.anchor,layout.canvas,point,dict(usable))
             return True
         return False
     return False
