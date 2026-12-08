@@ -360,3 +360,47 @@ LESSONS.update({
     "curve_cable":{"title":"第十二課：Bézier 線材與獨立截面","short":"Bézier 線材","steps":CURVE_STEPS},
     "curve_repeat":{"title":"第十三課：陣列沿曲線排列","short":"沿線排列標記","steps":CURVE_ARRAY_STEPS},
 })
+
+
+ORGANIC_STEPS=(
+    exercise("建立低面數有機控制籠","用較少的點做輪廓，讓每次形變都容易看清。","organic_reference",
+             ["新開一般場景，新增 Mesh → UV Sphere；立刻用 F9 把 Segments 設 16、Ring Count 設 8、Radius 設 1。",
+              "保留物件在世界原點、Scale 為 1，接著按檢查。"],
+             ["Shift + A → UV Sphere","F9：16 × 8"],["若已錯過 F9，刪掉這顆練習球，再新增一顆。"]),
+    exercise("在編輯模式拉出長形輪廓","改網格而不是物件縮放，讓控制籠的尺寸可直接使用。","organic_stretch",
+             ["Tab 進編輯模式，A 全選，依序 S Z 1.35 Enter，Tab 回物件模式。",
+              "保留約 2 × 2 × 2.70 的尺寸。"],["Tab → A","S Z 1.35"],["不要把物件 Scale 的 Z 拉高。按 N 應仍看到 Scale 1、1、1。"]),
+    exercise("收窄上半部，做卵石輪廓","上窄下寬，比等寬橢圓多一個有機輪廓轉折。","organic_taper",
+             ["Tab 進編輯模式，上排 1 切點選取。Numpad 1 正面，Alt + Z 開 X-Ray，Alt + A 清選。",
+              "B 框選赤道上方所有頂點，不要框到赤道那一排。以 Median Point 為樞紐。",
+              "按 S、Shift + Z、0.65、Enter，只有 XY 收窄。保留球高，Tab 回物件模式。"],
+             ["上排 1","Alt + Z","S → Shift + Z → 0.65"],
+             ["上半若只變扁了，復原：這題不縮 Z。", "側面也應同步縮窄；X-Ray 能選到背面。"]),
+    exercise("平滑輪廓但保留控制籠","觀察細分前後，而不是把高面數直接套用。","organic_smooth",
+             ["加 Subdivision Surface：Catmull-Clark、Viewport Levels 2，不套用。",
+              "從正面與側面目視檢查上窄下寬，轉折不要突然凹凸。"],
+             ["Ctrl + 2","Catmull-Clark"],["若修改後丟失上窄下寬，檢查有沒有誤選赤道或下方的點。"]),
+)
+
+RETOPO_STEPS=(
+    exercise("指定有機投影參考","保留上一課完成的卵石，重拓樸另用一個物件。","retopo_reference",
+             ["沿用上一課場景，在物件模式選擇完成細分的卵石。"],["選卵石 → 檢查"],
+             ["不要套用或刪除原來的 Subdivision Surface。"]),
+    exercise("做一片 4×4 四邊面網格","先布出簡單的均勻網格，接著貼到有機表面。","retopo_grid",
+             ["Shift + S → Cursor to World Origin，新增 Plane；在編輯模式 A 全選。",
+              "右鍵 Subdivide，立刻 F9 設 Number of Cuts = 3，得到 4×4 格。",
+              "仍在編輯模式，全選後依序 R X 90 Enter、S 0.48 Enter、G Y -1.40 Enter，再 Tab 回物件模式。"],
+             ["Subdivide（3 cuts）","R X 90","S 0.48 → G Y -1.40"],
+             ["正面 Numpad 1 應看見一片方格。投影從 Y = -1.40 向 +Y，原點不必移動。"]),
+    exercise("用 Shrinkwrap 貼覆有機表面","保留可編輯四邊面網格，驗證面片真的落在表面。","retopo_project",
+             ["選方格，加 Shrinkwrap。Target 指定卵石，Wrap Method 選 Project。",
+              "Axis 只勾 Y，Direction 只勾 Positive；Limit 2、Offset 0.025、Cull Faces 保留 Off。",
+              "保留修改器不套用。自行目視檢查邊界與流向；此題只是局部貼覆，不等於完整角色重拓樸。"],
+             ["Shrinkwrap → Project","+Y","Limit 2 / Offset 0.025"],
+             ["如果網格沒貼上，先查 Y 方向及 Target，不要改成讓它看似貼合的其他模式。", "可在物件 Viewport Display 勾 Wire 或開啟 Wireframe 檢查；請從側面看是否穿入。"]),
+)
+
+LESSONS.update({
+    "organic_seed":{"title":"第十四課：控制籠與有機卵石輪廓","short":"有機卵石輪廓","steps":ORGANIC_STEPS},
+    "retopo_patch":{"title":"第十五課：四邊面局部重拓樸","short":"四邊面貼覆","steps":RETOPO_STEPS},
+})

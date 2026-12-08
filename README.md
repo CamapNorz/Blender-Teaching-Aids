@@ -4,11 +4,11 @@
 
 ## 下載與安裝
 
-**[直接下載 v0.8.0 安裝 ZIP](https://raw.githubusercontent.com/CamapNorz/Blender-Teaching-Aids/main/downloads/blender_tutor-0.8.0.zip)**
+**[直接下載 v0.9.0 安裝 ZIP](https://raw.githubusercontent.com/CamapNorz/Blender-Teaching-Aids/main/downloads/blender_tutor-0.9.0.zip)**
 
 需要 **Blender 5.2 或更新版本**。本版安裝與課程背景測試使用 Blender 5.3.0。
 
-1. 下載 `blender_tutor-0.8.0.zip`，**不要解壓縮**。別選 GitHub 的「Code → Download ZIP」，那是整個原始碼專案。
+1. 下載 `blender_tutor-0.9.0.zip`，**不要解壓縮**。別選 GitHub 的「Code → Download ZIP」，那是整個原始碼專案。
 2. 開啟 Blender，選 **編輯 → 偏好設定 → 取得擴充功能**（或「附加元件」）。
 3. 用右上方選單選 **從磁碟安裝（Install from Disk…）**，指定剛下載的 ZIP。若未啟用，到「附加元件」搜尋並勾選「Blender 建模教練」。
 
@@ -21,7 +21,7 @@
 
 進度跟著 `.blend` 存檔。切課不清除其他課進度；重設課程也不會刪除場景物件。部分課程會請你指定練習物件；請用新建的模型，不要拿正式作品當測試。教練能量測網格與修改器的結果；像比例美感、UV 拉伸是否可接受等，仍要由你目視判斷。
 
-## 13 堂課，六個主題
+## 15 堂課，七個主題
 
 | 主題 | 練習 |
 | --- | --- |
@@ -31,6 +31,7 @@
 | 功能零件與交件 | Boolean 通孔面板、保留原件的乾淨交件副本 |
 | UV 與貼圖準備 | 紙盒接縫與展開、UV 排版與棋盤格驗收 |
 | 曲線與沿線排列 | 以獨立截面做 Bézier 線材、用 Array 接 Curve 做沿線排列 |
+| 有機建模與重拓樸 | 有機卵石控制網格、四邊面貼覆練習 |
 
 ## 開發與測試
 

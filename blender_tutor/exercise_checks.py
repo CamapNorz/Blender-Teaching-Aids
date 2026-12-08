@@ -8,6 +8,7 @@ from .surface_checks import OBJECT_KEYS, check_surface
 from .panel_checks import KEYS as PANEL_KEYS, check_panel
 from .uv_checks import KEYS as UV_KEYS, check_uv
 from .curve_checks import KEYS as CURVE_KEYS, check_curves
+from .organic_checks import KEYS as ORGANIC_KEYS, check_organic
 
 
 def _ok(message):
@@ -120,6 +121,8 @@ def _crate_recess(bm, final):
 
 
 def check_exercise(context, state, key):
+    if key in ORGANIC_KEYS:
+        return check_organic(context,state,key)
     if key in CURVE_KEYS:
         return check_curves(context,state,key)
     if key in UV_KEYS:
