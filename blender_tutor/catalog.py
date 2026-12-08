@@ -11,7 +11,7 @@ TRACKS = {
     "ORGANIC": ("有機建模與重拓樸", "角色大形、表面貼合與變形拓樸", ("organic_seed","retopo_patch","figure_blockout","surface_fit_label","elbow_sleeve")),
     "NODES": ("幾何節點入門", "實例、可調欄杆與獨立網格交件", ("nodes_row", "nodes_realize", "nodes_railing")),
     "SCULPT": ("雕刻入門", "體素重網格、遮罩與多級雕刻", ("sculpt_base", "sculpt_detail", "multires_plaque")),
-    "CAPSTONE": ("整合實作與作品交付", "桌上雙格收納盤、作品交件與獨立層架挑戰", ("organizer_form", "organizer_delivery", "transfer_shelf")),
+    "CAPSTONE": ("整合實作與作品交付", "收納盤、層架挑戰與桌上控制器交件", ("organizer_form", "organizer_delivery", "transfer_shelf", "desktop_controller")),
     "OUTPUT": ("即時資產與列印交付", "遊戲網格、LOD、GLB 自檢與列印壁厚", ("realtime_prop", "print_tray", "lod_rock")),
 }
 # Blender persists enum integers in .blend files, not just the identifiers.

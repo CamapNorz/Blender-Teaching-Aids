@@ -105,6 +105,13 @@ class BT_OT_check_step(Operator):
                 state.completed=False
             state.target=result.subject
             state.handoff_image=result.payload[0]
+        if step.validator == "control_panel_build":
+            if (state.target,state.practice_target,state.panel_button)!=(result.subject,*result.payload):
+                for i in range(len(state.step_done)):
+                    state.step_done[i]=False
+                state.completed=False
+            state.target=result.subject
+            state.practice_target,state.panel_button=result.payload
         if step.validator == "normal_bake_pair":
             if state.target!=result.subject or state.practice_target!=result.payload[0]:
                 for i in range(len(state.step_done)):
@@ -318,6 +325,8 @@ class BT_OT_reset_lesson(Operator):
         state.hint_level = 0
         state.target = None
         state.practice_target = None
+        if lesson_id(context.scene) == "desktop_controller":
+            state.panel_button = None
         if lesson_id(context.scene) == "multires_plaque":
             state.multires_profile=""
         if lesson_id(context.scene) == "texture_handoff":

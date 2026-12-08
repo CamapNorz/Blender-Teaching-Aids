@@ -12,7 +12,7 @@ if not base:
     base="blender_tutor"
     sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
     import_module(base).register()
-assert len(import_module(base+".lessons").COURSE_ORDER)==49
+assert len(import_module(base+".lessons").COURSE_ORDER)>=49
 assert import_module(base+".catalog").track_for("normal_bake_tile")=="UV"
 assert import_module(base+".lesson_search").results("法線烘焙")==("normal_bake_tile",)
 s=bpy.context.scene

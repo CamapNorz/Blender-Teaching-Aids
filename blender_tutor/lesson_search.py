@@ -32,6 +32,7 @@ ALIASES = {
     "nodes_row": ("Geometry Nodes", "幾何節點", "Instances", "實例"),
     "nodes_railing": ("Geometry Nodes", "幾何節點", "欄杆", "柵欄", "Railing", "Fence", "Index", "Modulo", "交錯高度"),
     "nodes_realize": ("Geometry Nodes", "幾何節點", "Realize Instances", "實例實體化"),
+    "desktop_controller": ("Control Panel", "Controller", "Capstone", "控制器", "控制面板", "旋鈕", "按鍵", "作品交件"),
     "organizer_form": ("Capstone", "整合實作", "收納盤"),
     "organizer_delivery": ("Capstone", "整合實作", "UV", "交付"),
     "sculpt_base": ("Sculpt", "Voxel Remesh", "雕刻", "體素重網格"),
