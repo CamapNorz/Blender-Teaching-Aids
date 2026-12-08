@@ -7,7 +7,7 @@ TRACKS = {
     "HARD": ("硬表面修改器", "倒角、薄殼、著色、非破壞變形與旋轉成形", ("bevel_block","subdivision","solidify_tray","shading_knob","lattice_canopy","lathe_vase")),
     "PANEL": ("功能零件與交件", "走線面板、獨立副本與模組組裝", ("cable_panel","bake_panel","modular_assembly")),
     "UV": ("UV 與貼圖準備", "展開、棋盤驗收與多物件共用貼圖", ("unwrap_carton","pack_checker","uv_shared_atlas")),
-    "CURVE": ("曲線與沿線排列", "可改截面的線材、沿線等距重複", ("curve_cable","curve_repeat")),
+    "CURVE": ("曲線與排列", "線材、沿線等距與徑向等角陣列", ("curve_cable","curve_repeat","radial_dial")),
     "ORGANIC": ("有機建模與重拓樸", "角色大形、有機輪廓、四邊面與表面投影", ("organic_seed","retopo_patch","figure_blockout","surface_fit_label")),
     "NODES": ("幾何節點入門", "可調式實例陣列與獨立網格交件", ("nodes_row", "nodes_realize")),
     "SCULPT": ("雕刻入門", "體素重網格、大形與遮罩局部雕刻", ("sculpt_base", "sculpt_detail")),

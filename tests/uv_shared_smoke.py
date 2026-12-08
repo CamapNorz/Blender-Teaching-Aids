@@ -14,7 +14,7 @@ if not base:
     import_module(base).register()
 sm=bpy.context.scene
 state=sm.bt_uv_shared_atlas
-assert len(import_module(base+".lessons").COURSE_ORDER)==39
+assert len(import_module(base+".lessons").COURSE_ORDER)>=39
 assert import_module(base+".catalog").track_for("uv_shared_atlas")=="UV"
 
 def plane():

@@ -976,5 +976,26 @@ LESSONS["uv_shared_atlas"] = {
     ),
 }
 
+LESSONS["radial_dial"] = {
+    "title":"第三十八課：用 Empty 做錶盤徑向陣列",
+    "short":"錶盤徑向陣列",
+    "steps":(
+        exercise("做一個偏離原點的梯形刻度", "讓刻度內側寬、外側窄，先做一塊；把物件原點留在錶盤中心。", "dial_marker",
+                 ["新增 Plane（平面），保持物件旋轉 0、Scale 1。到頂視（小鍵盤 7 或 View → Viewpoint → Top），按 Tab 進編輯模式，先全選，S X 0.35、S Y 0.3。",
+                  "切到頂點選取（鍵盤上排 1），只選 +X 側（頂視右側）兩點，用 S Y 0.45 讓外端變窄；Pivot 用 Median Point（中點）。",
+                  "A 全選，G X 3：只把網格往外移，原點留著。Tab 回物件模式，選刻度本體，按檢查。尺寸不必跟範例完全相同。"],
+                 ["頂視", "內端寬、外端窄", "Edit Mode 移網格"],
+                 ["物件模式 G 會把原點也帶走；若位置錯，先復原，再進編輯模式移刻度。頂視的右邊是 +X；橘色原點要留在中心。"]),
+        exercise("保留一個 Array，得到十二個朝外刻度", "以本體原點為圓心，每隔 30° 一格；不手動複製、不要套用修改器。", "dial_ring",
+                 ["在物件模式只選刻度，Shift + S → Cursor to Selected（游標到選取項），把游標放到物件原點。Add → Empty → Plain Axes（空物件 → 純軸）；本體與 Empty 的 Location 應相同，兩者 Scale 1。",
+                  "選回刻度本體。Properties（屬性）扳手 → Add Modifier → Generate（生成）→ Array（陣列）。Count 12，關 Relative Offset 和 Constant Offset；啟用 Object Offset，把物件欄設成 Empty；Merge 關。",
+                  "選 Empty，在 3D 視窗 R Z 30（或在 N → Item 設 Rotation Z = 30°）。360° ÷ 12 = 30°；第 12 塊轉到 330°，和第 1 塊也差 30°，不要加第 13 塊。",
+                  "回頂視，應看到 12 個窄端朝外的刻度，中間不黏也沒有缺口。選回刻度按檢查；順時針 −30° 也可，修改基礎梯形時十二個刻度應一起更新。"],
+                 ["同原點", "Object Offset 指向 Empty", "12 × 30°"],
+                 ["看起來疊成一塊？先看 Empty 的旋轉。變螺旋？核對兩者 Location、Empty Scale 和 Relative/Constant Offset。變成一串直線？常是 Relative Offset 沒關。",
+                  "這堂不是 Screw 或 Spin。它會重複完整的獨立刻度，測的是保留一塊基礎網格及實際陣列結果。"]),
+    ),
+}
+
 _WARMUP_ORDER = ("warmup_dimensions", "warmup_axes")
 COURSE_ORDER = _WARMUP_ORDER + tuple(key for key in LESSONS if key not in _WARMUP_ORDER)

@@ -138,7 +138,7 @@ class BT_OT_check_step(Operator):
                 state.completed = False
             state.target = result.subject
 
-        if step.validator in {"exercise_cube", "handoff_reference", "uv_pack_reference", "curve_reference", "repeat_reference", "organic_reference", "retopo_reference", "nodes_reference", "realize_reference", "organizer_reference", "delivery_reference", "sculpt_source", "sculpt_detail_reference", "realtime_source", "print_source", "warm_dimensions_ref", "warm_axes_ref", "shelf_reference", "solidify_reference", "stand_footprint", "flow_outline", "knob_shape", "lattice_grid", "lathe_profile", "surface_fit_target"}:
+        if step.validator in {"exercise_cube", "handoff_reference", "uv_pack_reference", "curve_reference", "repeat_reference", "organic_reference", "retopo_reference", "nodes_reference", "realize_reference", "organizer_reference", "delivery_reference", "sculpt_source", "sculpt_detail_reference", "realtime_source", "print_source", "warm_dimensions_ref", "warm_axes_ref", "shelf_reference", "solidify_reference", "dial_marker", "stand_footprint", "flow_outline", "knob_shape", "lattice_grid", "lathe_profile", "surface_fit_target"}:
             target = context.active_object
             if state.target != target:
                 state.practice_target = None
