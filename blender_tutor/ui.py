@@ -163,7 +163,7 @@ def _draw_native_overlays(layout, context, course, validator, width):
         if validator in {"select_face","select_top"}:
             options.append("EDIT_FACES")
             note = "頂列右側先開兩個重疊圓。Tab 進編輯模式後，旁邊的網格圖示是 Mesh Edit Mode Overlays，裡面有 Faces（面）、Center（中心）。"
-    elif validator in {"repair_flipped","repair_final"}:
+    elif validator in {"repair_flipped","repair_final","knob_shape"}:
         options.append("FACE_ORIENTATION")
         note = "3D 視窗頂列右側：兩個重疊圓旁的小箭頭 → Geometry（幾何）→ Face Orientation（面朝向）。"
     elif validator in {"sculpt_mask","sculpt_notch"}:

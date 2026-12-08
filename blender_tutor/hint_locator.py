@@ -19,6 +19,7 @@ OVERLAY_TARGETS={
     "select_face":("EDIT_FACES","重疊雙圓，再找旁邊的網格圖示","Mesh Edit Mode Overlays → Faces / Center"),
     "select_top":("EDIT_FACES","重疊雙圓，再找旁邊的網格圖示","Mesh Edit Mode Overlays → Faces / Center"),
     "repair_flipped":("FACE_ORIENTATION","重疊雙圓旁的小箭頭","Geometry → Face Orientation"),
+    "knob_shape":("FACE_ORIENTATION","重疊雙圓旁的小箭頭","Geometry → Face Orientation"),
     "repair_final":("FACE_ORIENTATION","重疊雙圓旁的小箭頭","Geometry → Face Orientation"),
     "sculpt_mask":("SCULPT_MASK","重疊雙圓旁的雕刻圖示","Sculpt Mode Overlays → Mask"),
     "sculpt_notch":("SCULPT_MASK","重疊雙圓旁的雕刻圖示","Sculpt Mode Overlays → Mask"),

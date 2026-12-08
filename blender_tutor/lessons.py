@@ -737,5 +737,28 @@ LESSONS["topology_hinge"] = {
 }
 
 
+SHADING_KNOB = (
+    exercise("做一顆旋鈕，先確定面向正確", "分清面朝外（幾何方向）和平滑著色（光怎麼跨面）。", "knob_shape",
+             ["用新檔或獨立練習場景。在物件模式 Add（新增）→ Mesh（網格）→ Cylinder（圓柱），可保留預設 32 點與上下端蓋。",
+              "想讓它更像旋鈕，在編輯模式 A 全選，S → Z → 0.6。可保留原樣。回物件模式，仍用同一件本體。",
+              "確認面向：3D 視窗頂列 Overlays（疊加顯示）→ Geometry（幾何）→ Face Orientation（面朝向）。有反向面先修；這個顏色不是平滑程度。"],
+             ["Cylinder", "閉合端蓋", "Face Orientation ≠ 平滑著色"],
+             ["若找不到疊加顯示，點本步驟的「找不到 Overlays？」說明。面朝向有問題時，編輯模式 A 全選 → Shift + N 重算外側。"]),
+    exercise("側面光滑，但上下端蓋保持平面", "比較平面著色、全部平滑與有選擇的邊緣；驗證實際面角法線，不綁定某個指令。", "knob_shading",
+             ["先比對：物件模式 Object（物件）→ Shade Flat（平面著色），轉視角看側壁一格一格；再用 Shade Smooth（著色平滑），看端蓋邊緣會不會被拉圓。關掉 Face Orientation 顏色比較更容易。",
+              "做法 A：Object（物件）→ Shade Auto Smooth（自動平滑著色；英文選單就是這個名稱）。在角度設定先試 30°；若生成「依角度平滑／Smooth by Angle」修改器，到扳手看 Angle。不要把側壁縱向邊也切成硬邊。",
+              "做法 B：全物件 Shade Smooth 後進編輯模式，上排 3 或點面選取圖示。Alt + A 清選，只選上下平端蓋（多片就全選該端面）；Face（面）→ Shade Flat。另一選擇是只將端蓋與側壁交界的上下環 Edge（邊）→ Mark Sharp（標記銳利）。",
+              "可選：先用小倒角試高光。轉視角用 Material Preview／Rendered（材質預覽／算繪）看光帶有沒有連續、端蓋反光有沒有被拉向側壁。不需要為這堂輸出圖片。"],
+             ["側壁連續", "兩端保持平坦", "只有該硬的接縫才硬"],
+             ["檢查說「幾何是平的，但著色法線被拉向側壁」：不是把頂面壓扁，而是重查著色／銳利接邊。較低角度會把連續的側壁也切碎。",
+              "教練讀視窗計算的面角法線，不會替你渲染，不能評估材質、高光位置或渲染專用修改器。"]),
+)
+LESSONS["shading_knob"] = {
+    "title":"第二十八課：旋鈕的平滑著色與硬邊",
+    "short":"旋鈕著色與硬邊",
+    "steps":SHADING_KNOB,
+}
+
+
 _WARMUP_ORDER = ("warmup_dimensions", "warmup_axes")
 COURSE_ORDER = _WARMUP_ORDER + tuple(key for key in LESSONS if key not in _WARMUP_ORDER)

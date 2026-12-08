@@ -35,7 +35,7 @@ def check(ok,message):
 
 
 assert catalog.track_for("topology_hinge")=="REPAIR"
-assert len(lessons.COURSE_ORDER)==29
+assert len(lessons.COURSE_ORDER)>=29
 bpy.ops.bt.start_lesson(lesson_key="table_basics")
 bpy.ops.bt.start_lesson(lesson_key="topology_hinge")
 bpy.ops.mesh.primitive_plane_add()

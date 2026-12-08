@@ -70,7 +70,7 @@ STEP_TOPICS = {
     "center_loop":"LOOP", "select_top":"VIEW", "mirror_open":"VIEW",
     "retopo_grid":"VIEW", "sculpt_flatten":"VIEW", "sculpt_mask":"VIEW", "sculpt_notch":"VIEW",
     "tabletop":"TRANSFORM", "warm_object_scale":"TRANSFORM", "warm_axes_move":"TRANSFORM",
-    "repair_flipped":"NORMALS", "repair_final":"NORMALS",
+    "repair_flipped":"NORMALS", "repair_final":"NORMALS", "knob_shape":"NORMALS",
     "crate_recess":"UNDO", "crate_final":"NORMALS", "subdiv_support":"UNDO",
 }
 _ITEMS = tuple((key,item.title,item.mode) for key,item in TOPICS.items())
