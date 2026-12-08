@@ -10,7 +10,7 @@ from bpy.types import Panel
 from .catalog import TRACKS
 from .lessons import COURSE_ORDER, LESSONS, get_steps
 from .properties import lesson_id, lesson_state
-from . import hint_locator, modifier_help, practice_scene, shortcut_help, skill_map, viewport_tools, xp
+from . import hint_locator, modifier_help, practice_scene, shortcut_help, skill_map, viewport_tools, visual_refs, xp
 
 
 def _wrapped_labels(layout, text: str, width: int = 34, icon: str = "NONE"):
@@ -210,6 +210,10 @@ def _draw_secondary_actions(layout, state, step):
     previous.enabled=state.step_index>0
     previous.operator("bt.previous_step",text="上一步",icon="BACK")
     _hint_button(row,state,step)
+    card=visual_refs.for_step(step.validator)
+    if card:
+        button=layout.operator("bt.visual_reference",text="看結果示意",icon="IMAGE_DATA")
+        button.card=card
 
 
 def _draw_practice(layout, context, width,hint=False):

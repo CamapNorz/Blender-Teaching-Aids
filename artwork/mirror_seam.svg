@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600">
+  <defs><pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0v32" fill="none" stroke="#263d56" stroke-width="1.4"/></pattern></defs>
+  <rect width="600" height="600" rx="36" fill="#132239"/>
+  <rect x="24" y="102" width="552" height="412" rx="22" fill="url(#grid)" stroke="#2b445a" stroke-width="2"/>
+  <g font-family="DejaVu Sans, sans-serif" font-weight="700"><text x="35" y="64" fill="#f4f6fd" font-size="47">MIRROR SEAM</text><text x="35" y="563" fill="#9db0c3" font-size="26" letter-spacing="3">FRONT VIEW</text></g>
+  <path d="M300 194H475V405H300" fill="#258478" stroke="#8ef3dc" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M300 194H125V405H300" fill="#654c3f" stroke="#ffd793" stroke-width="5" stroke-dasharray="12 10" stroke-linejoin="round"/>
+  <path d="M300 144V461" stroke="#f4f6fd" stroke-width="4" stroke-dasharray="10 8"/>
+  <g fill="#f4f6fd"><circle cx="300" cy="194" r="10"/><circle cx="300" cy="405" r="10"/></g>
+  <g font-family="DejaVu Sans, sans-serif" font-weight="800" text-anchor="middle">
+    <text x="210" y="292" fill="#ffd793" font-size="32">MIRROR</text>
+    <text x="210" y="335" fill="#ffd793" font-size="31">−X</text>
+    <text x="390" y="292" fill="#99f6e5" font-size="32">SOURCE</text>
+    <text x="390" y="335" fill="#99f6e5" font-size="31">+X</text>
+    <text x="300" y="487" fill="#f4f6fd" font-size="32">X = 0</text>
+  </g>
+</svg>

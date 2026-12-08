@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600">
+  <defs>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0v32" fill="none" stroke="#263d56" stroke-width="1.4"/></pattern>
+    <marker id="arr" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="3" markerHeight="3" orient="auto-start-reverse"><path d="M0 0L8 4L0 8Z" fill="#ffd793"/></marker>
+  </defs>
+  <rect width="600" height="600" rx="36" fill="#132239"/>
+  <rect x="24" y="102" width="552" height="412" rx="22" fill="url(#grid)" stroke="#2b445a" stroke-width="2"/>
+  <g font-family="DejaVu Sans, sans-serif" font-weight="700"><text x="35" y="64" fill="#f4f6fd" font-size="47">TABLETOP</text><text x="35" y="562" fill="#9db0c3" font-size="28" letter-spacing="3">EXAMPLE SIZE</text></g>
+  <g stroke="#d1f8f2" stroke-width="4" stroke-linejoin="round">
+    <path d="M128 207L277 313L277 339L128 233Z" fill="#2d7f83"/>
+    <path d="M277 313L492 255L492 281L277 339Z" fill="#206b75"/>
+    <path d="M128 207L343 149L492 255L277 313Z" fill="#59ccb8"/>
+  </g>
+  <g stroke="#ffd793" stroke-width="4" fill="none" marker-start="url(#arr)" marker-end="url(#arr)">
+    <path d="M137 276L251 357"/><path d="M305 369L490 319"/>
+  </g>
+  <path d="M499 256H531M499 281H531M520 256V281M520 281l-22 122h-29" fill="none" stroke="#ffd793" stroke-width="4" stroke-linecap="round"/>
+  <g font-family="DejaVu Sans, sans-serif" text-anchor="middle" font-weight="800" fill="#ffd793">
+    <text x="142" y="373" font-size="44">3.2</text><text x="398" y="407" font-size="47">6</text><text x="467" y="453" font-size="43">0.30</text>
+  </g>
+</svg>
