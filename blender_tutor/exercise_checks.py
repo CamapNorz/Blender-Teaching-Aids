@@ -25,6 +25,7 @@ from .lathe_checks import LATHE_KEYS, check_lathe
 from .figure_checks import FIGURE_KEYS, check_figure
 from .falloff_checks import FALLOFF_KEYS, check_falloff
 from .surface_fit_checks import SURFACE_FIT_KEYS, check_surface_fit
+from .bridge_checks import BRIDGE_KEYS, check_bridge
 
 
 def _ok(message):
@@ -143,6 +144,8 @@ def _crate_recess(bm, final):
 
 
 def check_exercise(context, state, key):
+    if key in BRIDGE_KEYS:
+        return check_bridge(context, state, key)
     if key in SURFACE_FIT_KEYS:
         return check_surface_fit(context, state, key)
     if key in FALLOFF_KEYS:

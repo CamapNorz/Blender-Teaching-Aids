@@ -911,5 +911,28 @@ LESSONS["surface_fit_label"] = {
 }
 
 
+BRIDGE_DUCT = (
+    exercise("排兩圈等點數的截面，先保留開口", "用八邊形作為接管範例：一圈大、一圈略小，接管從同方向通過。", "bridge_sections",
+             ["在新檔或獨立練習場景新增 Mesh → Circle（圓環網格），不要選 Curve。按 F9，把 Vertices（頂點數）設為 8、Fill Type（填充）設 Nothing（不填充）。半徑 1 可以沿用。",
+              "在同一物件 Tab 進 Edit Mode，選整圈。Shift + D → Z → 2 → Enter，再 S → 0.65 → Enter。兩輪廓分離，不要把任何一圈填成面；用 Top 看兩圈都是八個等間距的點。",
+              "現在按檢查記錄兩圈。這一步先練截面等點數、軸向與位置，不要 Bridge。"],
+             ["Mesh Circle", "兩圈同點數", "Z 方向先拉開"],
+             ["如果第二圈被縮到一側，確認頂列 Pivot Point 不是 3D Cursor，先用 Median Point（中值點）。"]),
+    exercise("用四邊面接起兩圈，檢查有沒有扭轉", "接管要保留兩端通口，側面走線應從一圈對應到另一圈同方向。", "bridge_strip",
+             ["在編輯模式切邊選取（上排 2 或頂列邊圖示），A 選這個接管的兩圈。用 Edge（邊）→ Bridge Edge Loops（橋接環邊）；英文介面 F3 也可以搜 Bridge Edge Loops。",
+              "按 F9 檢查 Twist（扭轉）先用 0，Merge（合併）不要勾，Number of Cuts 先 0。若對應不對，從側視追一條線看移到哪個角；調 Twist 直到最接近直連，而不是只看外框。",
+              "Bridge 在兩圈之間加側壁；Merge 把點併在一起；Grid Fill 填的是開口內部。這題不要封端也不要合併。如果自己用四邊面逐段手接，合乎條件也能通過。",
+              "正視看走線，轉到斜上方兩端都應能看進去。可留少量中間截面，只要接到相鄰截面、保持順直和原本端口。"],
+             ["Edge → Bridge Edge Loops", "Twist 比對走線", "兩端不封口"],
+             ["側面螺旋但大小沒變，通常是錯接一格。別刪掉整件，從 F9 改 Twist 或復原後重新橋接。",
+              "多了一個端蓋：面選取模式只選該端，用 X → Only Faces（僅面），保留原來的端邊。"]),
+)
+LESSONS["bridge_duct"] = {
+    "title":"第三十五課：橋接環邊與接管走線",
+    "short":"橋接環邊與接管",
+    "steps":BRIDGE_DUCT,
+}
+
+
 _WARMUP_ORDER = ("warmup_dimensions", "warmup_axes")
 COURSE_ORDER = _WARMUP_ORDER + tuple(key for key in LESSONS if key not in _WARMUP_ORDER)

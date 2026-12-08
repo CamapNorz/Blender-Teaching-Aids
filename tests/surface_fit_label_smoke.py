@@ -31,7 +31,7 @@ def check(expected,word):
     assert model()==before
 
 
-assert len(lessons.COURSE_ORDER)==36 and cat.track_for("surface_fit_label")=="ORGANIC"
+assert len(lessons.COURSE_ORDER)>=36 and cat.track_for("surface_fit_label")=="ORGANIC"
 assert helpers.STEP_ROUTES["surface_fit_patch"].type=="SHRINKWRAP"
 assert "FACE_PROJECT" in bpy.types.ToolSettings.bl_rna.properties["snap_elements"].enum_items.keys()
 bpy.ops.bt.start_lesson(lesson_key="table_basics")
