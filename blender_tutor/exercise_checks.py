@@ -23,6 +23,7 @@ from .assembly_checks import ASSEMBLY_KEYS, check_assembly
 from .lattice_checks import LATTICE_KEYS, check_lattice
 from .lathe_checks import LATHE_KEYS, check_lathe
 from .figure_checks import FIGURE_KEYS, check_figure
+from .falloff_checks import FALLOFF_KEYS, check_falloff
 
 
 def _ok(message):
@@ -141,6 +142,8 @@ def _crate_recess(bm, final):
 
 
 def check_exercise(context, state, key):
+    if key in FALLOFF_KEYS:
+        return check_falloff(context, state, key)
     if key in FIGURE_KEYS:
         return check_figure(context, state, key)
     if key in LATHE_KEYS:

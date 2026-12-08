@@ -231,6 +231,11 @@ def _legs(scene, top, needed, selected=None, depsgraph=None):
             and selected.data.polygons):
         own=_bounds(selected,_frame(selected) or WORLD,selected.matrix_world.translation)
         actual+=f"目前選取「{selected.name}」的尺寸：{_report_dims(own)}。"
+        if (all(isclose(d,.35,abs_tol=.12) for d in own.dims[:2])
+                and isclose(own.dims[2],4,abs_tol=.15) and isclose(selected.scale.z,2,abs_tol=.05)):
+            return ValidationResult(False,"這條腳的 Scale Z 2 把預設高度 2 加倍成 4。",
+                                    actual + f" Scale Z {selected.scale.z:.2f}。",
+                                    "把 N → Item → Dimensions Z 改回 2.00；新方塊回到 Scale Z 1.00。另將 Location Z 設為 1.00。")
     return ValidationResult(False, f"有效角落 {count}／{needed}；缺：{missing}。",actual,
                             "先在 N → Item → Dimensions 輸入約 0.35 × 0.35 × 2，再用 Location 放到桌面內的角。參考例 (+2.60, +1.20, 1.00)。")
 

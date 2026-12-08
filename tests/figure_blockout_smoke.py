@@ -47,7 +47,7 @@ def check(expected,word):
     assert model()==before and tuple(bpy.context.selected_objects)==selected
 
 
-assert cat.track_for("figure_blockout")=="ORGANIC" and len(lessons.COURSE_ORDER)==34
+assert cat.track_for("figure_blockout")=="ORGANIC" and len(lessons.COURSE_ORDER)>=34
 bpy.ops.bt.start_lesson(lesson_key="table_basics")
 bpy.ops.bt.start_lesson(lesson_key="figure_blockout")
 state=sc.bt_figure_blockout

@@ -96,6 +96,12 @@ class BT_OT_check_step(Operator):
             return {"CANCELLED"}
 
         _clear_inspection(state)
+        if step.validator == "falloff_grid":
+            state.target=result.subject
+            state.falloff_footprint=result.payload
+            for i in range(len(state.step_done)):
+                state.step_done[i]=False
+            state.completed=False
         if step.validator == "figure_core":
             if state.target!=result.subject or state.practice_target!=result.payload[0]:
                 for i in range(len(state.step_done)):
@@ -250,6 +256,8 @@ class BT_OT_reset_lesson(Operator):
         state.practice_target = None
         if lesson_id(context.scene) == "modular_assembly":
             state.assembly_items.clear()
+        if lesson_id(context.scene) == "proportional_bulge":
+            state.falloff_footprint=(0,0,0,0)
         state.show_instructions = False
         _clear_inspection(state)
         state.feedback = "教學進度已重設。"
