@@ -9,7 +9,7 @@ from .catalog import TRACKS, track_for
 from .lessons import COURSE_ORDER, LESSONS, get_steps
 from .properties import lesson_id, lesson_state, feedback_is_previous_success
 from .textlayout import wrap_tokens
-from . import cards, hint_locator, lesson_search, mesh_health, modifier_help, practice_scene, shortcut_help, skill_map, viewport_tools, visual_refs, xp
+from . import cards, hint_locator, history_feedback, lesson_search, mesh_health, modifier_help, practice_scene, shortcut_help, skill_map, viewport_tools, visual_refs, xp
 
 
 def _wrapped_labels(layout, text: str, width: int = 34, icon: str = "NONE"):
@@ -69,7 +69,8 @@ class BT_OT_read_check_details(bpy.types.Operator):
 
     @classmethod
     def poll(cls,context):
-        return context.scene is not None and _has_current_failure(lesson_state(context.scene))
+        return (context.scene is not None and not history_feedback.current(context.scene)
+                and _has_current_failure(lesson_state(context.scene)))
 
     def invoke(self,context,event):
         return context.window_manager.invoke_popup(self,width=480)
@@ -78,14 +79,19 @@ class BT_OT_read_check_details(bpy.types.Operator):
         state=lesson_state(context.scene)
         root=self.layout
         root.label(text="完整檢查結果｜這一步還沒通過",icon="ERROR")
-        if _has_current_failure(state):
+        if not history_feedback.current(context.scene) and _has_current_failure(state):
             _failure_details(root.box(),state,54)
 
     def execute(self,context):
         return {"FINISHED"}
 
 
-def _draw_feedback(layout, state, step, width, expand_failure=False):
+def _draw_feedback(layout, state, step, width, expand_failure=False, history=""):
+    if history:
+        box=layout.box()
+        box.label(text=history,icon="INFO")
+        _failure_lines(box,history_feedback.GUIDE,max(14,width*2-12))
+        return
     current_failure = _has_current_failure(state)
     if current_failure:
         box = layout.box()
@@ -409,7 +415,7 @@ class BT_PT_quick_controls(Panel):
 
         layout.label(text=f"步驟 {state.step_index + 1} / {len(steps)}　{step.title}", icon="MOD_BUILD")
         _draw_primary_check(layout,state,steps)
-        _draw_feedback(layout,state,step,30)
+        _draw_feedback(layout,state,step,30,history=history_feedback.current(context.scene))
         _draw_hint_locator(layout,context,30)
         _draw_secondary_actions(layout,state,step)
         _wrapped_labels(layout,step.goal,30)
@@ -464,7 +470,7 @@ class BT_PT_lesson(Panel):
         if context.scene.bt_is_practice_scene:
             header.label(text="在練習場景檢查 · 進度分開",icon="SCENE_DATA")
         _draw_primary_check(header,state,steps)
-        _draw_feedback(header,state,step,wrap_width,expand_failure=True)
+        _draw_feedback(header,state,step,wrap_width,expand_failure=True,history=history_feedback.current(context.scene))
         _draw_hint_locator(header,context,wrap_width)
         if context.scene.bt_is_practice_scene:
             _draw_practice(layout,context,wrap_width)

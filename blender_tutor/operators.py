@@ -4,7 +4,7 @@ import bpy
 from bpy.props import IntProperty, StringProperty
 from bpy.types import Operator
 
-from . import assembly_checks, hint_locator, lesson_search
+from . import assembly_checks, hint_locator, history_feedback, lesson_search
 from .catalog import track_for
 from .exercise_checks import check_exercise
 from .lessons import LESSONS, get_steps
@@ -52,6 +52,7 @@ class BT_OT_start_lesson(Operator):
         scene.bt_catalog_track = track_for(key)
         state = _state(context)
         if not state.started:
+            history_feedback.clear(scene)
             state.started = True
             state.completed = False
             state.overlay_visible = True
@@ -74,6 +75,7 @@ class BT_OT_check_step(Operator):
         state = _state(context)
         if not state.started:
             return {"CANCELLED"}
+        history_feedback.clear(context.scene)
         hint_locator.stop(context)
         key = lesson_id(context.scene)
         steps = get_steps(key)
@@ -327,6 +329,7 @@ class BT_OT_reset_lesson(Operator):
 
     def execute(self, context):
         state = _state(context)
+        history_feedback.clear(context.scene)
         hint_locator.stop(context)
         clear_notice()
         state.started = False

@@ -9,6 +9,7 @@ from gpu_extras.batch import batch_for_shader
 
 from . import cards, xp
 from .lessons import get_steps
+from . import history_feedback
 from .properties import lesson_id, lesson_state, feedback_is_previous_success
 from .textlayout import wrap_tokens
 
@@ -93,7 +94,11 @@ def _teach_content(context,canvas,scale):
     # Feedback from the current step should stay visible even if a narrow
     # screen clips the lower teaching paragraphs. Prior successes aren't
     # current instructions (e.g. tabletop Scale 1 vs. the new leg).
-    shown="" if feedback_is_previous_success(state) else state.feedback
+    notice=history_feedback.current(context.scene)
+    shown="" if notice or feedback_is_previous_success(state) else state.feedback
+    if notice:
+        lines.extend((line,13*scale,17*scale,(.97,.82,.58,1.))
+                     for line in _wrap_pixels(notice+"；請重查目前模型。",text_w,13*scale))
     if shown and state.feedback_kind=="ERROR":
         lines.extend((line,13*scale,17*scale,(1.,.53,.48,1.))
                      for line in _wrap_pixels(shown,text_w,13*scale))
