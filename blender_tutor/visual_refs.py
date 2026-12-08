@@ -39,6 +39,10 @@ CARDS={
         "正視（X–Z）為寬 4、高 2 的矩形；虛線標前台頂 Z 1。高台在前台後面，所以整體外輪廓沒有階梯。",
         "右視（Y–Z）左側為前（−Y）、右側為後（+Y）。全深 3；階線在 Y 0，前頂 Z 1、後頂 Z 2。",
     ),"這是本課的尺寸標靶（1 格＝1 BU），不是指定做法。底部 Z 0；外框左右與前後各跨原點一半。"),
+    "HINGE_FLOW":Card("折帶：只在中央保留規律的面","hinge_flow.png",(
+        "頂視示意：X 橫向、Y 縱向。中央三條線在 X −1、0、+1，沿整片板的 Y 方向連續。",
+        "外區的藍色區塊是靜態面。溶解外側多餘的線後，可以是長四邊面、三角或 n-gon，重點是外框仍完整。",
+    ),"本課檢查平面的連接和局部流向；圖上畫四排只是例子，中央至少要有三排，左右在中線共用每段邊。"),
 }
 STEP_CARDS={
     "tabletop":"TABLETOP",
@@ -48,6 +52,8 @@ STEP_CARDS={
     "center_loop":"CENTER_LOOP",
     "stand_footprint":"STAND_REFERENCE",
     "stand_silhouette":"STAND_REFERENCE",
+    "flow_outline":"HINGE_FLOW",
+    "flow_hinge":"HINGE_FLOW",
 }
 _ITEMS=tuple((key,card.title,"只顯示結果示意") for key,card in CARDS.items())
 _ASSET_DIR=Path(__file__).resolve().parent/"visual_refs"

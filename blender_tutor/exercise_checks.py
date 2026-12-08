@@ -17,6 +17,7 @@ from .warmup_checks import WARMUP_KEYS, check_warmup
 from .transfer_checks import TRANSFER_KEYS, check_transfer
 from .solidify_checks import SOLIDIFY_KEYS, check_solidify
 from .reference_checks import REFERENCE_KEYS, check_reference
+from .topology_checks import TOPOLOGY_KEYS, check_topology
 
 
 def _ok(message):
@@ -135,6 +136,8 @@ def _crate_recess(bm, final):
 
 
 def check_exercise(context, state, key):
+    if key in TOPOLOGY_KEYS:
+        return check_topology(context, state, key)
     if key in REFERENCE_KEYS:
         return check_reference(context, state, key)
     if key in SOLIDIFY_KEYS:

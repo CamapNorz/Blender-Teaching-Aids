@@ -715,5 +715,27 @@ LESSONS["reference_stand"] = {
 }
 
 
+TOPOLOGY_HINGE = (
+    exercise("先保留完整板面，找出未來要彎的區域", "先分清會變形的中央，以及只需維持平整的外側。", "flow_outline",
+             ["用新檔或獨立練習場景。新增 Plane（平面），Tab 進編輯模式，A 全選，依序 S → X → 3，再 S → Y → 2。這是一張局部寬 6、深 4 的平面，不用加厚。",
+              "到 View → Viewpoint → Top（頂視，小鍵盤 7），按「看結果示意」。X 左右、Y 上下；未來折線是沿 Y 的 X 0；兩側 X −1 和 +1 圍出中央折帶。",
+              "先保留一整片平面，四周外框不用封起來。這題讀原始網格或即時編輯網格，不檢查修改器結果。"],
+             ["編輯模式縮放", "頂視 X/Y", "只檢查原始板面"],
+             ["N → Item 的物件 Scale 是倍率。這題採用局部頂點座標，先在編輯模式縮放；可以把整塊板放到世界別處。"]),
+    exercise("中央保留連續四邊流向，外側去掉多餘邊", "四邊面用在未來需要規律彎折的區域，不是全模型只能有四邊面。", "flow_hinge",
+             ["Tab 回編輯模式，A 全選；右鍵 → Subdivide（細分），不是修改器。用 F9（Adjust Last Operation）把 Number of Cuts 設為 5：X 就有 −3、−2、−1、0、1、2、3 七列。中央的 −1／0／+1 三條線不刪。",
+              "在頂視按上排 2（或點頂列邊圖示）。Alt + 左鍵點 X −2 或 +2 上的縱向邊，選同一條線；確認沒有選到外框。按 X → Dissolve Edges（溶解邊）把至少一側那道多餘分隔合掉。若 Alt 被系統攔截，可 Shift 逐段選同一列。",
+              "這題靜態外側是平坦的，留三角面、長四邊面或 n-gon 都可以；中央四邊面要接成兩條相鄰的連續帶。驗收時保持平面，不真的彎。"],
+             ["Subdivide：5 cuts", "中央 −1／0／+1 保留", "外側溶解 −2 或 +2"],
+             ["Dissolve Edges 合併兩側面；Delete Edges 直接刪邊會挖出孔。若看見中央也少一條線，Ctrl + Z，從頂視重新選。",
+              "如果想比較，另存副本再試彎折。這題不評變形、三角化品質或自相交；只驗證練習板的局部連接與完整外框。"]),
+)
+LESSONS["topology_hinge"] = {
+    "title":"第二十七課：面類型與連續折帶",
+    "short":"面類型與四邊折帶",
+    "steps":TOPOLOGY_HINGE,
+}
+
+
 _WARMUP_ORDER = ("warmup_dimensions", "warmup_axes")
 COURSE_ORDER = _WARMUP_ORDER + tuple(key for key in LESSONS if key not in _WARMUP_ORDER)

@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+<defs>
+ <marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#29465b"/></marker>
+</defs>
+<rect width="512" height="512" rx="24" fill="#eef4f8"/>
+<g style="font-family:DejaVu Sans,sans-serif">
+<rect x="18" y="18" width="476" height="51" rx="12" fill="#162e42"/>
+<text x="37" y="51" fill="#fff" font-size="26" font-weight="bold">QUAD FLOW · TOP VIEW</text>
+<rect x="18" y="84" width="476" height="343" rx="14" fill="#fff" stroke="#bacbd5" stroke-width="1.5"/>
+<path d="M100 152H412V360H100Z" fill="#d6e8f4"/>
+<path d="M204 152H308V360H204Z" fill="#c6ead2"/>
+<path d="M100 204H412M100 256H412M100 308H412M308 256L412 204" fill="none" stroke="#37566a" stroke-width="2"/>
+<path d="M204 152V360M308 152V360" fill="none" stroke="#185e43" stroke-width="4"/>
+<path d="M256 152V360" fill="none" stroke="#cb5519" stroke-width="4"/>
+<path d="M100 152H412V360H100Z" fill="none" stroke="#183045" stroke-width="4"/>
+<path d="M97 386H432M84 361V142" fill="none" stroke="#29465b" stroke-width="2" marker-end="url(#arrow)"/>
+<g font-size="20" font-weight="bold" fill="#132d42">
+ <text x="441" y="393">X</text><text x="77" y="129">Y</text>
+ <text x="41" y="159">+2</text><text x="41" y="365">−2</text>
+ <text x="89" y="413">−3</text><text x="193" y="413">−1</text><text x="250" y="413">0</text>
+ <text x="299" y="413">+1</text><text x="399" y="413">+3</text>
+</g>
+<g font-size="15" font-weight="bold" fill="#284f6d" text-anchor="middle">
+ <text x="149" y="127">STATIC</text><text x="362" y="127">STATIC</text>
+</g>
+<path d="M204 134V117H308V134" fill="none" stroke="#185e43" stroke-width="2"/>
+<text x="256" y="110" font-size="15" font-weight="bold" fill="#185e43" text-anchor="middle">HINGE STRIP</text>
+<rect x="37" y="450" width="19" height="16" fill="#c6ead2" stroke="#185e43" stroke-width="2"/>
+<text x="67" y="464" font-size="16" fill="#132d42">Connected quads</text>
+<path d="M263 458H292" stroke="#cb5519" stroke-width="4"/>
+<text x="304" y="464" font-size="16" fill="#132d42">Shared hinge line</text>
+<text x="37" y="491" font-size="15" fill="#425c6f">Static zones may use triangles, quads or n-gons.</text>
+</g>
+</svg>

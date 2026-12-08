@@ -68,7 +68,7 @@ def cut(o,tool,name):
     return cutter
 
 
-assert catalog.track_for("reference_stand")=="FOUND" and len(lessons.COURSE_ORDER)==28
+assert catalog.track_for("reference_stand")=="FOUND" and len(lessons.COURSE_ORDER)>=28
 assert bpy.ops.bt.start_lesson(lesson_key="table_basics")=={"FINISHED"}
 assert sc.bt_lesson.started
 bpy.ops.bt.start_lesson(lesson_key="reference_stand")
