@@ -125,7 +125,7 @@ def _scale(obj, root):
     return ValidationResult(True, "桌面 Scale 已是 1、1、1。編輯模式成形也可以。", root.actual, subject=obj)
 
 
-def _legs(scene, top, needed):
+def _legs(scene, top, needed, selected=None):
     frame=_frame(top)
     origin=top.matrix_world.translation
     target=_bounds(top,frame,origin)
@@ -176,9 +176,13 @@ def _legs(scene, top, needed):
     if hints:
         _,actual,suggestion=min(hints)
         return ValidationResult(False, f"有效角落 {count}／{needed}；缺：{missing}。", actual, suggestion)
-    return ValidationResult(False, f"有效角落 {count}／{needed}；缺：{missing}。",
-                            f"桌面附近找到 {shaped} 條尺寸接近的腳。",
-                            "做約 0.35 × 0.35 × 2 的桌腳，從頂視對準缺少的角，側視確認底部與桌面接合。")
+    actual=f"桌面附近找到 {shaped} 條尺寸接近的腳。"
+    if (needed==1 and selected is not None and selected!=top and selected.type=="MESH"
+            and selected.data.polygons):
+        own=_bounds(selected,_frame(selected) or WORLD,selected.matrix_world.translation)
+        actual+=f"目前選取「{selected.name}」的尺寸：{_report_dims(own)}。"
+    return ValidationResult(False, f"有效角落 {count}／{needed}；缺：{missing}。",actual,
+                            "先在 N → Item → Dimensions 輸入約 0.35 × 0.35 × 2，再用 Location 放到桌面內的角。參考例 (+2.60, +1.20, 1.00)。")
 
 
 def _bevel(obj, depsgraph):
@@ -215,7 +219,7 @@ def validate(scene, validator_name, *, active=None, locked=None, depsgraph=None)
     if validator_name=="tabletop_scale":
         return _scale(obj,top)
     if validator_name=="first_leg":
-        return _legs(scene,obj,1)
+        return _legs(scene,obj,1,active)
     if validator_name=="four_legs":
         return _legs(scene,obj,4)
     if validator_name=="bevel":

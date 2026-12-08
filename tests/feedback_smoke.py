@@ -116,6 +116,9 @@ bpy.ops.object.transform_apply(location=False,rotation=False,scale=True)
 bpy.context.view_layer.update()
 assert (top.dimensions-before_apply).length<1e-6 and tuple(top.scale)==(1,1,1)
 check(True,"編輯模式")
+bad_scale = cube("Wrong table leg size", (4,-3,1), (0.7,0.7,4))
+check(False,"有效角落 0","0.70 × 0.70 × 4.00")
+bpy.data.objects.remove(bad_scale,do_unlink=True)
 
 def corner(x,y,z):
     return top.matrix_world @ Vector((x,y,z-top.location.z))

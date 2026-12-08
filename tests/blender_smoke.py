@@ -55,15 +55,20 @@ def run():
     bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
     assert validate(scene, "tabletop_scale").ok
 
-    first_leg = add_cube("Lesson leg 1", (0.0, 0.0, 1.0), (0.35, 0.35, 2.0))
+    first_leg = add_cube("Lesson leg 1", (0.0, 0.0, 1.0), (0.35, 0.35, 2.0), apply_scale=False)
     assert not validate(scene, "first_leg").ok
-    first_leg.location.x = -2.6
-    first_leg.location.y = -1.2
+    first_leg.location.x = 2.6
+    first_leg.location.y = 1.2
+    first_leg.scale.z = 2
     bpy.context.view_layer.update()
-    assert validate(scene, "first_leg").ok
+    wrong = validate(scene, "first_leg", active=first_leg)
+    assert not wrong.ok and "0.35 × 0.35 × 4.00" in wrong.actual
+    first_leg.scale.z = 1
+    bpy.context.view_layer.update()
+    assert abs(first_leg.dimensions.z-2)<1e-6 and validate(scene, "first_leg").ok
     assert not validate(scene, "four_legs").ok
 
-    for index, (x, y) in enumerate(((-2.6, 1.2), (2.6, -1.2), (2.6, 1.2)), start=2):
+    for index, (x, y) in enumerate(((-2.6, 1.2), (2.6, -1.2), (-2.6, -1.2)), start=2):
         add_cube(f"Lesson leg {index}", (x, y, 1.0), (0.35, 0.35, 2.0))
 
     assert validate(scene, "four_legs").ok

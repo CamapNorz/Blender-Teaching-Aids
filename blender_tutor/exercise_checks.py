@@ -15,6 +15,7 @@ from .sculpt_checks import SCULPT_KEYS, check_sculpt
 from .output_checks import OUTPUT_KEYS, check_output
 from .warmup_checks import WARMUP_KEYS, check_warmup
 from .transfer_checks import TRANSFER_KEYS, check_transfer
+from .solidify_checks import SOLIDIFY_KEYS, check_solidify
 
 
 def _ok(message):
@@ -128,6 +129,8 @@ def _crate_recess(bm, final):
 
 
 def check_exercise(context, state, key):
+    if key in SOLIDIFY_KEYS:
+        return check_solidify(context, state, key)
     if key in TRANSFER_KEYS:
         return check_transfer(context, state, key)
     if key in WARMUP_KEYS:

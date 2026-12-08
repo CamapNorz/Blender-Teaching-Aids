@@ -69,7 +69,7 @@ def score_scene():
 
 sc.bt_skill_scope="ALL"
 empty=m.build(sc,xp.Profile())
-assert len(empty.all_courses)==26 and empty.recommended.key=="warmup_dimensions"
+assert len(empty.all_courses)==len(m.COURSE_ORDER) and empty.recommended.key=="warmup_dimensions"
 assert len(empty.visible)==5 and empty.pages==6
 assert empty.resume is None
 xp_before=xp.profile().points

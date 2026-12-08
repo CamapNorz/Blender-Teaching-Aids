@@ -31,7 +31,11 @@ ARRAY=Route("ARRAY","Generate","生成","Array (Legacy)","陣列 (舊版)",
 CURVE=Route("CURVE","Deform","變形","Curve","曲線")
 SHRINKWRAP=Route("SHRINKWRAP","Deform","變形","Shrinkwrap","緊縮包覆")
 
+SOLIDIFY=Route("SOLIDIFY","Generate","生成","Solidify","實體化",
+               "在修改器內調 Thickness 和 Rim；不是在編輯模式直接實體化面。")
+
 STEP_ROUTES={
+    "solidify_shape":SOLIDIFY, "solidify_mismatch":SOLIDIFY, "solidify_sync":SOLIDIFY,
     "mirror_live":MIRROR, "bevel":BEVEL, "block_bevel":BEVEL,
     "subdiv_round":SUBSURF, "organic_smooth":SUBSURF,
     "panel_difference":BOOLEAN,

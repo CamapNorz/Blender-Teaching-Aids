@@ -59,13 +59,14 @@ TABLE_STEPS: tuple[LessonStep, ...] = (
         title="建立第一條桌腳",
         goal="在桌面下方的一個角落建立桌腳。",
         instructions=(
-            "新增一個立方體，縮放成約 0.35 × 0.35 × 2 的長方柱。",
-            "將它移到桌面下方任一角落，底部接近地面。",
+            "物件模式新增一顆 Cube，選這顆桌腳。在 N → Item → Dimensions（尺寸）填 X 0.35、Y 0.35、Z 2.00；不要把這三個數字填進 Scale（縮放倍率）。",
+            "再在 Location（位置）輸入 X +2.60、Y +1.20、Z 1.00，就會到參考桌面的其中一角。這是位置欄的絕對座標，不是 G 移動的距離。",
+            "參考桌面中心在 (0, 0, 2.15)，厚 0.30，所以桌面底在 Z 2；高度 2、中心 Z 1 的腳會剛好從地面 Z 0 接到桌面底。若你移動或轉過桌面，請改為對準自己的角落。",
         ),
-        shortcuts=("Shift + A 新增", "S 縮放", "G 移動"),
+        shortcuts=("N → Item → Dimensions", "Location 例：(+2.60, +1.20, 1.00)"),
         hints=(
-            "桌腳中心高度約為 Z = 1。",
-            "若桌面中心在原點且未水平轉向，角落可由 X 約正負 2.6、Y 約正負 1.2 開始。",
+            "先從頂視確認腳在桌面內的角落，再從側視確認腳頂貼桌面底、腳底貼地。單純把腳放在桌子下方不一定會通過。",
+            "原始 2 × 2 × 2 立方體只需 S X 0.175、S Y 0.175，Z 不縮放（倍率 1）。如果已經變成 4 高，直接把 Dimensions 的 Z 改回 2。",
         ),
         validator="first_leg",
     ),
@@ -656,6 +657,38 @@ LESSONS["transfer_shelf"] = {
     "title":"第二十四課：獨立建模挑戰：壁面層架",
     "short":"獨立挑戰：壁面層架",
     "steps":SHELF_TRANSFER,
+}
+
+
+SOLIDIFY_TRAY = (
+    exercise("做出開放薄殼，確認法線方向", "先做一個頂部開放、底部和側面連續的托盤表面，不先做雙層網格。", "solidify_reference",
+             ["在新練習場景新增 Cube；Tab 進編輯模式後全選，S X 1.4、S Z 0.45，得到約 2.8 × 2 × 0.9。",
+              "上排 3 切面選取，Alt + A 清選；View → Viewpoint → Top（或小鍵盤 7），只選最上面那片。X → Only Faces（僅面）刪掉頂面。",
+              "全選剩下的面，Shift + N 重算外側。轉看外側與底部，回物件模式選本體。想做略微外張的盤壁也可以，請保留一個連續頂口。"],
+             ["Tab → A → S X 1.4、S Z 0.45", "X → Only Faces", "Shift + N"],
+             ["一般 Overlays → Geometry → Face Orientation 可看法線；從盤底外側看，不該整個是反向色。若工具翻錯，只選失誤的面修正。"]),
+    exercise("給托盤加厚，讓內外層在盤口接上", "Solidify 保留可編輯的原殼，實際生成有厚度的底與四側。", "solidify_shape",
+             ["物件模式選原本盤殼。扳手 → Add Modifier → Generate → Solidify（實體化）。",
+              "Thickness 可從 0.12 開始，Offset 先用 -1（朝內），或比較 0（兩側各一半）；打開 Rim 的 Fill（填補邊框），Only Rim 先不要勾。",
+              "別套用修改器。由側視看盤口有沒有接邊，頂視仍看得到盤底。若四側厚度不一致，核對物件 Scale，再對照面向。"],
+             ["Solidify", "Thickness 約 0.12", "Rim → Fill"],
+             ["只填邊是連接內外層，不是把整個頂口封死。若看似已加厚仍失敗，先確認有勾 Fill、沒勾 Only Rim。"]),
+    exercise("故意做一次視窗有、渲染沒有", "辨認修改器標題列兩個不同的開關，不用實際渲染也能找到問題。", "solidify_mismatch",
+             ["先確認盤殼仍有厚度。到這個 Solidify 修改器標題列，保留螢幕圖示（Realtime：視窗）開啟，只關相機圖示（Render：渲染）。",
+              "視窗外觀看起來沒變，但最後渲染不會套用這一個 Solidify。選本體檢查，下一步會把它打開。"],
+             ["螢幕：開", "相機：關"],
+             ["要按修改器標題的圖示，不是 Outliner 的物件眼睛或相機。把滑鼠停在圖示上確認 Realtime / Render。"]),
+    exercise("同步這個 Solidify 的視窗與渲染", "恢復成視窗、渲染都會使用同一個有厚度與封邊的薄殼。", "solidify_sync",
+             ["在同一個 Solidify 把相機圖示（Render）打開，螢幕圖示（Realtime）也保持開。",
+              "按最後檢查。若日後正式渲染還是和視窗不同，先逐一查其他修改器的螢幕／相機開關。若是 Subdivision，再比對 Viewport Levels 和 Render Levels；不同簡化設定不一定是錯。"],
+             ["螢幕：開", "相機：開"],
+             ["教練驗證的是這個修改器的開關與視窗計算的實體厚度，沒有啟動渲染，也不保證全場景視窗和成片一致。"]),
+)
+
+LESSONS["solidify_tray"] = {
+    "title":"第二十五課：Solidify 薄殼、封邊與視窗／渲染",
+    "short":"薄殼厚度與渲染開關",
+    "steps":SOLIDIFY_TRAY,
 }
 
 
