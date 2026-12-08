@@ -20,6 +20,7 @@ from .reference_checks import REFERENCE_KEYS, check_reference
 from .topology_checks import TOPOLOGY_KEYS, check_topology
 from .shading_checks import SHADING_KEYS, check_shading
 from .assembly_checks import ASSEMBLY_KEYS, check_assembly
+from .lattice_checks import LATTICE_KEYS, check_lattice
 
 
 def _ok(message):
@@ -138,6 +139,8 @@ def _crate_recess(bm, final):
 
 
 def check_exercise(context, state, key):
+    if key in LATTICE_KEYS:
+        return check_lattice(context, state, key)
     if key in ASSEMBLY_KEYS:
         return check_assembly(context, state, key)
     if key in SHADING_KEYS:

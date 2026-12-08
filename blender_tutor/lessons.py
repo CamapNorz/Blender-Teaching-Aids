@@ -793,5 +793,28 @@ LESSONS["modular_assembly"] = {
 }
 
 
+LATTICE_CANOPY = (
+    exercise("先做有足夠分段的平板", "搭一面小展示棚的弧頂；網格要能接成弧，但原板先維持平直。", "lattice_grid",
+             ["用新檔或獨立練習場景。預設 Plane 在世界原點，Tab 進編輯模式，A 全選，S → X → 3（讓板寬 6、深 2）。",
+              "右鍵 → Subdivide（細分），用 F9 開 Adjust Last Operation，Number of Cuts 設 7；沿 X 變成 8 段。用頂視確認格線均勻、沒有切掉任何面。",
+              "回物件模式選平板，按檢查。不要直接扯幾個頂點做彎曲：這堂保留平坦的編輯基底。"],
+             ["Plane 6 × 2", "編輯模式 Subdivide", "長向至少 7 段"],
+             ["如果右鍵沒有 Subdivide，先在編輯模式切到上排 2 的邊選取，再全選；Edge（邊）選單也有 Subdivide。"]),
+    exercise("用晶格抬起中間，原板保持可編輯", "用外部晶格控制弧頂，理解控制軸、包覆和插補如何改變結果。", "lattice_arch",
+             ["先讓 3D 游標在世界原點（Shift + S → Cursor to World Origin）。物件模式 Add（新增）→ Lattice（晶格，預設中心在游標）。對齊板：S → X → 6.4，再 S → Y → 2.4，Z 保持 1。若板不在原點，用物件模式把晶格移至板中央。",
+              "晶格的資料屬性 → Resolution（解析度）設 U 5、V 2、W 2；Interpolation（插補法）用 B-Spline（B 雲形線）。在板的扳手 → Add Modifier → Deform（變形）→ Lattice（晶格），Object 欄用滴管選晶格。",
+              "改選晶格，Tab 進編輯模式。View → Viewpoint → Front（正視，小鍵盤 1），開 X-Ray（透視選取，Alt + Z），Alt + A 清選。B 框選 X 中間那一列、上下兩排都框到（也會選背後重疊點），G → Z → 2。其他列不動。",
+              "Tab 回物件模式，再選板件本體。正視應是一座連續上拱；轉視角確認前後邊等高。修改器保持啟用，不要套用。可比較較低的格線或 Linear（線性）插補，再復原。"],
+             ["Lattice 5 / 2 / 2", "Deform → Lattice", "前後同列一起抬"],
+             ["兩個視圖定位：正視看晶格有沒有包住板的寬度和高度，頂視看有沒有包住深度。若只看到半片彎，先確認晶格置中。",
+              "若抬一角後板扭轉：從正視開 X-Ray 再框同一列。這課的插補和幾何取樣不保證算繪、實際受力或任意形狀。"]),
+)
+LESSONS["lattice_canopy"] = {
+    "title":"第三十課：晶格變形與順接弧頂",
+    "short":"晶格變形與弧頂",
+    "steps":LATTICE_CANOPY,
+}
+
+
 _WARMUP_ORDER = ("warmup_dimensions", "warmup_axes")
 COURSE_ORDER = _WARMUP_ORDER + tuple(key for key in LESSONS if key not in _WARMUP_ORDER)

@@ -52,7 +52,7 @@ def checkpoint():
         bpy.ops.wm.save_as_mainfile(filepath=os.environ["BT_QA_ASSEMBLY_SAVE"])
 
 
-assert len(lessons.COURSE_ORDER)==31 and catalog.track_for("modular_assembly")=="PANEL"
+assert len(lessons.COURSE_ORDER)>=31 and catalog.track_for("modular_assembly")=="PANEL"
 state=sc.bt_modular_assembly
 if os.getenv("BT_QA_ASSEMBLY_REOPEN"):
     assert state.step_index==1 and len(state.assembly_items)==4

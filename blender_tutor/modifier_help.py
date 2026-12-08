@@ -30,6 +30,7 @@ ARRAY=Route("ARRAY","Generate","生成","Array (Legacy)","陣列 (舊版)",
             "本課用傳統陣列，選有「舊版／Legacy」的項目，不選同名的幾何節點資產。")
 CURVE=Route("CURVE","Deform","變形","Curve","曲線")
 SHRINKWRAP=Route("SHRINKWRAP","Deform","變形","Shrinkwrap","緊縮包覆")
+LATTICE=Route("LATTICE","Deform","變形","Lattice","晶格","修改器加在板件；解析度在晶格物件的資料屬性。")
 
 SOLIDIFY=Route("SOLIDIFY","Generate","生成","Solidify","實體化",
                "在修改器內調 Thickness 和 Rim；不是在編輯模式直接實體化面。")
@@ -41,6 +42,7 @@ STEP_ROUTES={
     "panel_difference":BOOLEAN,
     "repeat_array":ARRAY, "repeat_deform":CURVE,
     "retopo_project":SHRINKWRAP,
+    "lattice_arch":LATTICE,
 }
 
 
