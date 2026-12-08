@@ -18,6 +18,11 @@ class BT_LessonState(PropertyGroup):
     step_done: BoolVectorProperty(name="完成步驟", size=16, default=(False,) * 16)
     feedback: StringProperty(name="檢查結果", default="")
     feedback_kind: StringProperty(name="結果類型", default="INFO")
+    inspection_step: IntProperty(default=-1, min=-1, max=15)
+    inspection_reason: StringProperty(default="")
+    inspection_actual: StringProperty(default="")
+    inspection_suggestion: StringProperty(default="")
+    show_instructions: BoolProperty(name="展開完整步驟", default=False)
     target: PointerProperty(name="練習網格", type=bpy.types.Object)
     practice_target: PointerProperty(name="指定練習副本", type=bpy.types.Object)
 

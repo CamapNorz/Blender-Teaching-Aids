@@ -1,4 +1,4 @@
-"""Result-based scene validation for the table lesson."""
+"""Read-only, result-based inspection for the first table lesson."""
 
 from __future__ import annotations
 
@@ -6,145 +6,225 @@ from dataclasses import dataclass
 from math import isclose
 
 import bpy
+from mathutils import Vector
 
 
 @dataclass(frozen=True)
 class ValidationResult:
     ok: bool
     message: str
+    actual: str = ""
+    suggestion: str = ""
+    subject: bpy.types.Object | None = None
 
 
-def _mesh_objects(scene: bpy.types.Scene) -> list[bpy.types.Object]:
-    return [obj for obj in scene.objects if obj.type == "MESH" and not obj.hide_get()]
+WORLD = (Vector((1,0,0)), Vector((0,1,0)), Vector((0,0,1)))
+CORNER_LABELS = {(-1,-1):"−X/−Y", (-1,1):"−X/+Y", (1,-1):"+X/−Y", (1,1):"+X/+Y"}
 
 
-def _near(value: float, target: float, tolerance: float) -> bool:
-    return abs(float(value) - target) <= tolerance
+@dataclass(frozen=True)
+class Bounds:
+    lo: tuple
+    hi: tuple
+
+    @property
+    def dims(self):
+        return tuple(b-a for a,b in zip(self.lo,self.hi))
+
+    @property
+    def center(self):
+        return tuple((a+b)*.5 for a,b in zip(self.lo,self.hi))
 
 
-def _tabletop_shape(obj: bpy.types.Object) -> bool:
-    dims = obj.dimensions
-    return dims.x >= 4.5 and dims.y >= 2.2 and 0.12 <= dims.z <= 0.65
+def _mesh_objects(scene):
+    return [o for o in scene.objects if o.type=="MESH" and not o.hide_get() and not o.hide_viewport]
 
 
-def _leg_shape(obj: bpy.types.Object) -> bool:
-    dims = obj.dimensions
-    return 0.15 <= dims.x <= 0.8 and 0.15 <= dims.y <= 0.8 and 1.3 <= dims.z <= 2.6
-
-
-def find_tabletop(scene: bpy.types.Scene) -> bpy.types.Object | None:
-    candidates = [obj for obj in _mesh_objects(scene) if _tabletop_shape(obj)]
-    if not candidates:
+def _frame(obj):
+    axis = obj.matrix_world.to_3x3().col
+    if any(v.length < 1e-6 for v in axis):
         return None
-    return max(candidates, key=lambda obj: obj.dimensions.x * obj.dimensions.y)
+    a,b,up = (v.normalized() for v in axis)
+    if abs(up.z)<.985 or abs(a.dot(b))>.02:
+        return None
+    # Use tabletop own horizontal axes, but measure height against world Z.
+    flat = [Vector((v.x,v.y,0)).normalized() for v in (a,b)]
+    return (*flat,WORLD[2])
 
 
-def find_legs(scene: bpy.types.Scene, tabletop: bpy.types.Object | None = None) -> list[bpy.types.Object]:
-    tabletop = tabletop or find_tabletop(scene)
-    if tabletop is None:
-        return []
-    legs = []
+def _bounds(obj, frame, origin):
+    # Object bound-box includes the current visible shape; scope is teaching
+    # blocks, not geometric certification of the way a decorative leg joins.
+    if obj is None or obj.type!="MESH" or not obj.data.polygons:
+        return None
+    points = [obj.matrix_world @ Vector(p) - origin for p in obj.bound_box]
+    projected = [tuple(p.dot(v) for v in frame) for p in points]
+    cols=tuple(zip(*projected))
+    return Bounds(tuple(min(c) for c in cols), tuple(max(c) for c in cols))
+
+
+def _slab(b):
+    if b is None:
+        return False
+    short,long=sorted(b.dims[:2])
+    return long >= 4.5 and short >= 2.2 and .12 <= b.dims[2] <= .65
+
+
+def _find_tabletop(scene):
+    found=[]
     for obj in _mesh_objects(scene):
-        if obj == tabletop or not _leg_shape(obj):
+        axes=_frame(obj)
+        b=_bounds(obj,axes,obj.matrix_world.translation) if axes else None
+        if not _slab(b):
             continue
-        if obj.location.z > tabletop.location.z:
+        short,long=sorted(b.dims[:2])
+        score = abs(6-long)/6+abs(3.2-short)/3.2+abs(.3-b.dims[2])
+        height=abs(obj.matrix_world.translation.z + b.center[2] - 2.15)
+        found.append((height>.80,score+height*.3,obj.name,obj))
+    return min(found)[-1] if found else None
+
+
+def _report_dims(b):
+    return " × ".join(f"{d:.2f}" for d in b.dims)
+
+
+def _tabletop(scene, active=None, locked=None):
+    obj = locked or active or _find_tabletop(scene)
+    if obj is None:
+        return ValidationResult(False, "還找不到桌面。", "目標：約 6 × 3.2 × 0.30。",
+                                "選取當作桌面的網格，按 N → Item 查看 Dimensions。")
+    if (scene.objects.get(obj.name)!=obj or obj.type!="MESH" or obj.hide_get() or obj.hide_viewport):
+        return ValidationResult(False, "桌面不在目前可見的練習場景。",
+                                "目前指定物件：" + obj.name,
+                                "在 Outliner 顯示桌面，或回「建立桌面」重新選取。")
+    frame = _frame(obj)
+    origin = obj.matrix_world.translation
+    b = _bounds(obj,frame or WORLD,origin)
+    if frame is None or b is None:
+        return ValidationResult(False, "讓桌面保持水平，並確認它有實際網格面。", f"物件：{obj.name}",
+                                "切到正視，確認桌面上方為世界 Z；水平轉動不會扣分。")
+    z = origin.z + b.center[2]
+    actual = f"{obj.name}　尺寸 {_report_dims(b)}，中心高度 Z {z:.2f}。"
+    if not _slab(b):
+        return ValidationResult(False, "目前選的物件還不是寬而薄的桌面。", actual,
+                                "N → Item：長邊約 6、短邊約 3.2、厚度約 0.30，允許水平轉向。")
+    if abs(z-2.15)>.80:
+        return ValidationResult(False, "桌面形狀已接近，現在差高度。", actual,
+                                "用 G Z 調整；建議桌面幾何的中心約 Z 2.15。")
+    return ValidationResult(True, "找到桌面了。下一步要確認縮放，讓倒角保持一致。", actual, subject=obj)
+
+
+def _scale(obj, root):
+    scale = tuple(obj.matrix_world.to_3x3().col[i].length for i in range(3))
+    local = tuple(obj.scale)
+    if (not all(isclose(s,1,abs_tol=.02) for s in (*scale,*local))
+            or obj.matrix_world.to_3x3().determinant() < 0):
+        actual = "Scale " + ", ".join(f"{n:.2f}" for n in local) + "；有效縮放 " + ", ".join(f"{n:.2f}" for n in scale)
+        return ValidationResult(False, "桌面的 Scale 還不是 1、1、1。", actual,
+                                "選桌面，在物件模式 Ctrl + A → Scale。若仍不通過，檢查父物件縮放。")
+    return ValidationResult(True, "桌面 Scale 已是 1、1、1。編輯模式成形也可以。", root.actual, subject=obj)
+
+
+def _legs(scene, top, needed):
+    frame=_frame(top)
+    origin=top.matrix_world.translation
+    target=_bounds(top,frame,origin)
+    tx,ty,_=target.center
+    w,d,_=target.dims
+    accepted={}
+    hints=[]
+    shaped=0
+    for obj in _mesh_objects(scene):
+        if obj==top:
             continue
-        legs.append(obj)
-    return legs
+        b=_bounds(obj,frame,origin)
+        if b is None:
+            continue
+        # Measure columns in their own lateral frame so rotating a square leg
+        # 45 degrees does not falsely make it too wide.
+        own=_bounds(obj,_frame(obj) or WORLD,obj.matrix_world.translation)
+        lx,ly,h=own.dims
+        if not (.12 <= lx <= .87 and .12 <= ly <= .87 and 1.25 <= h <= 2.65):
+            continue
+        x,y,_=b.center
+        x-=tx; y-=ty
+        # Ignore unrelated columns well outside the tabletop neighborhood.
+        if abs(x) > .80*w or abs(y) > .80*d:
+            continue
+        shaped+=1
+        gap=target.lo[2]-b.hi[2]
+        ground=b.lo[2]+origin.z
+        if not (.23*w <= abs(x) <= .51*w and .23*d <= abs(y) <= .51*d
+                and b.lo[0]>=target.lo[0]-.075 and b.hi[0]<=target.hi[0]+.075
+                and b.lo[1]>=target.lo[1]-.075 and b.hi[1]<=target.hi[1]+.075):
+            hints.append((1, f"{obj.name}：相對桌面中心 X {x:+.2f}、Y {y:+.2f}。",
+                          "先從頂視將腳移到桌面內的一個角，別放在中心或伸出桌緣。"))
+        elif gap>.16 or gap<-.16:
+            hints.append((0, f"{obj.name}：腳頂到桌面底的落差 {gap:+.2f}。",
+                          "正值代表分離、負值代表穿入。調桌腳高度或位置，使落差接近 0。"))
+        elif abs(ground)>.29:
+            hints.append((0, f"{obj.name}：腳底高度 Z {ground:+.2f}。",
+                          "請從側面確認腳底接近地面 Z 0。"))
+        else:
+            accepted[(1 if x>=0 else -1,1 if y>=0 else -1)] = obj
+    count=len(accepted)
+    if count>=needed:
+        return ValidationResult(True, "找到符合位置與接合的桌腳。" if needed==1
+                                else "四個不同角落都有接近桌面底部且落地的桌腳。",
+                                f"目前 {count}／{needed} 個有效角落。",subject=top)
+    missing="、".join(CORNER_LABELS[k] for k in CORNER_LABELS if k not in accepted)
+    if hints:
+        _,actual,suggestion=min(hints)
+        return ValidationResult(False, f"有效角落 {count}／{needed}；缺：{missing}。", actual, suggestion)
+    return ValidationResult(False, f"有效角落 {count}／{needed}；缺：{missing}。",
+                            f"桌面附近找到 {shaped} 條尺寸接近的腳。",
+                            "做約 0.35 × 0.35 × 2 的桌腳，從頂視對準缺少的角，側視確認底部與桌面接合。")
 
 
-def validate_workspace_ready(scene: bpy.types.Scene) -> ValidationResult:
-    return ValidationResult(True, "教學場景已準備好。先試著旋轉視角，再開始建立桌面。")
+def _bevel(obj, depsgraph):
+    mod=next((m for m in obj.modifiers if m.type=="BEVEL" and m.show_viewport and float(m.width)>.001),None)
+    if mod is None:
+        return ValidationResult(False,"桌面還沒看到啟用且有效的倒角。",
+                                "需有顯示在視窗的 Bevel 修改器，Amount 大於 0。",
+                                "看扳手與螢幕圖示；Amount 建議約 0.05。")
+    if depsgraph is not None:
+        # On this small learning block, processing must add real geometry.
+        evaluated=obj.evaluated_get(depsgraph)
+        mesh=evaluated.to_mesh()
+        try:
+            if mesh is None or len(mesh.vertices)<=len(obj.data.vertices):
+                return ValidationResult(False,"Bevel 有設定，但實際可見網格沒有增加頂點。",
+                                        f"Amount {mod.width:.3f}，Segments {mod.segments}。",
+                                        "檢查作用範圍。初學可用 Affect Edges、Limit Method 選 None，再試小 Amount。")
+        finally:
+            if mesh is not None:
+                evaluated.to_mesh_clear()
+    return ValidationResult(True,"桌面保留啟用的倒角。", f"Amount {mod.width:.3f}，Segments {mod.segments}。",subject=obj)
 
 
-def validate_tabletop(scene: bpy.types.Scene) -> ValidationResult:
-    tabletop = find_tabletop(scene)
-    if tabletop is None:
-        return ValidationResult(False, "還找不到桌面。請把一個立方體縮放成寬而薄的長方體。")
-    if not _near(tabletop.location.z, 2.15, 0.8):
-        return ValidationResult(False, "桌面的形狀正確，但高度不對。請用 G Z 將中心移到約 Z = 2.15。")
-    return ValidationResult(True, "找到桌面了。下一步要套用縮放，讓倒角保持一致。")
-
-
-def validate_tabletop_scale(scene: bpy.types.Scene) -> ValidationResult:
-    tabletop = find_tabletop(scene)
-    if tabletop is None:
-        return ValidationResult(False, "找不到桌面，請先回到上一步完成桌面。")
-    if not all(isclose(float(value), 1.0, abs_tol=0.02) for value in tabletop.scale):
-        return ValidationResult(False, "桌面的 Scale 還不是 1、1、1。請在 Object Mode 使用 Ctrl + A > Scale。")
-    return ValidationResult(True, "縮放已套用。現在可以建立第一條桌腳。")
-
-
-def validate_first_leg(scene: bpy.types.Scene) -> ValidationResult:
-    tabletop = find_tabletop(scene)
-    if tabletop is None:
-        return ValidationResult(False, "找不到桌面。")
-    legs = find_legs(scene, tabletop)
-    if not legs:
-        return ValidationResult(False, "還找不到桌腳。它應該是桌面下方細長的立方體，底部接近地面。")
-    leg = legs[0]
-    if abs(leg.location.x) < tabletop.dimensions.x * 0.25 or abs(leg.location.y) < tabletop.dimensions.y * 0.25:
-        return ValidationResult(False, "桌腳尺寸接近了，但還在桌面中央附近。請把它移到一個角落。")
-    return ValidationResult(True, "第一條桌腳完成。接著把它複製到另外三個角落。")
-
-
-def _has_four_quadrants(legs: list[bpy.types.Object]) -> bool:
-    quadrants = {(1 if obj.location.x >= 0 else -1, 1 if obj.location.y >= 0 else -1) for obj in legs}
-    return len(quadrants) == 4
-
-
-def validate_four_legs(scene: bpy.types.Scene) -> ValidationResult:
-    tabletop = find_tabletop(scene)
-    legs = find_legs(scene, tabletop)
-    if len(legs) < 4:
-        return ValidationResult(False, f"目前只找到 {len(legs)} 條桌腳。請複製到四個角落。")
-    if not _has_four_quadrants(legs):
-        return ValidationResult(False, "已找到四條桌腳，但它們沒有分布在桌面的四個角落。請檢查 X、Y 位置。")
-    return ValidationResult(True, "四條桌腳的位置正確，而且使用哪種複製方法都可以。")
-
-
-def _bevel_modifier(obj: bpy.types.Object):
-    return next((modifier for modifier in obj.modifiers if modifier.type == "BEVEL"), None)
-
-
-def validate_bevel(scene: bpy.types.Scene) -> ValidationResult:
-    tabletop = find_tabletop(scene)
-    if tabletop is None:
-        return ValidationResult(False, "找不到桌面。")
-    modifier = _bevel_modifier(tabletop)
-    if modifier is None:
-        return ValidationResult(False, "桌面還沒有 Bevel Modifier。請在右側扳手圖示中加入 Bevel。")
-    if float(modifier.width) <= 0.001:
-        return ValidationResult(False, "Bevel 已加入，但 Amount 幾乎是 0。請調整到約 0.05。")
-    return ValidationResult(True, "倒角已加入，桌面的邊緣不再完全銳利。")
-
-
-def validate_final_table(scene: bpy.types.Scene) -> ValidationResult:
-    checks = (
-        validate_tabletop(scene),
-        validate_tabletop_scale(scene),
-        validate_four_legs(scene),
-        validate_bevel(scene),
-    )
-    failure = next((result for result in checks if not result.ok), None)
-    if failure:
-        return ValidationResult(False, f"最後檢查尚未通過：{failure.message}")
-    return ValidationResult(True, "恭喜！你完成了第一張低多邊形桌子，也走完了第一堂建模課。")
-
-
-VALIDATORS = {
-    "workspace_ready": validate_workspace_ready,
-    "tabletop": validate_tabletop,
-    "tabletop_scale": validate_tabletop_scale,
-    "first_leg": validate_first_leg,
-    "four_legs": validate_four_legs,
-    "bevel": validate_bevel,
-    "final_table": validate_final_table,
-}
-
-
-def validate(scene: bpy.types.Scene, validator_name: str) -> ValidationResult:
-    validator = VALIDATORS.get(validator_name)
-    if validator is None:
-        return ValidationResult(False, "這個步驟缺少檢查規則，請回報此問題。")
-    return validator(scene)
+def validate(scene, validator_name, *, active=None, locked=None, depsgraph=None):
+    if validator_name=="workspace_ready":
+        return ValidationResult(True,"教學場景已準備好。先轉視角，再做桌面。")
+    # Only the first designation requires an active selection; older saves
+    # without a designated target may discover an existing valid tabletop.
+    top=_tabletop(scene,active if validator_name=="tabletop" else None,
+                  None if validator_name=="tabletop" else locked)
+    if validator_name=="tabletop" or not top.ok:
+        return top
+    obj=top.subject
+    if validator_name=="tabletop_scale":
+        return _scale(obj,top)
+    if validator_name=="first_leg":
+        return _legs(scene,obj,1)
+    if validator_name=="four_legs":
+        return _legs(scene,obj,4)
+    if validator_name=="bevel":
+        return _bevel(obj,depsgraph)
+    if validator_name=="final_table":
+        for step in (lambda:_scale(obj,top),lambda:_legs(scene,obj,4),lambda:_bevel(obj,depsgraph)):
+            result=step()
+            if not result.ok:
+                return ValidationResult(False,"最後檢查：" + result.message,result.actual,result.suggestion)
+        return ValidationResult(True,"完成：桌面、四腳接合、縮放、倒角都通過。再轉視角做自己的外觀檢查。",
+                                "四個角落、桌面有效倒角。",subject=obj)
+    return ValidationResult(False,"這個步驟缺少檢查規則，請回報此問題。")

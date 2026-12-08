@@ -15,6 +15,13 @@ def _state(context):
     return lesson_state(context.scene)
 
 
+def _clear_inspection(state):
+    state.inspection_step = -1
+    state.inspection_reason = ""
+    state.inspection_actual = ""
+    state.inspection_suggestion = ""
+
+
 def _redraw_viewports(context):
     if context.screen is None:
         return
@@ -45,6 +52,7 @@ class BT_OT_start_lesson(Operator):
             state.overlay_visible = True
             state.step_index = 0
             state.hint_level = 0
+            _clear_inspection(state)
             state.feedback_kind = "INFO"
             state.feedback = "課程已開始。你的場景不會被自動清空或覆寫。"
         _redraw_viewports(context)
@@ -65,13 +73,29 @@ class BT_OT_check_step(Operator):
         steps = get_steps(key)
         index = min(state.step_index, len(steps) - 1)
         step = steps[index]
-        result = validate(context.scene, step.validator) if key == "table_basics" else check_exercise(context, state, step.validator)
+        if key == "table_basics":
+            result = validate(context.scene, step.validator, active=context.active_object,
+                              locked=state.target, depsgraph=context.evaluated_depsgraph_get())
+        else:
+            result = check_exercise(context, state, step.validator)
         state.feedback = result.message
         state.feedback_kind = "SUCCESS" if result.ok else "ERROR"
         if not result.ok:
+            state.inspection_step = index
+            state.inspection_reason = result.message
+            state.inspection_actual = result.actual
+            state.inspection_suggestion = result.suggestion
             self.report({"WARNING"}, result.message)
             _redraw_viewports(context)
             return {"CANCELLED"}
+
+        _clear_inspection(state)
+        if key == "table_basics" and result.subject is not None and (state.target is None or step.validator == "tabletop"):
+            if state.target is not None and state.target != result.subject:
+                for i in range(index + 1, len(state.step_done)):
+                    state.step_done[i] = False
+                state.completed = False
+            state.target = result.subject
 
         if step.validator in {"exercise_cube", "handoff_reference", "uv_pack_reference", "curve_reference", "repeat_reference", "organic_reference", "retopo_reference", "nodes_reference", "realize_reference", "organizer_reference", "delivery_reference", "sculpt_source", "sculpt_detail_reference", "realtime_source", "print_source", "warm_dimensions_ref", "warm_axes_ref"}:
             target = context.active_object
@@ -128,6 +152,7 @@ class BT_OT_previous_step(Operator):
         state = _state(context)
         state.step_index = max(0, state.step_index - 1)
         state.hint_level = 0
+        _clear_inspection(state)
         state.feedback = "已回到上一個步驟。"
         state.feedback_kind = "INFO"
         _redraw_viewports(context)
@@ -150,8 +175,12 @@ class BT_OT_go_to_step(Operator):
         if not allowed:
             self.report({"WARNING"}, "請先完成前面的步驟。")
             return {"CANCELLED"}
+        if self.step_index != state.step_index:
+            _clear_inspection(state)
+            state.feedback = ""
+            state.feedback_kind = "INFO"
+            state.hint_level = 0
         state.step_index = self.step_index
-        state.hint_level = 0
         _redraw_viewports(context)
         return {"FINISHED"}
 
@@ -193,6 +222,8 @@ class BT_OT_reset_lesson(Operator):
         state.hint_level = 0
         state.target = None
         state.practice_target = None
+        state.show_instructions = False
+        _clear_inspection(state)
         state.feedback = "教學進度已重設。"
         state.feedback_kind = "INFO"
         for index in range(len(state.step_done)):

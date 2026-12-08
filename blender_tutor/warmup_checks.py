@@ -14,8 +14,12 @@ BACK = ((0,-1,0),(1,0,0),(0,0,1))
 TOL = .003
 
 
-def _result(ok, message):
-    return ValidationResult(ok, message)
+def _result(ok, message, actual="", suggestion=""):
+    return ValidationResult(ok, message, actual, suggestion)
+
+
+def _numbers(values):
+    return ", ".join(f"{v:.2f}" for v in values)
 
 
 def _near(actual, desired):
@@ -72,7 +76,9 @@ def check_warmup(context, state, key):
         if not _near(start,(0,0,0)):
             return _result(False, "位置變了。只改目前這堂的縮放或網格，不移動原點。")
         if not _near(dims,(2,2,1)):
-            return _result(False, "尺寸還不是 2 × 2 × 1。對照 N → Item；若高度是 0.5，可能兩處都縮到了。")
+            return _result(False, "尺寸還不是 2 × 2 × 1。",
+                           f"Dimensions ({_numbers(dims)})，Scale ({_numbers(active.scale)})。",
+                           "若高度是 0.5，可能兩處都縮到了。先檢查物件 Scale Z，再看網格。")
         if key == "warm_object_scale":
             if not _step_matrix(active,((1,0,0),(0,1,0),(0,0,.5))) or not _shape(active,(2,2,2)):
                 return _result(False, "外形對了，但這一步要保留原始八個點，只在物件模式把 Scale Z 設為 0.5。")
@@ -96,7 +102,9 @@ def check_warmup(context, state, key):
         return _result(True, "游標與積木原點重合；網格沒有變形。")
     if key == "warm_origin":
         if not _near(cursor,(3,2,-.5)) or not _near(start,cursor):
-            return _result(False, "3D 游標與物件原點都應在 (3, 2, -0.5)。請用 Origin to 3D Cursor。")
+            return _result(False, "3D 游標與物件原點都應在 (3, 2, -0.5)。",
+                           f"游標 ({_numbers(cursor)})；原點 ({_numbers(start)})。",
+                           "先輸入 3D Cursor，再用 Origin to 3D Cursor；不是 Selection to Cursor。")
         if not _shape(active,(2,1,1),(0,0,.5)) or not _step_matrix(active,TURN):
             return _result(False, "原點到了，但積木也被搬動了。復原，再用 Origin to 3D Cursor，不是 Selection to Cursor。")
         return _result(True, "原點已在底部中央，網格仍停在原來位置。")

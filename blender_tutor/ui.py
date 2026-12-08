@@ -31,6 +31,34 @@ def _feedback_icon(kind: str) -> str:
     }.get(kind, "INFO")
 
 
+def _hint_button(layout, state, step):
+    row = layout.row(align=True)
+    total = len(step.hints)
+    row.enabled = state.hint_level < total
+    label = (f"提示 {state.hint_level + 1}/{total}" if row.enabled else
+             ("已顯示全部提示" if total else "這一步沒有提示"))
+    row.operator("bt.show_hint", text=label, icon="LIGHT")
+
+
+def _draw_feedback(layout, state, step, width):
+    current_failure = state.inspection_step == state.step_index and bool(state.inspection_reason)
+    if current_failure:
+        box = layout.box()
+        box.label(text="上次檢查：這一步還沒通過", icon="ERROR")
+        _wrapped_labels(box, state.inspection_reason, width)
+        if state.inspection_actual:
+            _wrapped_labels(box, "量到：" + state.inspection_actual, width)
+        if state.inspection_suggestion:
+            _wrapped_labels(box, "先改：" + state.inspection_suggestion, width)
+        _wrapped_labels(box, "修改後再檢查；數值不會自動刷新。", width)
+    if state.feedback and (not current_failure or state.feedback_kind != "ERROR"):
+        box = layout.box()
+        label = (f"提示 {state.hint_level}/{len(step.hints)}"
+                 if state.feedback_kind == "HINT" else "檢查結果")
+        box.label(text=label, icon=_feedback_icon(state.feedback_kind))
+        _wrapped_labels(box, state.feedback, width)
+
+
 def draw_header_controls(self, context):
     if not hasattr(context.scene, "bt_lesson"):
         return
@@ -68,21 +96,14 @@ class BT_PT_quick_controls(Panel):
         previous = row.row(align=True)
         previous.enabled = state.step_index > 0
         previous.operator("bt.previous_step", text="上一步", icon="BACK")
-        row.operator("bt.show_hint", text="給我提示", icon="LIGHT")
+        _hint_button(row, state, step)
         layout.operator(
             "bt.toggle_overlay",
             text="隱藏視窗教學卡" if state.overlay_visible else "顯示視窗教學卡",
             icon="HIDE_OFF" if state.overlay_visible else "HIDE_ON",
         )
 
-        if state.feedback:
-            layout.separator()
-            feedback = layout.box()
-            feedback.label(
-                text="提示" if state.feedback_kind == "HINT" else "檢查結果",
-                icon=_feedback_icon(state.feedback_kind),
-            )
-            _wrapped_labels(feedback, state.feedback, 30)
+        _draw_feedback(layout, state, step, 30)
 
 
 class BT_PT_lesson(Panel):
@@ -159,7 +180,9 @@ class BT_PT_lesson(Panel):
             icon="HIDE_OFF" if state.overlay_visible else "HIDE_ON",
         )
 
-        if not state.overlay_visible:
+        if state.overlay_visible:
+            task.prop(state, "show_instructions", text="展開完整步驟", toggle=True)
+        if state.show_instructions or not state.overlay_visible:
             task.separator()
             for instruction in step.instructions:
                 _wrapped_labels(task, instruction, wrap_width, icon="TRIA_RIGHT")
@@ -169,10 +192,7 @@ class BT_PT_lesson(Panel):
             for shortcut in step.shortcuts:
                 _wrapped_labels(shortcuts, shortcut, wrap_width)
 
-        if state.feedback:
-            feedback = layout.box()
-            feedback.label(text="檢查結果" if state.feedback_kind != "HINT" else "提示", icon=_feedback_icon(state.feedback_kind))
-            _wrapped_labels(feedback, state.feedback, wrap_width)
+        _draw_feedback(layout, state, step, wrap_width)
 
         actions = layout.column(align=True)
         check_text = "完成最後檢查" if state.step_index == len(steps) - 1 else "檢查並繼續"
@@ -181,7 +201,7 @@ class BT_PT_lesson(Panel):
         previous = row.row(align=True)
         previous.enabled = state.step_index > 0
         previous.operator("bt.previous_step", text="上一步", icon="BACK")
-        row.operator("bt.show_hint", text="給我提示", icon="LIGHT")
+        _hint_button(row, state, step)
 
         layout.separator()
         if state.completed:

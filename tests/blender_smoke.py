@@ -59,6 +59,7 @@ def run():
     assert not validate(scene, "first_leg").ok
     first_leg.location.x = -2.6
     first_leg.location.y = -1.2
+    bpy.context.view_layer.update()
     assert validate(scene, "first_leg").ok
     assert not validate(scene, "four_legs").ok
 
