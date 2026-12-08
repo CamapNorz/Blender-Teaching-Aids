@@ -997,5 +997,26 @@ LESSONS["radial_dial"] = {
     ),
 }
 
+LESSONS["nodes_railing"] = {
+    "title":"第三十九課：幾何節點模組欄杆與交錯高度",
+    "short":"可調欄杆與交錯高度",
+    "steps":(
+        exercise("做出短、高輪流的六根欄柱", "用同一根柱子做出交錯高度，共用一條線上的點，保留可調節點。", "railing_first",
+                 ["建議先練過「可調式方塊陣列」。開新的練習網格，在 Geometry Nodes 工作區按 New。Mesh Line 用 Offset 模式，起點 (0, 0, 0)；把它的 Mesh 接 Instance on Points 的 Points，再接 Group Output。",
+                  "用 Cube 節點，Size (0.22, 0.22, 1.0)。接 Transform Geometry，Translation (0, 0, 0.5)，再接 Instance on Points 的 Instance。這讓柱底貼 Z=0，而不是往上下兩側加高。",
+                  "把 Group Input 空白插口拉到 Mesh Line 的 Count。另一個空白插口拉到第一個 Combine XYZ 的 X，在節點群組介面把新輸入 X 改名為 Spacing（或「間距」）；Y/Z 都留 0，Vector 接 Mesh Line 的 Offset。Count 可命名 Count 或「數量」。",
+                  "用 Index → Math（Floored Modulo／向下取整取餘數，除數 2）→ Math（Multiply Add／乘加，乘 0.5、加 1）→ 第二個 Combine XYZ 的 Z；其 X/Y 設 1，再接 Instance on Points 的 Scale。",
+                  "扳手把 Count 設 6、Spacing 0.80。從前視看 6 根同底欄柱，左邊第一根是短柱；回物件模式選欄杆本體檢查。"],
+                 ["Mesh Line → Points", "Index % 2", "Count 6 / Spacing 0.80"],
+                 ["Index 從 0 起算：0 % 2 為 0，1 % 2 為 1。乘加後 Z 比例依序是 1、1.5；X/Y 一定維持 1。全部一樣高時，先看 Index 是否接到餘數節點的第一個輸入。"]),
+        exercise("只改兩個參數，觀察密度與跨度", "相同的節點群組調成九根、間距 0.60；不改線、不套用修改器。", "railing_second",
+                 ["選同一件欄杆，到 Properties 扳手，只把 Count 改成 9、Spacing 改成 0.60。不用重新接線，奇偶規則應自行作用在新增的柱。",
+                  "Count 決定根數；Spacing 是兩根中心距，不是縫寬。首尾中心跨度 = (Count − 1) × Spacing，因此第一步是 4.00，第二步是 4.80。想固定跨度，應用跨度 ÷ (Count − 1) 反算間距。",
+                  "保持欄柱底部共平面、首根和第九根皆為短柱。可用其他節點做出同樣結果，但仍要留著同一個群組和兩個可調輸入；教練只讀，不會替你改值。"],
+                 ["Count 9", "Spacing 0.60", "首尾中心跨度 4.80"],
+                 ["不要把 Count × Spacing 當作總跨度。若要量外緣到外緣，再加一個柱寬；真實工程的承重或安全不在此建模練習的驗收內。"]),
+    ),
+}
+
 _WARMUP_ORDER = ("warmup_dimensions", "warmup_axes")
 COURSE_ORDER = _WARMUP_ORDER + tuple(key for key in LESSONS if key not in _WARMUP_ORDER)

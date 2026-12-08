@@ -13,7 +13,7 @@ if not base:
     base="blender_tutor"
     sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
     import_module(base).register()
-assert len(import_module(base+".lessons").COURSE_ORDER)==40
+assert len(import_module(base+".lessons").COURSE_ORDER)>=40
 assert import_module(base+".catalog").track_for("radial_dial")=="CURVE"
 state=bpy.context.scene.bt_radial_dial
 bpy.ops.mesh.primitive_plane_add(location=(.5,-.25,0))

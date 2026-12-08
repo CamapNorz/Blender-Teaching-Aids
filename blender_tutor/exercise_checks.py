@@ -22,6 +22,7 @@ from .topology_checks import TOPOLOGY_KEYS, check_topology
 from .shading_checks import SHADING_KEYS, check_shading
 from .assembly_checks import ASSEMBLY_KEYS, check_assembly
 from .lattice_checks import LATTICE_KEYS, check_lattice
+from .railing_checks import KEYS as RAILING_KEYS, check_railing
 from .radial_checks import KEYS as RADIAL_KEYS, check_radial
 from .lathe_checks import LATHE_KEYS, check_lathe
 from .figure_checks import FIGURE_KEYS, check_figure
@@ -157,6 +158,8 @@ def check_exercise(context, state, key):
         return check_falloff(context, state, key)
     if key in FIGURE_KEYS:
         return check_figure(context, state, key)
+    if key in RAILING_KEYS:
+        return check_railing(context,state,key)
     if key in RADIAL_KEYS:
         return check_radial(context,state,key)
     if key in LATHE_KEYS:

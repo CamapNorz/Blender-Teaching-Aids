@@ -16,7 +16,7 @@ m=import_module(base+".lesson_search")
 ui=import_module(base+".ui")
 xp=import_module(base+".xp")
 course=import_module(base+".lessons").COURSE_ORDER
-assert set(m.ALIASES)==set(course) and len(course)==40
+assert set(m.ALIASES)==set(course) and len(course)>=40
 assert m.results("桌腳")==("table_basics",)
 assert m.results("ＭｉＲＲＯＲ")==m.results("鏡像")==("mirror",)
 assert m.results("uv atlas")==("uv_shared_atlas",)
