@@ -1116,5 +1116,24 @@ LESSONS["grid_fill_cap"] = {
     ),
 }
 
+LESSONS["lod_rock"] = {
+    "title":"第四十五課：遊戲石頭的 LOD 減面與輪廓比對",
+    "short":"遊戲石頭 LOD 減面",
+    "steps":(
+        exercise("留下可編輯的高細節來源", "做一塊單純圓角石頭，先確認高細節版本的三角面數。", "lod_source",
+                 ["在新的練習檔 Add → Mesh → Icosphere（多面球）。F9 把 Subdivisions 設 4（約 1,280 三角面）。到編輯模式把它拉成略扁的小石頭，例如 S X 1.25、S Y 0.85、S Z 0.72。可微調輪廓，但先不要挖洞或做突刺。",
+                  "回物件模式選原件，按檢查。面數是網格的多邊面數；引擎最終以三角形繪製，一個四邊面通常是 2 個三角面。可從 Overlays → Statistics（統計）或 Modifier 結果核對。"],
+                 ["Icosphere Subdivisions 4", "多邊面 ≠ 三角面", "保留可編輯原件"],
+                 ["用預設比例可以先完成練習，不要求美術成品。這題是閉合的圓角小道具，不用角色或特殊高密度雕刻。"]),
+        exercise("做獨立低細節版本，從多角度驗收", "大幅降低三角面，同時保留原來的尺寸與輪廓。只在副本減面。", "lod_reduced",
+                 ["在物件模式選原件，Shift + D 複製（不要用 Alt + D），Esc 可取消移動，或沿 X 把副本移到旁邊。給原件和副本不同名字，避免交件弄反；教練不靠名稱判斷。",
+                  "副本到右側扳手 → Add Modifier → Generate → Decimate（減面／簡化），選 Collapse。Ratio 先試 0.20，保留修改器別套用。原件不加這個減面。Ratio 是起點，不是驗收答案。",
+                  "從頂、正、側三視角看輪廓；若掉了重要轉折或變成扁片，調高 Ratio 或重做局部。驗收允許合格獨立手工低模，不要求使用特定按鍵或固定比例。",
+                  "選副本按檢查。教練會算實際三角面預算，並從兩份網格雙向取樣比對表面距離。這不驗收 UV、法線貼圖、材質接縫或引擎裡的 LOD 切換。"],
+                 ["Shift + D 獨立副本", "Decimate → Collapse", "保留剪影"],
+                 ["以本課 1,280 三角面原件為例，Ratio 0.20 大約是 256，但不要只看數字。若比例降得再低時仍維持剪影，可以通過；如果把副本縮小或弄破，不會通過。"]),
+    ),
+}
+
 _WARMUP_ORDER = ("warmup_dimensions", "warmup_axes")
 COURSE_ORDER = _WARMUP_ORDER + tuple(key for key in LESSONS if key not in _WARMUP_ORDER)

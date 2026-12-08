@@ -26,6 +26,7 @@ from .lattice_checks import LATTICE_KEYS, check_lattice
 from .railing_checks import KEYS as RAILING_KEYS, check_railing
 from .texture_handoff_checks import KEYS as TEXTURE_HANDOFF_KEYS, check_texture_handoff
 from .reuse_checks import KEYS as REUSE_KEYS, check_reuse
+from .lod_checks import KEYS as LOD_KEYS, check_lod
 from .grid_fill_checks import KEYS as GRID_FILL_KEYS, check_grid_fill
 from .elbow_checks import KEYS as ELBOW_KEYS, check_elbow
 from .radial_checks import KEYS as RADIAL_KEYS, check_radial
@@ -188,6 +189,8 @@ def check_exercise(context, state, key):
         return check_texture_handoff(context,state,key)
     if key in REUSE_KEYS:
         return check_reuse(context,state,key)
+    if key in LOD_KEYS:
+        return check_lod(context,state,key)
     if key in GRID_FILL_KEYS:
         return check_grid_fill(context,state,key)
     if key in ELBOW_KEYS:

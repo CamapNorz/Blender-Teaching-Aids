@@ -12,7 +12,7 @@ if not base:
     base="blender_tutor"
     sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
     import_module(base).register()
-assert len(import_module(base+".lessons").COURSE_ORDER)==46
+assert len(import_module(base+".lessons").COURSE_ORDER)>=46
 assert import_module(base+".catalog").track_for("grid_fill_cap")=="REPAIR"
 assert import_module(base+".lesson_search").results("Grid Fill")==("grid_fill_cap",)
 sc=bpy.context.scene

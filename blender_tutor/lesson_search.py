@@ -36,6 +36,7 @@ ALIASES = {
     "organizer_delivery": ("Capstone", "整合實作", "UV", "交付"),
     "sculpt_base": ("Sculpt", "Voxel Remesh", "雕刻", "體素重網格"),
     "sculpt_detail": ("Sculpt Mask", "Overlays", "疊加顯示", "遮罩"),
+    "lod_rock": ("Decimate", "LOD", "Collapse", "減面", "簡化", "三角面預算", "低細節"),
     "realtime_prop": ("GLB", "glTF", "即時資產", "遊戲網格", "匯出"),
     "print_tray": ("3D Print", "列印", "STL", "壁厚"),
     "transfer_shelf": ("Shelf", "層架", "層板", "獨立挑戰"),
