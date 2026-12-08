@@ -10,7 +10,7 @@ from bpy.types import Panel
 from .catalog import TRACKS
 from .lessons import COURSE_ORDER, LESSONS, get_steps
 from .properties import lesson_id, lesson_state
-from . import viewport_tools, xp
+from . import shortcut_help, viewport_tools, xp
 
 
 def _wrapped_labels(layout, text: str, width: int = 34, icon: str = "NONE"):
@@ -89,6 +89,14 @@ def _draw_xp(layout, scene, state, key, step, width):
         else:
             advice = f"這一步首次通過可得 {xp.STEP_XP} XP。"
         _wrapped_labels(box, advice, width)
+
+
+def _draw_shortcut_link(layout, validator, width):
+    topic = shortcut_help.topic_for(validator)
+    if topic != "SEARCH":
+        _wrapped_labels(layout, shortcut_help.TOPICS[topic].brief, width, icon="INFO")
+    guide = layout.operator("bt.shortcut_guide",text="快捷鍵與選單",icon="QUESTION")
+    guide.topic = topic
 
 
 def _draw_native_overlays(layout, context, course, validator, width):
@@ -225,6 +233,7 @@ class BT_PT_lesson(Panel):
             notice.label(text="開始前", icon="INFO")
             _wrapped_labels(notice, "建議使用新的 Blender 檔案。", wrap_width)
             _wrapped_labels(notice, "課程進度會跟著 .blend 檔保存。", wrap_width)
+            _draw_shortcut_link(notice, "", wrap_width)
             return
 
         lesson = LESSONS[key]
@@ -266,6 +275,7 @@ class BT_PT_lesson(Panel):
             for shortcut in step.shortcuts:
                 _wrapped_labels(shortcuts, shortcut, wrap_width)
 
+        _draw_shortcut_link(task, step.validator, wrap_width)
         _draw_native_overlays(layout, context, key, step.validator, wrap_width)
         _draw_feedback(layout, state, step, wrap_width)
 
