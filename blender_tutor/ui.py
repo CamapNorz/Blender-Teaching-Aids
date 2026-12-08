@@ -9,7 +9,7 @@ from .catalog import TRACKS, track_for
 from .lessons import COURSE_ORDER, LESSONS, get_steps
 from .properties import lesson_id, lesson_state, feedback_is_previous_success
 from .textlayout import wrap_tokens
-from . import cards, hint_locator, history_feedback, lesson_search, mesh_health, modifier_help, practice_scene, shortcut_help, skill_map, table_units, viewport_tools, visual_refs, xp
+from . import assessment_guidance, cards, hint_locator, history_feedback, lesson_search, mesh_health, modifier_help, practice_scene, shortcut_help, skill_map, table_units, viewport_tools, visual_refs, xp
 
 
 def _wrapped_labels(layout, text: str, width: int = 34, icon: str = "NONE"):
@@ -37,7 +37,8 @@ def _hint_button(layout, state, step):
     more=state.hint_level < total
     visual=bool(total and hint_locator.target_for(step.validator))
     row.enabled=bool(more or visual)
-    label=(f"提示 {state.hint_level + 1}/{total}" if more else
+    title = "範例／提示" if step.validator in assessment_guidance.CHOICE_STEPS else "提示"
+    label=(f"{title} {state.hint_level + 1}/{total}" if more else
            ("再看圖示定位" if visual else ("已顯示全部提示" if total else "這一步沒有提示")))
     row.operator("bt.show_hint", text=label, icon="LIGHT")
 
@@ -467,6 +468,7 @@ class BT_PT_lesson(Panel):
         original_step = steps[min(state.step_index, len(steps) - 1)]
         step = table_units.display_step(context.scene, original_step)
         completed_count = sum(1 for index in range(len(steps)) if state.step_done[index])
+        self_check = assessment_guidance.SELF_CHECK.get(key)
 
         early_view_guide = step.validator in {"stand_footprint", "stand_silhouette"}
         header=layout.box()
@@ -487,7 +489,12 @@ class BT_PT_lesson(Panel):
             _draw_practice(layout,context,wrap_width)
         progress=header.row()
         progress.progress(factor=completed_count/len(steps),type="BAR",
-                          text="已完成" if state.completed else f"進度 {completed_count}/{len(steps)}")
+                          text=("教練檢查曾通過" if self_check else "已完成") if state.completed else f"進度 {completed_count}/{len(steps)}")
+        if self_check and (state.completed or state.step_index == len(steps)-1):
+            manual=header.box()
+            manual.label(text="還要自己確認", icon="INFO")
+            for item in self_check:
+                _failure_lines(manual,item,max(12,wrap_width*2-14))
         _draw_secondary_actions(header,state,step)
         if hasattr(header,"popover"):
             header.popover(panel=skill_map.PANEL_ID,text="技能地圖：續練與選課",icon="BOOKMARKS")
