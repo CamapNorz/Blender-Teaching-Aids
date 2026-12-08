@@ -11,6 +11,7 @@ TRACKS = {
     "NODES": ("幾何節點入門", "可調式實例陣列與獨立網格交件", ("nodes_row", "nodes_realize")),
     "SCULPT": ("雕刻入門", "體素重網格、大形與遮罩局部雕刻", ("sculpt_base", "sculpt_detail")),
     "CAPSTONE": ("整合實作與作品交付", "桌上雙格收納盤、貼圖與交件檢查", ("organizer_form", "organizer_delivery")),
+    "OUTPUT": ("即時資產與列印交付", "遊戲網格、GLB 自檢與列印壁厚", ("realtime_prop", "print_tray")),
 }
 TRACK_ITEMS=tuple((key,name,subtitle) for key,(name,subtitle,_) in TRACKS.items())
 

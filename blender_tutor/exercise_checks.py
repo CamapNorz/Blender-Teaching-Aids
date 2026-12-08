@@ -12,6 +12,7 @@ from .organic_checks import KEYS as ORGANIC_KEYS, check_organic
 from .nodes_checks import NODES_KEYS, check_nodes
 from .capstone_checks import CAPSTONE_KEYS, check_capstone
 from .sculpt_checks import SCULPT_KEYS, check_sculpt
+from .output_checks import OUTPUT_KEYS, check_output
 
 
 def _ok(message):
@@ -125,6 +126,8 @@ def _crate_recess(bm, final):
 
 
 def check_exercise(context, state, key):
+    if key in OUTPUT_KEYS:
+        return check_output(context, state, key)
     if key in SCULPT_KEYS:
         return check_sculpt(context, state, key)
     if key in CAPSTONE_KEYS:
