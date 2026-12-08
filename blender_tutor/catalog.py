@@ -9,7 +9,7 @@ TRACKS = {
     "UV": ("UV 與貼圖準備", "展開、共用貼圖與可攜交件", ("unwrap_carton","pack_checker","uv_shared_atlas","texture_handoff","normal_bake_tile")),
     "CURVE": ("曲線與排列", "線材、沿線等距與徑向等角陣列", ("curve_cable","curve_repeat","radial_dial")),
     "ORGANIC": ("有機建模與重拓樸", "角色大形、表面貼合與變形拓樸", ("organic_seed","retopo_patch","figure_blockout","surface_fit_label","elbow_sleeve")),
-    "NODES": ("幾何節點入門", "實例、可調欄杆與獨立網格交件", ("nodes_row", "nodes_realize", "nodes_railing")),
+    "NODES": ("幾何節點入門", "實例、可調欄杆、曲面散布與網格交件", ("nodes_row", "nodes_realize", "nodes_railing", "nodes_scatter")),
     "SCULPT": ("雕刻入門", "體素重網格、遮罩與多級雕刻", ("sculpt_base", "sculpt_detail", "multires_plaque")),
     "CAPSTONE": ("整合實作與作品交付", "收納盤、層架挑戰與桌上控制器交件", ("organizer_form", "organizer_delivery", "transfer_shelf", "desktop_controller")),
     "OUTPUT": ("即時資產與列印交付", "遊戲網格、LOD、GLB 自檢、列印壁厚與裝配間隙", ("realtime_prop", "print_tray", "lod_rock", "print_fit_coupon")),

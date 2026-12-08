@@ -128,6 +128,17 @@ class BT_OT_check_step(Operator):
             state.reuse_local=result.payload[0]
         if step.validator == "reuse_link":
             state.reuse_linked=result.payload[0]
+        if step.validator == "scatter_first":
+            tree,seed,density,positions=result.payload
+            if (state.target,state.scatter_tree,state.scatter_seed,state.scatter_density,state.scatter_positions)!=(result.subject,tree,seed,density,positions):
+                for i in range(len(state.step_done)):
+                    state.step_done[i]=False
+                state.completed=False
+            state.target=result.subject
+            state.scatter_tree=tree
+            state.scatter_seed=seed
+            state.scatter_density=density
+            state.scatter_positions=positions
         if step.validator == "railing_first":
             if state.target!=result.subject or state.railing_tree!=result.payload[0]:
                 for i in range(len(state.step_done)):
@@ -336,6 +347,11 @@ class BT_OT_reset_lesson(Operator):
             state.reuse_linked = None
         if lesson_id(context.scene) == "nodes_railing":
             state.railing_tree = None
+        if lesson_id(context.scene) == "nodes_scatter":
+            state.scatter_tree = None
+            state.scatter_seed = 0
+            state.scatter_density = 0
+            state.scatter_positions = ""
         if lesson_id(context.scene) == "modular_assembly":
             state.assembly_items.clear()
         if lesson_id(context.scene) == "proportional_bulge":

@@ -2,6 +2,8 @@
 
 import bmesh
 
+from .scatter_checks import KEYS as SCATTER_KEYS, check_scatter
+
 from .print_fit_checks import KEY as PRINT_FIT_KEY, check_print_fit
 
 from .validators import ValidationResult
@@ -234,6 +236,8 @@ def check_exercise(context, state, key):
         return check_sculpt(context, state, key)
     if key in CAPSTONE_KEYS:
         return check_capstone(context, state, key)
+    if key in SCATTER_KEYS:
+        return check_scatter(context,state,key)
     if key in NODES_KEYS:
         return check_nodes(context, state, key)
     if key in ORGANIC_KEYS:

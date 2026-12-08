@@ -30,6 +30,7 @@ ALIASES = {
     "organic_seed": ("Organic", "控制籠", "輪廓"),
     "retopo_patch": ("Retopology", "重拓撲", "重拓樸", "Shrinkwrap", "縮裹", "收縮包裹"),
     "nodes_row": ("Geometry Nodes", "幾何節點", "Instances", "實例"),
+    "nodes_scatter": ("Scatter", "Distribute Points on Faces", "Instance on Points", "Density", "Seed", "曲面散布", "法線對齊", "種子"),
     "nodes_railing": ("Geometry Nodes", "幾何節點", "欄杆", "柵欄", "Railing", "Fence", "Index", "Modulo", "交錯高度"),
     "nodes_realize": ("Geometry Nodes", "幾何節點", "Realize Instances", "實例實體化"),
     "desktop_controller": ("Control Panel", "Controller", "Capstone", "控制器", "控制面板", "旋鈕", "按鍵", "作品交件"),

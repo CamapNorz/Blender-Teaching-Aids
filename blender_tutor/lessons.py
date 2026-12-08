@@ -1214,5 +1214,27 @@ LESSONS["print_fit_coupon"] = {
     ),
 }
 
+LESSONS["nodes_scatter"] = {
+    "title":"第五十課：讓幾何節點沿曲面法線散布",
+    "short":"幾何節點：曲面散布與法線",
+    "steps":(
+        exercise("讓立體記號貼著弧面並沿外法線站立",
+                 "練習做一件帶凸起記號的小型展示模型。記號應像貼著曲面長出來，不是整排朝世界 Z。", "scatter_first",
+                 ["新增預設 UV Sphere 或有明顯曲度的小型底件；建議局部 X/Y/Z 尺寸 1.5–8 左右。進 Geometry Nodes 工作區，選底件並新增一個節點群組，保留修改器不要套用。",
+                  "Group Input 的 Geometry → Distribute Points on Faces（在面上散布點，Random）→ Instance on Points 的 Points。把 Distribute 的 Rotation 也接到 Instance on Points 的 Rotation；這會把記號的局部 +Z 對準該處曲面外法線。進階可用 Normal → Align Rotation to Vector，Axis 選 Z。",
+                  "用 Geometry Nodes 的 Cube 做記號（Size .10 × .10 × .28），再串 Transform Geometry，Translation Z +.14。這樣底在局部 Z=0，上端朝 +Z。把它接到 Instance 插槽。最後用 Join Geometry 合併原曲面和實例，接回 Group Output，方便比較兩件的貼合。",
+                  "把 Distribute 的 Density 與 Seed 各拖線到 Group Input 的空白插槽，使它們在扳手的修改器欄位可調。預設球可從 Density 4 試起；本題要有 12–180 顆。轉動視角看不同方向，用物件模式選底件檢查。"],
+                 ["實例底 Z=0／長軸 +Z", "Rotation 接到 Rotation", "可調 Density、Seed"],
+                 ["記號都朝天？檢查 Rotation 是否連接。記號一半埋在球內？先把記號底調到局部 Z=0，別整批把散布點抬高。"]),
+        exercise("只換 Seed，觀察同密度的不同排列",
+                 "Density 主要影響整體數量，Seed 改變隨機排列；固定密度換種子，不保證顆數完全相同。", "scatter_seed",
+                 ["不移動底件、不更改節點群組。到 Modifiers（扳手），保持第一步確認的 Density，只把 Seed 換成另一個值，例如 0 改 17。",
+                  "轉動到同一個視角比較，記號應換位置但仍貼住曲面朝外。回到同一物件按檢查。之後可自行試 Density 2、4、8 比較數量，再換回想保留的外觀。",
+                  "自己看有沒有明顯互相擠疊或視覺空洞；Random 有時會局部成團，可試 Poisson Disk 控制最小間距。本課核對實例位置、朝向及新排列，不用固定某個種子判最好看。"],
+                 ["改 Seed 不改 Density", "同一件曲面與節點群組", "保留實例，不 Realize"],
+                 ["如果數字改了但位置不變，確認扳手的 Seed 真的連到散布節點，而不是一個無關輸入。"]),
+    ),
+}
+
 _WARMUP_ORDER = ("warmup_dimensions", "warmup_axes")
 COURSE_ORDER = _WARMUP_ORDER + tuple(key for key in LESSONS if key not in _WARMUP_ORDER)
