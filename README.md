@@ -4,11 +4,11 @@
 
 ## 下載與安裝
 
-**[直接下載 v0.16.0 安裝 ZIP](https://raw.githubusercontent.com/CamapNorz/Blender-Teaching-Aids/main/downloads/blender_tutor-0.16.0.zip)**
+**[直接下載 v0.17.0 安裝 ZIP](https://raw.githubusercontent.com/CamapNorz/Blender-Teaching-Aids/main/downloads/blender_tutor-0.17.0.zip)**
 
 需要 **Blender 5.2 或更新版本**。本版安裝與課程背景測試使用 Blender 5.3.0。
 
-1. 下載 `blender_tutor-0.16.0.zip`，**不要解壓縮**。別選 GitHub 的「Code → Download ZIP」，那是整個原始碼專案。
+1. 下載 `blender_tutor-0.17.0.zip`，**不要解壓縮**。別選 GitHub 的「Code → Download ZIP」，那是整個原始碼專案。
 2. 開啟 Blender，選 **編輯 → 偏好設定 → 取得擴充功能**（或「附加元件」）。
 3. 用右上方選單選 **從磁碟安裝（Install from Disk…）**，指定剛下載的 ZIP。若未啟用，到「附加元件」搜尋並勾選「Blender 建模教練」。
 
@@ -20,6 +20,8 @@
 4. 依面板提示操作，再按 **檢查並繼續**。如果找不到分頁，先確認滑鼠位於 3D 視窗、擴充功能已啟用，而且沒裝成只有桌子課的舊版。
 
 進度跟著 `.blend` 存檔。切課不清除其他課進度；重設課程也不會刪除場景物件。部分課程會請你指定練習物件；請用新建的模型，不要拿正式作品當測試。教練能量測網格與修改器的結果；像比例美感、UV 拉伸是否可接受等，仍要由你目視判斷。
+
+找不到 Overlays？請看 3D 視窗右上角兩個重疊圓形與旁邊的箭頭。第二課可直接按面板上的「開啟 Blender 疊加顯示」；編輯模式的面與中心點另有按鈕。這是 Blender 原生顯示，與建模教練的視窗教學卡不同。
 
 ## 練習經驗值（XP）
 

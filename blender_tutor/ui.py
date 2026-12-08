@@ -10,7 +10,7 @@ from bpy.types import Panel
 from .catalog import TRACKS
 from .lessons import COURSE_ORDER, LESSONS, get_steps
 from .properties import lesson_id, lesson_state
-from . import xp
+from . import viewport_tools, xp
 
 
 def _wrapped_labels(layout, text: str, width: int = 34, icon: str = "NONE"):
@@ -89,6 +89,46 @@ def _draw_xp(layout, scene, state, key, step, width):
         else:
             advice = f"這一步首次通過可得 {xp.STEP_XP} XP。"
         _wrapped_labels(box, advice, width)
+
+
+def _draw_native_overlays(layout, context, course, validator, width):
+    basic = course == "mesh_basics"
+    options = []
+    note = ""
+    if basic or validator == "select_top":
+        note = "先看 3D 視窗頂列右側的兩個重疊圓。Tab 進編輯模式；上排 1／2／3 是點／邊／面，不是小鍵盤。"
+        if validator in {"select_face","select_top"}:
+            options.append("EDIT_FACES")
+            note = "頂列右側先開兩個重疊圓。Tab 進編輯模式後，旁邊的網格圖示是 Mesh Edit Mode Overlays，裡面有 Faces（面）、Center（中心）。"
+    elif validator in {"repair_flipped","repair_final"}:
+        options.append("FACE_ORIENTATION")
+        note = "3D 視窗頂列右側：兩個重疊圓旁的小箭頭 → Geometry（幾何）→ Face Orientation（面朝向）。"
+    elif validator in {"sculpt_mask","sculpt_notch"}:
+        options.append("SCULPT_MASK")
+        note = "進 Sculpt Mode（雕刻模式），先開兩個重疊圓；旁邊的雕刻圖示 → Sculpt Mode Overlays → Mask（遮罩）。"
+    elif validator in {"realtime_copy","realtime_ready"}:
+        options.append("STATISTICS")
+        note = "3D 視窗頂列右側：兩個重疊圓旁的小箭頭 → Text（文字）→ Statistics（統計）。"
+    elif validator in {"warm_snap","warm_origin","warm_pivot"}:
+        options.append("CURSOR")
+        note = "游標不見時，先開頂列兩個重疊圓；旁邊的小箭頭 → Guides（導引）→ 3D Cursor（3D 游標）。"
+    if not note:
+        return
+    box = layout.box()
+    box.label(text="找不到 Overlays？",icon="OVERLAY")
+    _wrapped_labels(box, note, width)
+    _wrapped_labels(box, "這是 Blender 的疊加顯示，不是教練的「視窗教學卡」。", width)
+    for key in ("GENERAL", *options):
+        title, done, mode, _ = viewport_tools.OPTIONS[key]
+        ready, active, error = viewport_tools.option_state(context,key)
+        if ready:
+            row = box.row()
+            row.enabled = not active
+            button = row.operator("bt.enable_viewport_display", text=done if active else title,
+                                  icon="CHECKMARK" if active else "OVERLAY")
+            button.option = key
+        elif mode and getattr(context,"mode",None):
+            _wrapped_labels(box,error,width)
 
 
 def draw_header_controls(self, context):
@@ -226,6 +266,7 @@ class BT_PT_lesson(Panel):
             for shortcut in step.shortcuts:
                 _wrapped_labels(shortcuts, shortcut, wrap_width)
 
+        _draw_native_overlays(layout, context, key, step.validator, wrap_width)
         _draw_feedback(layout, state, step, wrap_width)
 
         actions = layout.column(align=True)
