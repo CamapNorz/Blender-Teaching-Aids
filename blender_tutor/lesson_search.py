@@ -46,6 +46,7 @@ ALIASES = {
     "modular_assembly": ("Keep Transform", "Parent", "Linked Duplicate", "父子層級", "連結複製", "集合"),
     "lattice_canopy": ("Lattice Modifier", "晶格", "格點變形"),
     "lathe_vase": ("Screw Modifier", "螺旋", "旋轉成形", "花瓶"),
+    "elbow_sleeve": ("Elbow Bend", "Simple Deform", "Bend", "手肘", "袖管", "彎曲", "角色變形拓樸"),
     "figure_blockout": ("Character Blockout", "角色建模", "角色大形", "比例"),
     "proportional_bulge": ("Proportional Editing", "比例編輯", "衰減"),
     "surface_fit_label": ("Face Project", "面吸附", "Shrinkwrap", "縮裹", "收縮包裹", "曲面貼合"),

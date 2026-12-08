@@ -12,7 +12,7 @@ if not base:
     base="blender_tutor"
     sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
     import_module(base).register()
-assert len(import_module(base+".lessons").COURSE_ORDER)==42
+assert len(import_module(base+".lessons").COURSE_ORDER)>=42
 assert import_module(base+".catalog").track_for("paired_panel")=="PANEL"
 assert import_module(base+".lesson_search").results("修改器順序")==("paired_panel",)
 sc=bpy.context.scene

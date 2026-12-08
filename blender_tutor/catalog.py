@@ -8,7 +8,7 @@ TRACKS = {
     "PANEL": ("功能零件與交件", "孔板、修改器順序與模組交件", ("cable_panel","bake_panel","modular_assembly","paired_panel")),
     "UV": ("UV 與貼圖準備", "展開、棋盤驗收與多物件共用貼圖", ("unwrap_carton","pack_checker","uv_shared_atlas")),
     "CURVE": ("曲線與排列", "線材、沿線等距與徑向等角陣列", ("curve_cable","curve_repeat","radial_dial")),
-    "ORGANIC": ("有機建模與重拓樸", "角色大形、有機輪廓、四邊面與表面投影", ("organic_seed","retopo_patch","figure_blockout","surface_fit_label")),
+    "ORGANIC": ("有機建模與重拓樸", "角色大形、表面貼合與變形拓樸", ("organic_seed","retopo_patch","figure_blockout","surface_fit_label","elbow_sleeve")),
     "NODES": ("幾何節點入門", "實例、可調欄杆與獨立網格交件", ("nodes_row", "nodes_realize", "nodes_railing")),
     "SCULPT": ("雕刻入門", "體素重網格、大形與遮罩局部雕刻", ("sculpt_base", "sculpt_detail")),
     "CAPSTONE": ("整合實作與作品交付", "桌上雙格收納盤、作品交件與獨立層架挑戰", ("organizer_form", "organizer_delivery", "transfer_shelf")),
