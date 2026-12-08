@@ -3,6 +3,7 @@
 import bpy
 from bpy.props import EnumProperty
 from bpy.types import Operator
+from . import localization
 
 # (button text, status label, required context mode, enabled overlay fields)
 OPTIONS = {
@@ -71,7 +72,7 @@ class BT_OT_enable_viewport_display(Operator):
     def execute(self,context):
         settings, desired, error = _requested(context, self.option)
         if error:
-            self.report({"WARNING"},error)
+            self.report({"WARNING"},localization.tr(error,context))
             return {"CANCELLED"}
         for name,value in desired.items():
             setattr(settings,name,value)

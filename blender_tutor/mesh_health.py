@@ -11,6 +11,7 @@ import gpu
 from gpu_extras.batch import batch_for_shader
 from bpy.app.handlers import persistent
 from bpy.types import Operator
+from . import localization
 
 # The tool is single-threaded and never runs from Panel.draw.
 ELEMENT_LIMITS = (75_000, 130_000, 75_000)

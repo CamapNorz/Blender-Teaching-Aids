@@ -7,6 +7,7 @@ from textwrap import wrap
 import bpy
 from bpy.props import EnumProperty
 from bpy.types import Operator
+from . import localization
 
 try:
     from bpy.utils import previews
@@ -100,6 +101,7 @@ def _icon(key):
 
 
 def _label(layout,message,width=29):
+    if isinstance(layout,localization.Layout): message=localization.en(message)
     for line in wrap(message,width=width,break_long_words=True):
         layout.label(text=line)
 
@@ -133,7 +135,7 @@ class BT_OT_visual_reference(Operator):
         return context.window_manager.invoke_popup(self,width=415)
 
     def draw(self,context):
-        draw_card(self.layout,self.card)
+        draw_card(localization.layout_for(self.layout,context),self.card)
 
     def execute(self,context):
         return {"FINISHED"}

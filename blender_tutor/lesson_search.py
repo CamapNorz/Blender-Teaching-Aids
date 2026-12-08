@@ -7,6 +7,7 @@ from bpy.app.handlers import persistent
 from bpy.props import StringProperty
 
 from .lessons import COURSE_ORDER, LESSONS
+from . import localization
 
 QUERY = "bt_lesson_search"
 MAX_RESULTS = 6
@@ -89,7 +90,9 @@ def results(query):
     if not tokens:
         return ()
     hits=[]
+    english_titles=localization.lesson_catalogue()[1]
     for i,(key,titles,aliases) in enumerate(_INDEX):
+        titles=(*titles,*(_form(v) for v in english_titles.get(key,())))
         parts=tuple(max((c for group,c in ((titles,4),(aliases,2))
                          if any(token in field for field in group)),default=0) for token in tokens)
         if all(parts):

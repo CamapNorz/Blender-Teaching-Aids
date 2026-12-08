@@ -7,7 +7,7 @@ from time import monotonic
 
 import bpy
 from bpy.app.handlers import persistent
-from bpy.props import BoolProperty
+from bpy.props import BoolProperty, EnumProperty
 from bpy.types import AddonPreferences
 
 try:
@@ -58,15 +58,23 @@ class Award:
     level: int = 1
 
 
+from . import localization
+
 class BT_XPPreferences(AddonPreferences):
     bl_idname = __package__
 
     xp_enabled: BoolProperty(name="記錄本機學習 XP", default=True,
                              description="只記錄通過的練習，把它關掉不會刪除既有 XP 或影響學習")
 
+    coach_language: EnumProperty(items=localization.LANGUAGES,default="ZH_HANT",name="Language / 語言")
+
     def draw(self, context):
-        self.layout.prop(self,"xp_enabled")
-        self.layout.label(text="XP 只存本機，無帳號、不連線。")
+        localization.draw_language(self.layout,context)
+        layout=localization.layout_for(self.layout,context)
+        layout.prop(self,"xp_enabled",text="記錄本機學習 XP")
+        layout.label(text="XP 只存本機，無帳號、不連線。")
+        if self.coach_language=="EN":
+            layout.label(text="Save Preferences to keep this choice if Auto-Save Preferences is off.")
 
 
 def enabled():

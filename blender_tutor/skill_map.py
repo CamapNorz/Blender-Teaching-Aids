@@ -8,7 +8,7 @@ from bpy.app.handlers import persistent
 from bpy.props import EnumProperty, IntProperty
 from bpy.types import Operator, Panel
 
-from . import route_transfer, xp
+from . import localization, route_transfer, xp
 from .catalog import TRACKS, track_for
 from .lessons import COURSE_ORDER, LESSONS
 from .properties import lesson_id, lesson_state
@@ -136,6 +136,7 @@ def build_goal(scene,key):
 
 
 def _goal_labels(layout,text,icon="NONE",width=27):
+    if isinstance(layout,localization.Layout): text=localization.en(text)
     for i,line in enumerate(wrap_tokens(text,width)):
         layout.label(text=line,icon=icon if i==0 else "NONE")
 
@@ -143,12 +144,14 @@ def _goal_labels(layout,text,icon="NONE",width=27):
 def _draw_goal(layout,view,popover=False):
     width=66 if popover else 27
     summary=layout.box()
-    summary.label(text=f"{view.title} · 本場景 {view.done}/{len(view.courses)}",icon="BOOKMARKS")
+    is_en=isinstance(layout,localization.Layout)
+    route_title=localization.en(view.title) if is_en else view.title
+    summary.label(text=f"{route_title} · 本場景 {view.done}/{len(view.courses)}",icon="BOOKMARKS")
     _goal_labels(summary,view.endpoint,width=width)
     _goal_labels(summary,"不用解鎖；只有點課名才切換。",width=width)
     nxt=view.next_course
     if nxt:
-        _course_button(summary,nxt,"下一步｜"+LESSONS[nxt.key]["short"])
+        _course_button(summary,nxt,("Next: "+localization.lesson_name(nxt.key,LESSONS[nxt.key]["short"],True)) if is_en else "下一步｜"+LESSONS[nxt.key]["short"])
         _goal_labels(summary,"依本場景找第一堂未完成的課，不看 XP。",width=width)
     else:
         _goal_labels(summary,"這條目標路線已完成，可以複習或選另一個目標。",icon="CHECKMARK",width=width)
@@ -156,7 +159,8 @@ def _draw_goal(layout,view,popover=False):
     for i,c in enumerate(view.courses,1):
         row=ordered.row(align=True)
         line=row.split(factor=.70) if popover else row
-        op=line.operator("bt.start_lesson",text=f"{i}. {LESSONS[c.key]['short']}",
+        name=localization.lesson_name(c.key,LESSONS[c.key]["short"],True) if is_en else LESSONS[c.key]["short"]
+        op=line.operator("bt.start_lesson",text=f"{i}. {name}",
                         icon={"DONE":"CHECKMARK","DOING":"PLAY","NEW":"DOT"}[c.local])
         op.lesson_key=c.key
         note=f"{_LOCAL_NAMES[c.local]} {c.steps}/{c.step_total}"
@@ -169,12 +173,16 @@ def _draw_goal(layout,view,popover=False):
 
 
 def _label(layout,text,width=29,icon="NONE"):
+    if isinstance(layout,localization.Layout): text=localization.en(text)
     for index,line in enumerate(wrap(text,width=width,break_long_words=True) or [""]):
         layout.label(text=line,icon=icon if index==0 else "NONE")
 
 
 def _course_button(layout, course, label=None):
-    text=label or f"{course.action}：{LESSONS[course.key]['short']}"
+    if isinstance(layout,localization.Layout):
+        text=label or f"{localization.en(course.action)}: {localization.lesson_name(course.key,LESSONS[course.key]['short'],True)}"
+    else:
+        text=label or f"{course.action}：{LESSONS[course.key]['short']}"
     op=layout.operator("bt.start_lesson",text=text,icon="CHECKMARK" if course.verified else "PLAY")
     op.lesson_key=course.key
 
@@ -194,21 +202,25 @@ class BT_OT_skill_page(Operator):
 
 class BT_PT_skill_map(Panel):
     bl_idname=PANEL_ID
-    bl_label="技能地圖"
+    bl_label="技能地圖 / Skill Map"
     bl_space_type="VIEW_3D"
     bl_region_type="UI"
-    bl_category="建模教練"
+    bl_category="建模教練 / Coach"
     bl_options={"DEFAULT_CLOSED"}
     bl_ui_units_x=27
 
     def draw(self,context):
         scene=context.scene
-        layout=self.layout
+        layout=localization.layout_for(self.layout,context)
+        is_en=localization.english(context)
         wm=getattr(context,"window_manager",None)
         if wm is not None:
             nav=layout.box()
             nav.label(text="目標導覽",icon="BOOKMARKS")
-            nav.prop(wm,ROUTE_PROP,text="我要學")
+            if is_en:
+                localization.enum_choices(nav,wm,ROUTE_PROP,localization.GOAL_NAMES)
+            else:
+                nav.prop(wm,ROUTE_PROP,text="我要學")
             route=getattr(wm,ROUTE_PROP,"ALL")
             if route in GOALS:
                 nav.prop_enum(wm,ROUTE_PROP,"ALL",text="返回所有課程與篩選",icon="BACK")
@@ -233,17 +245,25 @@ class BT_PT_skill_map(Panel):
 
         choices=layout.box()
         if view.resume:
-            _course_button(choices,view.resume,"續練："+LESSONS[view.resume.key]["short"])
+            course=view.resume
+            _course_button(choices,course,("Resume: "+localization.lesson_name(course.key,LESSONS[course.key]["short"],True)) if is_en else "續練："+LESSONS[course.key]["short"])
             _label(choices,"續練取自這個場景的課程進度。")
         if view.recommended:
-            _course_button(choices,view.recommended,"推薦："+LESSONS[view.recommended.key]["short"])
+            course=view.recommended
+            _course_button(choices,course,("Recommended: "+localization.lesson_name(course.key,LESSONS[course.key]["short"],True)) if is_en else "推薦："+LESSONS[course.key]["short"])
         _label(choices,view.why_recommended)
 
         filters=layout.box()
-        filters.prop(scene,"bt_skill_scope",text="範圍")
-        if scene.bt_skill_scope=="TRACK":
-            filters.prop(scene,"bt_catalog_track",text="學習路線")
-        filters.prop(scene,"bt_skill_filter",text="進度篩選")
+        if is_en:
+            localization.enum_choices(filters,scene,"bt_skill_scope",localization.SCOPE_NAMES)
+            if scene.bt_skill_scope=="TRACK":
+                localization.enum_choices(filters,scene,"bt_catalog_track",localization.TRACK_CHIPS)
+            localization.enum_choices(filters,scene,"bt_skill_filter",localization.FILTER_NAMES)
+        else:
+            filters.prop(scene,"bt_skill_scope",text="範圍")
+            if scene.bt_skill_scope=="TRACK":
+                filters.prop(scene,"bt_catalog_track",text="學習路線")
+            filters.prop(scene,"bt_skill_filter",text="進度篩選")
         if view.ignore_filter:
             _label(filters,"本機驗證目前不適用；暫顯示全部狀態。")
         if not view.visible:
@@ -251,7 +271,8 @@ class BT_PT_skill_map(Panel):
         for c in view.visible:
             box=layout.box()
             _course_button(box,c)
-            route=TRACKS[track_for(c.key)][0]
+            track=track_for(c.key)
+            route=localization.TRACK_NAMES[track] if is_en else TRACKS[track][0]
             _label(box,f"{route}｜本場景：{_LOCAL_NAMES[c.local]} {c.steps}/{c.step_total}")
             if view.profile_status=="ok":
                 if c.verified:

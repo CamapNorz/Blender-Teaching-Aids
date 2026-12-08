@@ -4,6 +4,7 @@ from dataclasses import dataclass
 
 import bpy
 from bpy.types import Operator
+from . import localization
 
 
 @dataclass(frozen=True)
@@ -73,12 +74,12 @@ class BT_OT_show_modifier_tab(Operator):
     def execute(self,context):
         panel, error=target_properties(context)
         if panel is None:
-            self.report({"WARNING"},error)
+            self.report({"WARNING"},localization.tr(error,context))
             return {"CANCELLED"}
         try:
             panel.spaces.active.context="MODIFIER"
         except (TypeError, RuntimeError):
-            self.report({"WARNING"},"目前無法顯示扳手頁。請用 Object → Modifiers → Add Modifier。")
+            self.report({"WARNING"},localization.tr("目前無法顯示扳手頁。請用 Object → Modifiers → Add Modifier。",context))
             return {"CANCELLED"}
         panel.tag_redraw()
         context.area.tag_redraw()

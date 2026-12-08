@@ -4,7 +4,7 @@ import bpy
 from bpy.props import IntProperty, StringProperty
 from bpy.types import Operator
 
-from . import assembly_checks, hint_locator, history_feedback, lesson_search
+from . import assembly_checks, hint_locator, history_feedback, lesson_search, localization
 from .catalog import track_for
 from .exercise_checks import check_exercise
 from .lessons import LESSONS, get_steps
@@ -105,7 +105,7 @@ class BT_OT_check_step(Operator):
             state.inspection_reason = result.message
             state.inspection_actual = result.actual
             state.inspection_suggestion = result.suggestion
-            self.report({"WARNING"}, result.message)
+            self.report({"WARNING"}, localization.tr(result.message,context))
             _redraw_viewports(context)
             return {"CANCELLED"}
 
@@ -234,7 +234,7 @@ class BT_OT_check_step(Operator):
             state.step_index = index + 1
         reward = announce(context.scene, key, award_verified(key, step.validator))
         if reward:
-            self.report({"INFO"}, reward)
+            self.report({"INFO"}, localization.tr(reward,context))
         _redraw_viewports(context)
         return {"FINISHED"}
 
@@ -295,7 +295,7 @@ class BT_OT_go_to_step(Operator):
             return {"CANCELLED"}
         allowed = self.step_index <= state.step_index or state.step_done[self.step_index] or (self.step_index > 0 and state.step_done[self.step_index - 1])
         if not allowed:
-            self.report({"WARNING"}, "請先完成前面的步驟。")
+            self.report({"WARNING"}, localization.tr("請先完成前面的步驟。",context))
             return {"CANCELLED"}
         if self.step_index != state.step_index:
             hint_locator.stop(context)
@@ -331,9 +331,9 @@ class BT_OT_reset_lesson(Operator):
         return context.window_manager.invoke_confirm(
             self,
             event,
-            title="重設本課程？",
-            message="只清除目前課程的進度；模型與其他課程的進度都會保留。",
-            confirm_text="重設教學",
+            title=localization.tr("重設本課程？",context),
+            message=localization.tr("只清除目前課程的進度；模型與其他課程的進度都會保留。",context),
+            confirm_text=localization.tr("重設教學",context),
             icon="QUESTION",
         )
 

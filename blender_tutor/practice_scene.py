@@ -3,7 +3,8 @@
 import bmesh
 import bpy
 from bpy.props import BoolProperty,PointerProperty,StringProperty
-from bpy.types import Operator,Scene
+from bpy.types import Operator, Scene
+from . import localization
 
 from . import hint_locator, lesson_search
 
@@ -71,36 +72,36 @@ class BT_OT_open_practice_scene(Operator):
     def invoke(self,context,event):
         win,error=_check_window(context)
         if win is None:
-            self.report({"WARNING"},error)
+            self.report({"WARNING"},localization.tr(error,context))
             return {"CANCELLED"}
         source=win.scene
         if source.bt_is_practice_scene or related_practices(source):
             return self.execute(context)
         return context.window_manager.invoke_confirm(
-            self,event,title="建立獨立練習場景？",
-            message="在同一 .blend 另建立方體。兩個場景的課程進度各自保留；XP 仍共用。原場景不改動，外掛不會自動存檔。",
-            confirm_text="建立練習場景",icon="QUESTION",
+            self,event,title=localization.tr("建立獨立練習場景？",context),
+            message=localization.tr("在同一 .blend 另建立方體。兩個場景的課程進度各自保留；XP 仍共用。原場景不改動，外掛不會自動存檔。",context),
+            confirm_text=localization.tr("建立練習場景",context),icon="QUESTION",
         )
 
     def execute(self,context):
         win,error=_check_window(context)
         if win is None:
-            self.report({"WARNING"},error)
+            self.report({"WARNING"},localization.tr(error,context))
             return {"CANCELLED"}
         source=win.scene
         if source.bt_is_practice_scene:
-            self.report({"INFO"},"你已經在練習場景，可以在教練側欄返回原場景。")
+            self.report({"INFO"},localization.tr("你已經在練習場景，可以在教練側欄返回原場景。",context))
             return {"FINISHED"}
         source_layer=win.view_layer.name
         previous=related_practices(source)
         if len(previous)>1:
-            self.report({"WARNING"},AMBIGUOUS)
+            self.report({"WARNING"},localization.tr(AMBIGUOUS,context))
             return {"CANCELLED"}
         if previous:
             try:
                 win.scene=previous[0]
             except (RuntimeError,TypeError):
-                self.report({"WARNING"},"暫時無法切換。請用 Blender 頂列的 Scene（場景）選單。")
+                self.report({"WARNING"},localization.tr("暫時無法切換。請用 Blender 頂列的 Scene（場景）選單。",context))
                 return {"CANCELLED"}
             previous[0].bt_practice_source_layer=source_layer
             _finish_switch(context)
@@ -129,7 +130,7 @@ class BT_OT_open_practice_scene(Operator):
                     if former is not None:
                         win.view_layer=former
                 except (RuntimeError,TypeError):
-                    self.report({"WARNING"},"已建練習場景，但切換未完成。請用頂列 Scene 選單返回。")
+                    self.report({"WARNING"},localization.tr("已建練習場景，但切換未完成。請用頂列 Scene 選單返回。",context))
                     return {"CANCELLED"}
             if cube:
                 bpy.data.objects.remove(cube,do_unlink=True)
@@ -138,10 +139,10 @@ class BT_OT_open_practice_scene(Operator):
             if fresh:
                 bpy.data.scenes.remove(fresh,do_unlink=True)
             print(f"[Blender 建模教練] 練習場景建立失敗：{error!r}")
-            self.report({"WARNING"},"無法建立練習場景；原場景保留。")
+            self.report({"WARNING"},localization.tr("無法建立練習場景；原場景保留。",context))
             return {"CANCELLED"}
         _finish_switch(context)
-        self.report({"INFO"},"練習場景已開啟。課程進度分開，原場景保留；沒有自動存檔。")
+        self.report({"INFO"},localization.tr("練習場景已開啟。課程進度分開，原場景保留；沒有自動存檔。",context))
         return {"FINISHED"}
 
 
@@ -153,18 +154,18 @@ class BT_OT_return_from_practice(Operator):
     def execute(self,context):
         win,error=_check_window(context)
         if win is None:
-            self.report({"WARNING"},error)
+            self.report({"WARNING"},localization.tr(error,context))
             return {"CANCELLED"}
         current=win.scene
         if not current.bt_is_practice_scene or not has_origin(current):
-            self.report({"WARNING"},MISSING_ORIGIN)
+            self.report({"WARNING"},localization.tr(MISSING_ORIGIN,context))
             return {"CANCELLED"}
         origin=current.bt_practice_source
         layer_name=current.bt_practice_source_layer
         try:
             win.scene=origin
         except (TypeError,RuntimeError):
-            self.report({"WARNING"},MISSING_ORIGIN)
+            self.report({"WARNING"},localization.tr(MISSING_ORIGIN,context))
             return {"CANCELLED"}
         _finish_switch(context)
         if layer_name:

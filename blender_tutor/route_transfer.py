@@ -6,6 +6,8 @@ from bpy.props import BoolProperty, EnumProperty
 from bpy.types import Operator
 
 from .textlayout import wrap_tokens
+from . import localization
+from .english_feature_text import BRIEFS as EN_BRIEFS
 
 
 @dataclass(frozen=True)
@@ -52,7 +54,7 @@ _ITEMS=tuple((key, brief.name, "") for key,brief in BRIEFS.items())
 
 
 def draw_brief(layout, key, show_compare=False):
-    brief=BRIEFS[key]
+    brief=Brief(*EN_BRIEFS[key]) if isinstance(layout,localization.Layout) else BRIEFS[key]
     layout.label(text=brief.name,icon="FILE_TEXT")
     for label,text in (
         ("先自己試",brief.goal),("這次的限制",brief.limits),("可以自己留下的證據",brief.evidence),
@@ -83,8 +85,9 @@ class BT_OT_route_transfer(Operator):
         return context.window_manager.invoke_popup(self,width=470)
 
     def draw(self,context):
-        draw_brief(self.layout,self.route,self.show_compare)
-        self.layout.prop(self,"show_compare",toggle=True)
+        layout=localization.layout_for(self.layout,context)
+        draw_brief(layout,self.route,self.show_compare)
+        layout.prop(self,"show_compare",toggle=True,text="試過再看自查對照")
 
     def execute(self,context):
         return {"FINISHED"}

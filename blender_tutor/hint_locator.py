@@ -29,6 +29,8 @@ OVERLAY_TARGETS={
 }
 
 
+from . import localization
+
 @dataclass(frozen=True)
 class Target:
     kind: str
@@ -178,7 +180,7 @@ def draw_header_badge(self,context):
         return
     row=self.layout.row(align=True)
     row.alert=True
-    row.label(text="提示：找重疊雙圓",icon="OVERLAY")
+    row.label(text=localization.tr("提示：找重疊雙圓",context),icon="OVERLAY")
 
 
 def draw_property_badge(self,context):
@@ -187,7 +189,7 @@ def draw_property_badge(self,context):
         return
     row=self.layout.row(align=True)
     row.alert=True
-    row.label(text=session.target.title,icon="MODIFIER")
+    row.label(text=localization.tr(session.target.title,context),icon="MODIFIER")
 
 
 def _outline(region):

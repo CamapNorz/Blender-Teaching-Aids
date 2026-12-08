@@ -6,13 +6,15 @@ import bpy
 from bpy.types import Panel
 
 from .catalog import TRACKS, track_for
+from .english_feature_text import SELF_CHECK as EN_SELF_CHECK, TOPICS as EN_SHORTCUTS
 from .lessons import COURSE_ORDER, LESSONS, get_steps
 from .properties import lesson_id, lesson_state, feedback_is_previous_success
 from .textlayout import wrap_tokens
-from . import assessment_guidance, cards, hint_locator, history_feedback, lesson_search, mesh_health, modifier_help, practice_scene, shortcut_help, skill_map, table_units, viewport_tools, visual_refs, xp
+from . import assessment_guidance, cards, hint_locator, history_feedback, lesson_search, localization, mesh_health, modifier_help, practice_scene, shortcut_help, skill_map, table_units, viewport_tools, visual_refs, xp
 
 
 def _wrapped_labels(layout, text: str, width: int = 34, icon: str = "NONE"):
+    if isinstance(layout,localization.Layout): text=localization.en(text)
     lines = wrap_tokens(text, width*2)
     for index, line in enumerate(lines):
         layout.label(text=line, icon=icon if index == 0 else "NONE")
@@ -50,6 +52,7 @@ def _has_current_failure(state):
 def _failure_lines(layout, text, columns):
     # Leave space for nested box borders and the left label inset; native
     # labels do not wrap and clip content silently when they overflow.
+    if isinstance(layout,localization.Layout): text=localization.en(text)
     for line in wrap_tokens(text,columns):
         layout.label(text=line)
 
@@ -59,9 +62,9 @@ def _failure_details(layout, state, columns, internal_units=False):
         _failure_lines(layout,"以下是 Blender 內部長度；請依步驟給的單位輸入。",columns)
     _failure_lines(layout,state.inspection_reason,columns)
     if state.inspection_actual:
-        _failure_lines(layout,"量到："+state.inspection_actual,columns)
+        _failure_lines(layout,("Measured: "+localization.en(state.inspection_actual)) if isinstance(layout,localization.Layout) else "量到："+state.inspection_actual,columns)
     if state.inspection_suggestion:
-        _failure_lines(layout,"先改："+state.inspection_suggestion,columns)
+        _failure_lines(layout,("Try first: "+localization.en(state.inspection_suggestion)) if isinstance(layout,localization.Layout) else "先改："+state.inspection_suggestion,columns)
     _failure_lines(layout,"修改後再檢查；數值不會自動刷新。",columns)
 
 
@@ -80,7 +83,7 @@ class BT_OT_read_check_details(bpy.types.Operator):
 
     def draw(self,context):
         state=lesson_state(context.scene)
-        root=self.layout
+        root=localization.layout_for(self.layout,context)
         root.label(text="完整檢查結果｜這一步還沒通過",icon="ERROR")
         if not history_feedback.current(context.scene) and _has_current_failure(state):
             step = get_steps(lesson_id(context.scene))[state.step_index]
@@ -102,7 +105,14 @@ def _draw_feedback(layout, state, step, width, expand_failure=False, history="",
         box.label(text="上次檢查：這一步還沒通過", icon="ERROR")
         if expand_failure:
             box.operator("bt.read_check_details",text="完整檢查結果",icon="INFO")
-        _failure_details(box,state,max(14,width*2-12),internal_units)
+        if expand_failure and isinstance(layout,localization.Layout):
+            summary=box.column(align=True)
+            columns=max(18,width*2-8)
+            _failure_lines(summary,state.inspection_reason,columns)
+            if state.inspection_actual:
+                _failure_lines(summary,"Measured: "+localization.en(state.inspection_actual),columns)
+        else:
+            _failure_details(box,state,max(14,width*2-12),internal_units)
     if feedback_is_previous_success(state):
         layout.label(text="上一步已通過",icon="CHECKMARK")
         return
@@ -111,7 +121,7 @@ def _draw_feedback(layout, state, step, width, expand_failure=False, history="",
         label = (f"提示 {state.hint_level}/{len(step.hints)}"
                  if state.feedback_kind == "HINT" else "檢查結果")
         box.label(text=label, icon=_feedback_icon(state.feedback_kind))
-        _wrapped_labels(box, state.feedback, width)
+        _wrapped_labels(box, localization.feedback(state,step) if isinstance(layout,localization.Layout) else state.feedback, width)
 
 
 def _draw_xp(layout, scene, state, key, step, width):
@@ -148,7 +158,8 @@ def _draw_xp(layout, scene, state, key, step, width):
 def _draw_shortcut_link(layout, validator, width, show_brief=True):
     topic = shortcut_help.topic_for(validator)
     if show_brief and topic != "SEARCH":
-        _wrapped_labels(layout, shortcut_help.TOPICS[topic].brief, width, icon="INFO")
+        brief=EN_SHORTCUTS[topic][2] if isinstance(layout,localization.Layout) else shortcut_help.TOPICS[topic].brief
+        _wrapped_labels(layout, brief, width, icon="INFO")
     guide = layout.operator("bt.shortcut_guide",text="快捷鍵與選單",icon="QUESTION")
     guide.topic = topic
 
@@ -169,8 +180,13 @@ def _draw_hint_locator(layout, context, width):
         row.label(text="",icon="EDITMODE_HLT")
     elif target.option=="SCULPT_MASK":
         row.label(text="",icon="SCULPTMODE_HLT")
-    _wrapped_labels(box,"圖示示意：" + target.title,width)
-    _wrapped_labels(box,target.path,width)
+    if isinstance(layout,localization.Layout):
+        name=("Properties → Modifiers (wrench)" if target.kind=="MODIFIER" else
+              "3D Viewport header → Show Overlays (overlapping circles)")
+        _wrapped_labels(box,name,width)
+    else:
+        _wrapped_labels(box,"圖示示意：" + target.title,width)
+        _wrapped_labels(box,target.path,width)
     present=hint_locator.available_region(context,session)
     if target.kind=="MODIFIER":
         note=("看此工作區的 Properties（屬性編輯器）；醒目區域並非單一按鈕的精確位置。"
@@ -189,9 +205,12 @@ def _draw_modifier_route(layout, context, validator, width):
     box=layout.box()
     box.label(text="找不到修改器？",icon="MODIFIER")
     _wrapped_labels(box, "回 Object Mode（繁中：物體模式）選網格；右側屬性扳手頁。", width)
-    _wrapped_labels(box, route.path, width)
-    if route.note:
-        _wrapped_labels(box, route.note, width)
+    if isinstance(layout,localization.Layout) and validator in {"bevel","final_table"}:
+        _wrapped_labels(box,"Properties → Modifiers → Add Modifier → Generate → Bevel.",width)
+    else:
+        _wrapped_labels(box, route.path, width)
+        if route.note:
+            _wrapped_labels(box, route.note, width)
     props, error=modifier_help.target_properties(context)
     if props:
         row=box.row()
@@ -351,11 +370,13 @@ def _draw_lesson_search(layout,context,key,state,width):
             progress=lesson_state(context.scene,course)
             action="複習" if progress.completed else ("繼續" if progress.started else "開始")
             # Keep the native button compact at the usual N-panel width.
-            button=box.operator("bt.start_lesson",text=lesson["short"],
+            button=box.operator("bt.start_lesson",text=localization.lesson_name(course,lesson["short"],True,context),
                                 depress=course==key and state.started,
                                 icon="CHECKMARK" if progress.completed else "PLAY")
             button.lesson_key=course
-            _wrapped_labels(box,f"{TRACKS[track_for(course)][0]} · {action}",width)
+            track=track_for(course)
+            tag=f"{localization.TRACK_NAMES[track]} · {localization.en(action)}" if localization.english(context) else f"{TRACKS[track][0]} · {action}"
+            _wrapped_labels(box,tag,width)
         if len(matches)>lesson_search.MAX_RESULTS:
             _wrapped_labels(box,"只顯示前六堂；可再加一個關鍵字。",width)
     return True
@@ -366,22 +387,28 @@ def _draw_course_picker(layout, context, key, state, width):
     picker.label(text="課程選單",icon="BOOKMARKS")
     if hasattr(picker,"popover"):
         picker.popover(panel=skill_map.PANEL_ID,text="技能地圖：續練與選課",icon="BOOKMARKS")
-    picker.prop(context.scene,"bt_catalog_track",text="學習路線")
+    is_en=localization.english(context)
+    if is_en:
+        localization.enum_choices(picker,context.scene,"bt_catalog_track",localization.TRACK_CHIPS)
+    else:
+        picker.prop(context.scene,"bt_catalog_track",text="學習路線")
     track=TRACKS[context.scene.bt_catalog_track]
-    _wrapped_labels(picker,track[1],width)
+    if not is_en:
+        _wrapped_labels(picker,track[1],width)
     for course in track[2]:
         lesson=LESSONS[course]
         progress=lesson_state(context.scene,course)
         count=sum(bool(progress.step_done[n]) for n in range(len(lesson["steps"])))
         action="複習" if progress.completed else ("繼續" if progress.started else "開始")
         mark="CHECKMARK" if progress.completed else "PLAY"
-        button=picker.operator("bt.start_lesson",text=f"{action}：{lesson['short']}",
+        button=picker.operator("bt.start_lesson",text=(localization.en(action)+": "+localization.lesson_name(course,lesson["short"],True,context)) if is_en else f"{action}：{lesson['short']}",
                                depress=course==key and state.started,icon=mark)
         button.lesson_key=course
         if progress.started:
             picker.label(text=f"已完成 {count}/{len(lesson['steps'])} 步")
     if state.started:
-        _wrapped_labels(picker,f"目前：{LESSONS[key]['short']}（只瀏覽不會切換）",width)
+        active_name=localization.lesson_name(key,LESSONS[key]["short"],True,context)
+        _wrapped_labels(picker,f"Current lesson: {active_name}" if is_en else f"目前：{active_name}（只瀏覽不會切換）",width)
     else:
         _wrapped_labels(picker,"第一次用 Blender？先暖身，再做桌子。",width)
         if context.scene.bt_catalog_track!="WARM":
@@ -399,7 +426,7 @@ def draw_header_controls(self, context):
     self.layout.separator()
     self.layout.popover(
         panel="BT_PT_quick_controls",
-        text=f"教練 {state.step_index + 1}/{len(steps)}",
+        text=localization.tr(f"教練 {state.step_index + 1}/{len(steps)}",context),
         icon="MOD_BUILD",
     )
 
@@ -412,15 +439,20 @@ class BT_PT_quick_controls(Panel):
     bl_ui_units_x = 24
 
     def draw(self, context):
-        layout = self.layout
+        layout = localization.layout_for(self.layout,context)
         state = lesson_state(context.scene)
-        steps = get_steps(lesson_id(context.scene))
-        original_step = steps[min(state.step_index, len(steps) - 1)]
-        step = table_units.display_step(context.scene, original_step)
+        key=lesson_id(context.scene)
+        steps=get_steps(key)
+        index=min(state.step_index,len(steps)-1)
+        original_step=steps[index]
+        step=localization.display_step(context.scene,key,index,original_step,context)
+        if step is None:
+            layout.label(text="Switch to Traditional Chinese for this lesson.")
+            return
 
         layout.label(text=f"步驟 {state.step_index + 1} / {len(steps)}　{step.title}", icon="MOD_BUILD")
         _draw_primary_check(layout,state,steps)
-        _draw_feedback(layout,state,step,30,history=history_feedback.current(context.scene),internal_units=step is not original_step)
+        _draw_feedback(layout,state,step,30,history=history_feedback.current(context.scene),internal_units=table_units.display_step(context.scene,original_step) is not original_step)
         _draw_hint_locator(layout,context,30)
         _draw_secondary_actions(layout,state,step)
         _wrapped_labels(layout,step.goal,30)
@@ -432,20 +464,27 @@ class BT_PT_quick_controls(Panel):
 
 
 class BT_PT_lesson(Panel):
-    bl_label = "Blender 建模教練"
+    bl_label = "Blender 建模教練 / Modeling Coach"
     bl_idname = "BT_PT_lesson"
     bl_space_type = "VIEW_3D"
     bl_region_type = "UI"
-    bl_category = "建模教練"
+    bl_category = "建模教練 / Coach"
 
     def draw(self, context):
-        layout = self.layout
+        layout = localization.layout_for(self.layout,context)
+        is_en=localization.english(context)
         state = lesson_state(context.scene)
         steps = get_steps(lesson_id(context.scene))
         wrap_width = _panel_wrap_width(context)
 
         key = lesson_id(context.scene)
-        current=steps[min(state.step_index,len(steps)-1)]
+        index=min(state.step_index,len(steps)-1)
+        current=steps[index]
+        if is_en:
+            localization.draw_language(layout,context)
+        if is_en and key not in localization.lesson_catalogue()[0] and state.started:
+            _wrapped_labels(layout,"This lesson has not been translated. Switch back to resume it with progress unchanged.",wrap_width)
+            return
         if not state.started:
             _draw_practice(layout,context,wrap_width,hint=True)
             searching=_draw_lesson_search(layout,context,key,state,wrap_width)
@@ -466,13 +505,13 @@ class BT_PT_lesson(Panel):
 
         lesson = LESSONS[key]
         original_step = steps[min(state.step_index, len(steps) - 1)]
-        step = table_units.display_step(context.scene, original_step)
+        step = localization.display_step(context.scene,key,index,original_step,context)
         completed_count = sum(1 for index in range(len(steps)) if state.step_done[index])
-        self_check = assessment_guidance.SELF_CHECK.get(key)
+        self_check = (EN_SELF_CHECK if is_en else assessment_guidance.SELF_CHECK).get(key)
 
         early_view_guide = step.validator in {"stand_footprint", "stand_silhouette"}
         header=layout.box()
-        _wrapped_labels(header, lesson["title"], wrap_width, icon="MOD_BUILD")
+        _wrapped_labels(header, localization.lesson_name(key,lesson["title"],context=context), wrap_width, icon="MOD_BUILD")
         _wrapped_labels(header, f"{state.step_index + 1}/{len(steps)}　{step.title}", wrap_width,
                         icon="CHECKBOX_HLT" if state.step_done[state.step_index] else "DOT")
         if context.scene.bt_is_practice_scene:
@@ -480,10 +519,11 @@ class BT_PT_lesson(Panel):
         _draw_primary_check(header,state,steps)
         if early_view_guide:
             # Keep native terms intact even when Blender clips single labels.
-            header.label(text="檢視 → 視點 → 前／右")
+            if not is_en:
+                header.label(text="檢視 → 視點 → 前／右")
             header.label(text="View → Viewpoint")
             header.label(text="Front / Right")
-        _draw_feedback(header,state,step,wrap_width,expand_failure=True,history=history_feedback.current(context.scene),internal_units=step is not original_step)
+        _draw_feedback(header,state,step,wrap_width,expand_failure=True,history=history_feedback.current(context.scene),internal_units=table_units.display_step(context.scene,original_step) is not original_step)
         _draw_hint_locator(header,context,wrap_width)
         if context.scene.bt_is_practice_scene:
             _draw_practice(layout,context,wrap_width)
@@ -544,22 +584,22 @@ class BT_PT_lesson(Panel):
             position = keys.index(key)
             if position + 1 < len(keys):
                 nxt = keys[position + 1]
-                goto = layout.operator("bt.start_lesson", text="下一堂：" + LESSONS[nxt]["short"], icon="FORWARD")
+                goto = layout.operator("bt.start_lesson", text=("Next: "+localization.lesson_name(nxt,LESSONS[nxt]["short"],True,context)) if is_en else "下一堂：" + LESSONS[nxt]["short"], icon="FORWARD")
                 goto.lesson_key = nxt
         footer = layout.row()
         footer.operator("bt.reset_lesson", text="重設教學", icon="FILE_REFRESH")
 
 
 class BT_PT_mesh_health(Panel):
-    bl_label = "網格健檢（只讀）"
+    bl_label = "網格健檢 / Mesh Health"
     bl_idname = "BT_PT_mesh_health"
     bl_space_type = "VIEW_3D"
     bl_region_type = "UI"
-    bl_category = "建模教練"
+    bl_category = "建模教練 / Coach"
     bl_options = {"DEFAULT_CLOSED"}
 
     def draw(self, context):
-        layout = self.layout
+        layout = localization.layout_for(self.layout,context)
         width = _panel_wrap_width(context)
         _wrapped_labels(layout,"選取自己的網格；只檢查活動物件，不改模型、選取或 XP。",width)
         row=layout.row()
@@ -603,22 +643,24 @@ class BT_PT_mesh_health(Panel):
 
 
 class BT_PT_roadmap(Panel):
-    bl_label = "課程地圖"
+    bl_label = "課程地圖 / Step List"
     bl_idname = "BT_PT_roadmap"
     bl_space_type = "VIEW_3D"
     bl_region_type = "UI"
-    bl_category = "建模教練"
+    bl_category = "建模教練 / Coach"
     bl_parent_id = "BT_PT_lesson"
     bl_options = {"DEFAULT_CLOSED"}
 
     def draw(self, context):
-        layout = self.layout
+        layout = localization.layout_for(self.layout,context)
         state = lesson_state(context.scene)
-        steps = get_steps(lesson_id(context.scene))
+        key=lesson_id(context.scene)
+        steps=get_steps(key)
         if not state.started:
             layout.label(text="先選擇一堂課再開始。")
             return
         for index, step in enumerate(steps):
+            step=localization.display_step(context.scene,key,index,step,context) or step
             row = layout.row(align=True)
             icon = "CHECKMARK" if state.step_done[index] else ("RIGHTARROW" if index == state.step_index else "DOT")
             operator = row.operator("bt.go_to_step", text=f"{index + 1}. {step.title}", icon=icon)

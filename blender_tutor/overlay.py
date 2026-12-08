@@ -7,7 +7,7 @@ import bpy
 import gpu
 from gpu_extras.batch import batch_for_shader
 
-from . import cards, table_units, xp
+from . import cards, localization, xp
 from .lessons import get_steps
 from . import history_feedback
 from .properties import lesson_id, lesson_state, feedback_is_previous_success
@@ -82,8 +82,12 @@ def _draw_frame(layout, state, accent, name):
 
 def _teach_content(context,canvas,scale):
     state=lesson_state(context.scene)
-    steps=get_steps(lesson_id(context.scene))
-    step=table_units.display_step(context.scene, steps[min(state.step_index,len(steps)-1)])
+    key=lesson_id(context.scene)
+    steps=get_steps(key)
+    index=min(state.step_index,len(steps)-1)
+    step=localization.display_step(context.scene,key,index,steps[index],context)
+    if step is None:
+        return None
     w=min(canvas.w,510*scale,max(215*scale,canvas.w*.41))
     if w<170 or canvas.h<cards.TEACH_MIN_HEIGHT:
         return None
@@ -95,10 +99,10 @@ def _teach_content(context,canvas,scale):
     # screen clips the lower teaching paragraphs. Prior successes aren't
     # current instructions (e.g. tabletop Scale 1 vs. the new leg).
     notice=history_feedback.current(context.scene)
-    shown="" if notice or feedback_is_previous_success(state) else state.feedback
+    shown="" if notice or feedback_is_previous_success(state) else (localization.feedback(state,step) if localization.english(context) else state.feedback)
     if notice:
         lines.extend((line,13*scale,17*scale,(.97,.82,.58,1.))
-                     for line in _wrap_pixels(notice+"；請重查目前模型。",text_w,13*scale))
+                     for line in _wrap_pixels(localization.tr(notice,context)+localization.tr("；請重查目前模型。",context),text_w,13*scale))
     if shown and state.feedback_kind=="ERROR":
         lines.extend((line,13*scale,17*scale,(1.,.53,.48,1.))
                      for line in _wrap_pixels(shown,text_w,13*scale))
@@ -120,7 +124,7 @@ def _paint_teach(view,layout,content):
     yy=r.y+r.h-48
     for line,size,advance,color in lines:
         if yy<r.y+14:
-            _draw_text_line("N > 教練：完整步驟",r.x+padding,r.y+8,11.,(.96,.76,.49,1.))
+            _draw_text_line(localization.tr("N > 教練：完整步驟"),r.x+padding,r.y+8,11.,(.96,.76,.49,1.))
             break
         _draw_text_line(line,r.x+padding,yy,size,color)
         yy-=advance

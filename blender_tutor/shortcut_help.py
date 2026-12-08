@@ -6,6 +6,8 @@ from textwrap import wrap
 import bpy
 from bpy.props import EnumProperty
 from bpy.types import Operator
+from . import localization
+from .english_feature_text import TOPICS as EN_TOPICS
 
 
 @dataclass(frozen=True)
@@ -82,7 +84,11 @@ def topic_for(validator):
 
 
 def content(layout, context, topic):
-    guide=TOPICS.get(topic, TOPICS["SEARCH"])
+    if localization.english(context):
+        layout=localization.layout_for(layout,context)
+        guide=Topic(*EN_TOPICS.get(topic,EN_TOPICS["SEARCH"]))
+    else:
+        guide=TOPICS.get(topic, TOPICS["SEARCH"])
     for title, body in (("先確認",guide.mode),("快捷鍵",guide.shortcut),
                         ("不用快捷鍵",guide.menu),("如果不行",guide.recovery)):
         box=layout.box()
@@ -106,7 +112,10 @@ class BT_OT_shortcut_guide(Operator):
         return context.window_manager.invoke_popup(self,width=415)
 
     def draw(self,context):
-        self.layout.prop(self,"topic",text="主題")
+        if localization.english(context):
+            localization.enum_choices(self.layout,self,"topic",{key:values[0] for key,values in EN_TOPICS.items()},1)
+        else:
+            self.layout.prop(self,"topic",text="主題")
         content(self.layout,context,self.topic)
 
     def execute(self,context):

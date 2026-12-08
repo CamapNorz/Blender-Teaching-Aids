@@ -2,17 +2,21 @@
 
 在 Blender 3D 視窗裡練習建模。每課先說明工具何時有用，再讓你實作；按「檢查」會看到模型是否達標，以及下一步該改哪裡。不是看完教學就算通過。
 
+[English quick start](docs/English-quick-start.md)
+
 ## 下載與安裝
 
-**[直接下載 v0.75.0 安裝 ZIP](https://raw.githubusercontent.com/CamapNorz/Blender-Teaching-Aids/main/downloads/blender_tutor-0.75.0.zip)**
+**[直接下載 v0.76.0 安裝 ZIP](https://raw.githubusercontent.com/CamapNorz/Blender-Teaching-Aids/main/downloads/blender_tutor-0.76.0.zip)**
 
-需要桌面版 **Blender 5.2 或更新版本**；5.1.x 無法安裝此版。安裝與背景測試已在 Linux 版 Blender 5.2.0 LTS 與 5.3.0 驗證。教練內容以繁體中文為主，常見操作附有部分英文選單名稱。
+需要桌面版 **Blender 5.2 或更新版本**；5.1.x 無法安裝此版。安裝與背景測試已在 Linux 版 Blender 5.2.0 LTS 與 5.3.0 驗證。外掛預設為繁體中文。56 堂課、提示與檢查結果也可切換成英文。
 
 [新手快速開始](docs/新手快速開始.md)：安裝、選課、桌腳尺寸、浮卡與 XP。
 
-1. 下載 `blender_tutor-0.75.0.zip`，**不要解壓縮**。別選 GitHub 的「Code → Download ZIP」，那是整個原始碼專案。
+1. 下載 `blender_tutor-0.76.0.zip`，**不要解壓縮**。別選 GitHub 的「Code → Download ZIP」，那是整個原始碼專案。
 2. 開啟 Blender，選 **編輯 → 偏好設定 → 取得擴充功能**（或「附加元件」）。
 3. 用右上方選單選 **從磁碟安裝（Install from Disk…）**，指定剛下載的 ZIP。若未啟用，到「附加元件」搜尋並勾選「Blender 建模教練」。
+
+在 **偏好設定 → 附加元件 → Blender 建模教練 → Language / 語言** 可選 **English (preview)**。這不會改動 Blender 本身的語言、課程進度或 XP。
 
 ## 怎麼開其他課程？
 
