@@ -498,6 +498,16 @@ class BT_PT_mesh_health(Panel):
         row=layout.row()
         row.scale_y=1.2
         row.operator("bt.mesh_health",text="掃描目前網格",icon="VIEWZOOM")
+        marks=mesh_health.marker_state(context)
+        if marks is None:
+            layout.operator("bt.mark_mesh_health",text="顯示問題位置",icon="HIDE_OFF")
+        else:
+            layout.operator("bt.clear_mesh_marks",text="清除位置標記",icon="X")
+            legend="橙：無面邊　粉：接超過兩面　青：繞向不一致"
+            _wrapped_labels(layout,legend,width)
+            count=sum(len(v) for v in marks.marks.values())
+            _wrapped_labels(layout,f"最多顯示 {count} 條（每類至多 {mesh_health.MARK_LIMIT}）；遮住、畫面外、網格隱藏或零長度的邊可能看不到。",width)
+            _wrapped_labels(layout,"約 22 秒自動清除；可轉動視角查找。一般開放邊界不標。",width)
         result=mesh_health.last_report(context)
         if result is None:
             _wrapped_labels(layout,"支援物件與網格編輯模式；不含修改器結果。",width)
