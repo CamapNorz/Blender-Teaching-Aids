@@ -1,9 +1,9 @@
 schema_version = "1.0.0"
 
 id = "blender_tutor"
-version = "0.2.2"
+version = "0.8.0"
 name = "Blender 建模教練"
-tagline = "在 Blender 裡一步一步完成第一件建模作品"
+tagline = "在 Blender 裡分步學習基礎建模與網格編輯"
 maintainer = "CamapNorz"
 type = "add-on"
 

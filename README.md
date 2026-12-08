@@ -1,45 +1,47 @@
 # Blender 建模教練
 
-第一次開 Blender？這個擴充功能會在 **Blender 的 3D 視窗內**一步步帶你做一張低多邊形桌子。不必切到網頁，遇到問題可以看提示，再用檢查確認自己做對了什麼。
+在 Blender 3D 視窗裡練習建模。每課先說明工具何時有用，再讓你實作；按「檢查」會看到模型是否達標，以及下一步該改哪裡。不是看完教學就算通過。
 
-## 1. 下載安裝檔
+## 下載與安裝
 
-**[直接下載 Blender 建模教練 v0.2.2（ZIP）](https://raw.githubusercontent.com/CamapNorz/Blender-Teaching-Aids/main/downloads/blender_tutor-0.2.2.zip)**
+**[直接下載 v0.8.0 安裝 ZIP](https://raw.githubusercontent.com/CamapNorz/Blender-Teaching-Aids/main/downloads/blender_tutor-0.8.0.zip)**
 
-- 檔名應是 `blender_tutor-0.2.2.zip`。**不要解壓縮，也不要用 GitHub 的「Code → Download ZIP」**，那是整個原始碼專案，不是安裝檔。
-- 需要 Blender **5.2 或更新版本**；這個安裝檔已在 **Blender 5.3.0** 測試。
+需要 **Blender 5.2 或更新版本**。本版安裝與課程背景測試使用 Blender 5.3.0。
 
-## 2. 安裝到 Blender
+1. 下載 `blender_tutor-0.8.0.zip`，**不要解壓縮**。別選 GitHub 的「Code → Download ZIP」，那是整個原始碼專案。
+2. 開啟 Blender，選 **編輯 → 偏好設定 → 取得擴充功能**（或「附加元件」）。
+3. 用右上方選單選 **從磁碟安裝（Install from Disk…）**，指定剛下載的 ZIP。若未啟用，到「附加元件」搜尋並勾選「Blender 建模教練」。
 
-1. 開啟 Blender，點左上角 **編輯（Edit）→ 偏好設定（Preferences）**。
-2. 在左側選 **附加元件（Add-ons）** 或 **取得擴充功能（Get Extensions）**。
-3. 點右上角的 **▼** 選單，選 **從磁碟安裝（Install from Disk…）**。
-4. 找到剛下載的 **`blender_tutor-0.2.2.zip`**，選取並安裝。若未自動啟用，回到 **附加元件（Add-ons）**，搜尋「建模教練」，勾選 **Blender 建模教練**。
+## 怎麼開其他課程？
 
-## 3. 開始第一課
+1. 建議先開 **檔案 → 新增 → 一般**，用新場景練習。
+2. 滑鼠放在 **3D 視窗**，按 `N` 打開右側欄，點 **建模教練**。
+3. 在 **課程選單**選主題，找到欲學的課並按「開始」或「繼續」。不用先做完桌子；也能用「課程地圖」找下一課。
+4. 依面板提示操作，再按 **檢查並繼續**。如果找不到分頁，先確認滑鼠位於 3D 視窗、擴充功能已啟用，而且沒裝成只有桌子課的舊版。
 
-1. 建議先用 **檔案（File）→ 新增（New）→ 一般（General）** 開一個新場景，保留預設立方體。
-2. 把滑鼠移到中間的 **3D 視窗（3D Viewport）**，按 **N** 打開右側欄。
-3. 點右側的 **建模教練** 分頁，再按 **開始桌子教學**。
-4. 照提示在 Blender 裡操作。每一步做完後按 **檢查並繼續**。通過就進下一步；沒通過會告訴你要調整什麼，也可以按 **給我提示**。
+進度跟著 `.blend` 存檔。切課不清除其他課進度；重設課程也不會刪除場景物件。部分課程會請你指定練習物件；請用新建的模型，不要拿正式作品當測試。教練能量測網格與修改器的結果；像比例美感、UV 拉伸是否可接受等，仍要由你目視判斷。
 
-第一課帶你做桌面、套用縮放、建立及複製四條桌腳，再加入倒角。教練檢查的是**模型結果**，不是你按了哪個鍵；它不會替你建模、修改或重新命名模型。想下次繼續，正常儲存你的 **`.blend`** 檔即可。
+## 13 堂課，六個主題
 
-### 找不到建模教練分頁？
-
-- 先確認滑鼠在 **3D 視窗**，不是時間軸或屬性面板，再按 **N**。
-- 已開啟側欄但沒看到分頁：到 **Edit → Preferences → Add-ons** 搜尋「建模教練」，確認它已勾選。若找不到，確認安裝的是上方指定的 ZIP，並查看 Blender 版本。
-- 只想重做課程：**重設教學**只清除目前場景的課程進度，保留桌面、桌腳和其他物件。想從一個乾淨場景重新做，請另開新檔。
+| 主題 | 練習 |
+| --- | --- |
+| 建模基礎 | 低模桌子、網格選取與環切、內插與擠出收納箱 |
+| 網格修復與鏡射 | 合併重疊點與修正法線、半邊網格與 Mirror 接縫 |
+| 硬表面修改器 | 套用比例與倒角、細分與支撐邊 |
+| 功能零件與交件 | Boolean 通孔面板、保留原件的乾淨交件副本 |
+| UV 與貼圖準備 | 紙盒接縫與展開、UV 排版與棋盤格驗收 |
+| 曲線與沿線排列 | 以獨立截面做 Bézier 線材、用 Array 接 Curve 做沿線排列 |
 
 ## 開發與測試
 
-- `blender_tutor/`：擴充功能原始碼，獨立於 [Blender 快捷鍵查詢網站](https://github.com/CamapNorz/Blender-shortcut)。
-- `tests/blender_smoke.py`：測試課程檢查、完成與安全重設。
-- `downloads/`：可直接安裝的 ZIP，不是原始碼封存檔。
+原始碼在 `blender_tutor/`，測試在 `tests/`。可用下列命令逐一跑背景測試：
 
 ```sh
-blender --background --factory-startup --python-exit-code 1 --python tests/blender_smoke.py
-blender --command extension build --source-dir blender_tutor --output-dir downloads
+for test in tests/*_smoke.py; do
+  blender --background --factory-startup --python-exit-code 1 --python "$test" || exit 1
+done
 ```
 
-授權： [GPL-3.0-or-later](https://spdx.org/licenses/GPL-3.0-or-later.html)。
+[舊版 v0.2.2（僅桌子教學）](https://raw.githubusercontent.com/CamapNorz/Blender-Teaching-Aids/main/downloads/blender_tutor-0.2.2.zip) · [Blender 快捷鍵查詢網站](https://github.com/CamapNorz/Blender-shortcut)
+
+授權：[GPL-3.0-or-later](https://spdx.org/licenses/GPL-3.0-or-later.html)。

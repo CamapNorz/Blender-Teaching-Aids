@@ -7,7 +7,8 @@ import bpy
 import gpu
 from gpu_extras.batch import batch_for_shader
 
-from .lessons import TABLE_STEPS
+from .lessons import get_steps
+from .properties import lesson_id, lesson_state
 
 
 _DRAW_HANDLE = None
@@ -77,7 +78,7 @@ def _draw_lesson_card_impl():
     scene = context.scene
     if scene is None or not hasattr(scene, "bt_lesson"):
         return
-    state = scene.bt_lesson
+    state = lesson_state(scene)
     if not state.started or not state.overlay_visible:
         return
 
@@ -91,7 +92,8 @@ def _draw_lesson_card_impl():
     card_width = min(card_width, region.width - margin * 2)
     padding = 22 * scale
     text_width = card_width - padding * 2
-    step = TABLE_STEPS[state.step_index]
+    steps = get_steps(lesson_id(scene))
+    step = steps[min(state.step_index, len(steps) - 1)]
     body_lines = _lesson_lines(step, text_width, scale)
 
     goal_lines = _wrap_pixels(step.goal, text_width, 17 * scale)
@@ -119,7 +121,7 @@ def _draw_lesson_card_impl():
 
     cursor_y = top - padding - 17 * scale
     _draw_text_line(
-        f"步驟 {state.step_index + 1} / {len(TABLE_STEPS)}",
+        f"步驟 {state.step_index + 1} / {len(steps)}",
         x + padding,
         cursor_y,
         13 * scale,
@@ -159,7 +161,7 @@ def _draw_lesson_card_impl():
             _draw_text_line(line, x + padding, cursor_y, 14 * scale, (0.9, 0.9, 0.92, 1.0))
             cursor_y -= 20 * scale
 
-    progress = (sum(bool(state.step_done[index]) for index in range(len(TABLE_STEPS))) / len(TABLE_STEPS))
+    progress = (sum(bool(state.step_done[index]) for index in range(len(steps))) / len(steps))
     _draw_rect(x, y, card_width, 3 * scale, (0.2, 0.22, 0.26, 1.0))
     _draw_rect(x, y, card_width * progress, 3 * scale, (0.94, 0.36, 0.08, 1.0))
     gpu.state.blend_set("NONE")
@@ -172,7 +174,7 @@ def draw_lesson_card():
     except Exception as error:
         scene = getattr(bpy.context, "scene", None)
         if scene is not None and hasattr(scene, "bt_lesson"):
-            state = scene.bt_lesson
+            state = lesson_state(scene)
             state.overlay_visible = False
             state.feedback_kind = "ERROR"
             state.feedback = "視窗教學卡發生繪圖錯誤，已自動關閉。請使用頂部的教練控制，並回報此問題。"

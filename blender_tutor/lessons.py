@@ -119,5 +119,244 @@ LESSONS = {
 }
 
 
-def get_steps() -> tuple[LessonStep, ...]:
-    return TABLE_STEPS
+def exercise(title, goal, validator, instructions, shortcuts, hints):
+    return LessonStep(title, goal, tuple(instructions), tuple(shortcuts), tuple(hints), validator)
+
+
+_READY = exercise(
+    "指定一顆新的立方體", "這堂課只檢查你指定的網格。", "exercise_cube",
+    ["建議開新檔，或新增一顆未編輯的立方體。", "在物件模式選取立方體，再按「檢查並繼續」。"],
+    ["Shift + A > Mesh > Cube"], ["若找不到目標，確認目前選取的是立方體，而不是攝影機。"],
+)
+
+EDIT_STEPS = (
+    _READY,
+    exercise("點：選一個頂點", "頂點是網格的位置，連起來才會形成邊。", "select_vertex",
+             ["Tab 進入編輯模式，上排 1 切到頂點選取。", "Alt + A 取消全選，再左鍵點一個角落。"], ["Tab", "上排 1", "Alt + A"], ["只留一個頂點亮起；數字小鍵盤 1 是切視角。"]),
+    exercise("邊：選取一條邊", "邊連接兩個頂點，是做環切的起點。", "select_edge",
+             ["上排 2 切到邊選取，Alt + A 清除選取。", "點任一條垂直邊；之後會從這裡開始環切。"], ["上排 2", "Alt + A"], ["先稍微用中鍵轉視角，好看清垂直的邊。"]),
+    exercise("面：選取單一面", "一個四邊面由四條邊包圍。", "select_face",
+             ["上排 3 切到面選取，Alt + A 清除選取。", "左鍵點立方體其中一面。"], ["上排 3", "Alt + A"], ["請只選一面，不要 Shift 加選。"]),
+    exercise("環切：加一圈置中邊線", "用環切分割連續四邊面，不移動立方體的外形。", "center_loop",
+             ["在編輯模式，把滑鼠放在垂直邊附近，再按 Ctrl + R。", "看到水平預覽線後左鍵一次，再按右鍵讓新環線置中。"], ["Ctrl + R", "左鍵確認", "右鍵置中"], ["若線是直的，游標靠錯邊了。移到垂直邊旁再試。", "完成時四個側面都一分為二，頂面與底面不變。"]),
+)
+
+CRATE_STEPS = (
+    _READY,
+    exercise("只選箱子的頂面", "先限定要加工的區域，避免縮進所有面。", "select_top",
+             ["Tab 進編輯模式，按上排 3 切面選取、Alt + A 取消全選。", "Numpad 7 切到正上方，再點方塊頂面。"], ["Tab", "上排 3", "Numpad 7"], ["沒有數字小鍵盤：3D 視窗 View > Viewpoint > Top。"]),
+    exercise("內插：留出箱口邊框", "內插在現有面裡新增一圈邊，不改箱子外寬。", "crate_inset",
+             ["在選好的頂面按 I，輸入 0.25，再 Enter。", "保留中間小方形的面選取，準備向下擠出。"], ["I → 0.25 → Enter"], ["從上面看，外框仍在原位，內面邊緣距外框約 0.25。", "若只縮小整顆方塊，請復原；這一步要用 I，不是 S。"]),
+    exercise("擠出：挖出有底凹槽", "擠出會建立連接內壁；直接移動面做不出垂直內壁。", "crate_recess",
+             ["只選內面，按 E，輸入 -0.6，再 Enter。", "用中鍵轉視角，檢查內壁與箱底。"], ["E → -0.6 → Enter", "中鍵轉視角"], ["中間的面需比箱口低，其他外框保持原高度。", "若只用 G 把中間面下移，斜坡不算完成；復原，用 E 重新做。"]),
+    exercise("驗收：檢查內壁和封閉網格", "確認箱子不是只有外觀相似，而是有連續側壁與箱底。", "crate_final",
+             ["用中鍵轉視角，確認內壁和底面都在。", "按完成最後檢查；教練會檢查封閉邊、退化面與面繞向。"], ["中鍵轉視角"], ["若看到破面，先 Ctrl + Z 還原誤刪，不要直接把箱口填滿。", "面方向異常時，編輯模式全選後使用 Shift + N 重算外側。"]),
+)
+
+LESSONS.update({
+    "mesh_basics": {"title": "第二課：點、邊、面與環切", "short": "網格入門", "steps": EDIT_STEPS},
+    "crate": {"title": "第三課：內插與擠出，做一個收納箱", "short": "凹槽收納箱", "steps": CRATE_STEPS},
+})
+LESSONS["table_basics"]["short"] = "低多邊形桌子"
+
+
+def get_steps(lesson_id: str = "table_basics") -> tuple[LessonStep, ...]:
+    return LESSONS[lesson_id]["steps"]
+
+
+REPAIR_STEPS = (
+    _READY,
+    exercise("認出重疊的面", "重疊的面看起來像一片，實際上是兩片。", "repair_duplicate",
+             ["Tab 進編輯模式，上排 3 切面選取。按 Alt + A 後只選一面。",
+              "按 Shift + D，再按 Esc；取消的是位移，複製面仍留在原位。"],
+             ["上排 3", "Shift + D", "Esc"], ["不要在物件模式複製整顆方塊。"]),
+    exercise("依距離合併重疊頂點", "合併重疊頂點，讓重複面消失。", "repair_weld",
+             ["按 A 全選，F3 搜尋 Merge by Distance（依距離合併）。",
+              "保留預設的小距離，讓方塊回到 8 點、12 邊、6 面。"],
+             ["A", "F3 → Merge by Distance"], ["若整顆方塊合成一點，復原並改選 Merge by Distance。"]),
+    exercise("辨認一個反向面", "法線代表面朝向，反轉一面會破壞外殼的一致性。", "repair_flipped",
+             ["按 Alt + A 清選，只選一面，再按 Alt + N 選 Flip（翻轉）。",
+              "可開啟 Overlays → Face Orientation（面朝向）觀察差異。"],
+             ["Alt + N → Flip"], ["只翻一面，不要全選翻轉。"]),
+    exercise("重算法線並驗收", "讓封閉外殼的六個面都朝外。", "repair_final",
+             ["在編輯模式按 A 全選，再按 Shift + N 重算外側。",
+              "按「完成最後檢查」。"],
+             ["A", "Shift + N"], ["用 Alt + N 選單也可找到 Recalculate Outside；不要選 Inside。"]),
+)
+
+MIRROR_STEPS = (
+    _READY,
+    exercise("做出止於原點的右半邊", "只修改網格，不移動用來鏡射的物件原點。", "mirror_half",
+             ["Tab 進編輯模式，保持 Global 與 Median Point，按 A 全選。",
+              "依序 S X 0.5 Enter，再 G X 0.5 Enter；把網格的 X 範圍改為 0 到 1。"],
+             ["A", "S X 0.5", "G X 0.5"], ["必須在編輯模式操作，物件原點留在原位。"]),
+    exercise("移除中間隔板", "打開 X = 0 那面，避免鏡像後把一片面夾在中間。", "mirror_open",
+             ["上排 3 切面選取，Alt + A 清選。Ctrl + Numpad 3 從左側看，選正對你的面。",
+              "按 X，選 Only Faces（僅面），保留四條邊界。"],
+             ["Ctrl + Numpad 3", "X → Only Faces"], ["沒有數字小鍵盤：View → Viewpoint → Left。", "只刪 X = 0，不要刪 X = 1 的外側面。"]),
+    exercise("加上 X 鏡射並合併中線", "保留一半作為編輯來源，讓修改器生成另一半。", "mirror_live",
+             ["Tab 回物件模式，用 F3 搜尋 Add Mirror Modifier，或在扳手頁新增 Mirror。",
+              "只勾 X 軸，勾選 Merge（合併），不要按 Apply（套用）。"],
+             ["Tab", "F3 → Add Mirror Modifier"], ["兩側看起來一樣但未過關時，先確認 Merge 有開。", "如果已套用修改器，復原；本題要驗證可隨時編輯的一半。"]),
+)
+
+LESSONS.update({
+    "mesh_repair": {"title": "第四課：清理網格與修復法線", "short": "網格清理與法線", "steps": REPAIR_STEPS},
+    "mirror": {"title": "第五課：半邊模型與非破壞鏡射", "short": "鏡射修改器", "steps": MIRROR_STEPS},
+})
+
+
+BEVEL_STEPS = (
+    _READY,
+    exercise("在物件模式做長方體", "先刻意製造非等比縮放，觀察外形與 Scale 的差別。", "block_scale",
+             ["留在物件模式。選課程立方體，依序按 S X 2 Enter。",
+              "尺寸應是 X 4、Y 2、Z 2，但 Item → Scale 是 2、1、1。"],
+             ["S X 2", "N → Item"], ["如果 Scale 還是 1，可能在編輯模式改了網格。復原後切回物件模式。"]),
+    exercise("套用縮放但不改外形", "把比例寫進網格，倒角寬度就不會被 X 軸拉長。", "block_apply",
+             ["在物件模式按 Ctrl + A，選 Scale（縮放）。",
+              "核對 Scale 變成 1、1、1，Dimensions 仍是 4、2、2。"],
+             ["Ctrl + A → Scale"], ["不要手動把 Scale 的 X 改回 1，那會把長方體縮回去。"]),
+    exercise("用修改器倒角", "檢查計算後的邊真的變圓，原始方塊仍只有六面。", "block_bevel",
+             ["加 Bevel Modifier（倒角修改器）。Affect 用 Edges，Width Type 用 Offset。",
+              "Amount 設 0.12，Segments 設 3。保留修改器，不要按 Apply。"],
+             ["F3 → Add Bevel Modifier"], ["到扳手頁找 Bevel，不是編輯模式的 Ctrl + B。", "若使用 Angle 限制，保持預設 30°；Limit Method 設 None 也可。"]),
+)
+
+SUBDIV_STEPS = (
+    _READY,
+    exercise("先看沒有支撐邊的圓化", "同一顆立方體，Catmull-Clark 會平滑稜角，簡單細分不會。", "subdiv_round",
+             ["在物件模式加 Subdivision Surface 修改器，模式選 Catmull-Clark。",
+              "Viewport Levels 設 2。旋轉視角看立方體稜角收縮，不要套用修改器。"],
+             ["Ctrl + 2", "Catmull-Clark"], ["也可用扳手頁 Add Modifier 新增，別選 Simple 或只調 Render Levels。"]),
+    exercise("在控制網格加入窄支撐邊", "保持同一個細分層級，讓密集的邊限制平滑。", "subdiv_support",
+             ["Tab 進基礎網格，按上排 2 切邊選取並按 A 全選。",
+              "Ctrl + B 倒角寬度 0.10，Segments 只用 1；完成後 Tab 回物件模式。",
+              "保留 Catmull-Clark 的 Viewport Levels = 2，再比較形狀。"],
+             ["Tab", "上排 2 → A", "Ctrl + B"], ["需要修正數值時，確認倒角後按 F9，Width 0.10、Segments 1。",
+                                                         "此題以窄倒角產生支撐邊；它不是手動環切，也不代表所有面都必須是四邊面。"]),
+)
+
+LESSONS.update({
+    "bevel_block": {"title":"第六課：長方塊的縮放與非破壞倒角","short":"硬表面倒角","steps":BEVEL_STEPS},
+    "subdivision": {"title":"第七課：細分曲面與支撐邊","short":"細分與支撐邊","steps":SUBDIV_STEPS},
+})
+
+
+PANEL_STEPS=(
+    _READY,
+    exercise("做出走線面板", "先做一塊 4 × 2 × 0.30 的薄板。網格中心是孔的定位基準。", "panel_block",
+             ["Tab 進立方體的編輯模式，A 全選。依序 S X 2 Enter、S Z 0.15 Enter。",
+              "Tab 回物件模式；Item → Scale 應仍是 1、1、1。"], ["Tab → A", "S X 2", "S Z 0.15"],
+             ["不要把板移開，保留它和 3D 游標在世界原點。"]),
+    exercise("製作穿過板的圓柱刀具", "圓柱要置中，且兩端都超過板的上下表面。", "panel_cutter",
+             ["物件模式確認 3D 游標在原點。Shift + A → Mesh → Cylinder，保留預設 32 邊。",
+              "用 S X 0.4 Enter、S Y 0.4 Enter；Z 深度保留 2。選取圓柱再按檢查。"],
+             ["Shift + A → Cylinder", "S X 0.4", "S Y 0.4"],
+             ["游標不在原點可先用 Shift + S → Cursor to World Origin。", "差集須有交集，保持圓柱穿過板的兩面。"]),
+    exercise("以差集開出通孔", "保留原始板、圓柱與可回頭修改的 Boolean。", "panel_difference",
+             ["重新選取面板，加 Boolean。選 Difference（差集）、Exact，把 Object 指向剛做的圓柱。",
+              "在 Outliner 只把圓柱的眼睛關掉，不要刪除；從正面和反面查看圓孔，再確認。"],
+             ["F3 → Add Boolean Modifier", "Difference → Exact"],
+             ["如果看到整顆圓柱，可用 Outliner 眼睛把圓柱隱藏。", "如果前面像凹槽但背面沒穿出，圓柱可能太短或移偏了。"]),
+)
+
+HANDOFF_STEPS=(
+    exercise("指定可編輯的走線面板", "先確認原件有可調整的差集與真通孔。", "handoff_reference",
+             ["開啟完成上一課的同一份場景。選做好的面板，不要選圓柱。",
+              "按檢查；這個物件會保留作為可編輯原件。"], ["物件模式", "檢查並繼續"],
+             ["這堂需要上一課的真通孔和還沒套用的 Boolean。"]),
+    exercise("在原位製作獨立副本", "兩份物件應分開編輯，不要共用同一份網格資料。", "handoff_duplicate",
+             ["選原件，按 Shift + D，再按 Esc 停在原位。保持選取副本。",
+              "可按 F2 改名為 CablePanel_Final，方便在 Outliner 分辨。先別移動。"],
+             ["Shift + D → Esc", "F2"], ["不要用 Alt + D；它會共用原件的網格資料。"]),
+    exercise("只套用副本並做交件自查", "留下可編輯原件，旁邊放一份可獨立使用、真正穿孔的乾淨網格。", "handoff_bake",
+             ["保持選取副本，在其 Boolean 下拉選單選 Apply；切勿在原件套用。",
+              "副本按 G X 5 Enter 移開，再按完成最後檢查。",
+              "自行從前後看邊緣、確認實際尺寸與線材間隙，另存一份 .blend。教練不驗證列印強度或實際配合。"],
+             ["Apply Boolean（只在副本）", "G X 5"],
+             ["先套用再移開：若先移走，固定不動的圓柱會失去交集。", "原件如已誤套用，用復原找回，再選工作副本。"]),
+)
+
+LESSONS.update({
+    "cable_panel":{"title":"第八課：差集開孔，做走線面板","short":"差集通孔面板","steps":PANEL_STEPS},
+    "bake_panel":{"title":"第九課：保留原件，交付獨立網格","short":"乾淨網格交件","steps":HANDOFF_STEPS},
+})
+
+
+UNWRAP_STEPS=(
+    _READY,
+    exercise("做出準備貼標的紙盒", "用不同面積的紙盒，觀察 UV 面積與 3D 面積的關聯。","uv_shape",
+             ["Tab 進編輯模式，按 A 全選。依序 S X 1.5 Enter、S Z 0.5 Enter。",
+              "外形應是 3 × 2 × 1；物件 Scale 保留 1。"],["Tab → A","S X 1.5","S Z 0.5"],
+             ["在編輯模式改網格，不要在物件模式把比例拉長。"]),
+    exercise("把盒子的稜設成接縫", "把每個硬邊視為紙盒切開的邊，練習把六塊版面分開。","uv_seams",
+             ["編輯模式按上排 2 切到邊選取，A 全選。",
+              "Ctrl + E → Mark Seam（標記接縫）。六面全部分開是此入門練習的取捨，不適用於所有模型。"],
+             ["上排 2 → A","Ctrl + E → Mark Seam"],["接縫只畫切線，不會自己更新舊的 UV，下一步才要攤開。"]),
+    exercise("依接縫展開六個面板", "讓六組 UV 各自獨立，且相同面積的 3D 表面有類似的 UV 比例。","uv_unwrap",
+             ["在 3D 視窗編輯模式按 A，按 U 選 Unwrap Angle Based（基於角度）。",
+              "可開 UV Editing 工作區，在畫面右邊的 3D 視窗 N 側欄回到教練。"],
+             ["A","U → Unwrap Angle Based"],["只有 Mark Seam 還不夠；預設方塊的舊 UV 可能仍黏在一起。", "若比例不均，UV 編輯器 A 全選後可使用 UV → Average Islands Scale。"]),
+)
+
+CHECKER_STEPS=(
+    exercise("載入上課完成的展開", "沿用同一份盒子，保留六個獨立面板。","uv_pack_reference",
+             ["開啟上一課的檔案。選取紙盒，或留在該盒的編輯模式。",
+              "按檢查，將它指定為這堂要排列的網格。"],["檢查並繼續"],
+             ["這堂需要尚未合併、且比例一致的六個面板。"]),
+    exercise("排列到同一張不重疊的貼圖","確認 UV 在 0–1 方框內、沒有相疊並有效利用空間。","uv_pack",
+             ["在 UV Editing 的 3D 視窗編輯模式按 A，再把滑鼠移到 UV 編輯器也按 A。",
+              "選 UV → Pack Islands（排列島嶼）。保留 Scale，Margin Method 選 Fraction、Margin 設 0.01 當作起點。",
+              "可先故意在 UV 編輯器把所有島 S 2 再按檢查，觀察超出後，以 Pack Islands 修復。"],
+             ["A → UV → Pack Islands","F9 調整"],["重疊或太小時重新 Pack，別把島疊成一堆。", "留白與印刷裁切要依實際貼圖尺寸目視確認；教練不評估輸出畫素的安全邊距。"]),
+    exercise("接上 UV 測試格並檢查","用棋盤格判讀伸縮和方向；教練確認貼圖確實使用 UV。","uv_checker",
+             ["Tab 回物件模式。在 Shading 幫盒子建立材質；新增 Image Texture 並按 New。",
+              "Generated Type 選 UV Grid、尺寸 512 × 512。Color 接 Principled BSDF 的 Base Color，Vector 保持未連接（使用作用中的 UV）。",
+              "切到 Material Preview 從各方向看方格：同一面方格應近正方形且比例相近，貼標方向和接縫另作目視檢查。"],
+             ["F3 → Image Texture","New → UV Grid"],["如果所有面都沒看到棋盤，確認材質已指派、Color 已連接，而且不是 Solid 模式。", "不要把 Texture Coordinate 的 Generated 接進 Vector，否則棋盤不會驗證你的 UV。"]),
+)
+
+LESSONS.update({
+    "unwrap_carton":{"title":"第十課：紙盒接縫與 UV 展開","short":"紙盒 UV 展開","steps":UNWRAP_STEPS},
+    "pack_checker":{"title":"第十一課：排版與 UV 棋盤驗收","short":"UV 排版與棋盤格","steps":CHECKER_STEPS},
+})
+
+
+CURVE_STEPS=(
+    exercise("建立 Bézier 曲線", "線材路線和截面分開，後面可以各自改形。","curve_reference",
+             ["請另開一般場景。Shift + A → Curve → Bézier；保留曲線物件的原點、旋轉與縮放。",
+              "選取這條曲線，按檢查。"],["Shift + A → Curve → Bézier"],["要新增 Curve，不是 Mesh。"]),
+    exercise("用三個控制點做一個平緩彎道", "自動握柄提供連續轉折，控制點只決定路線。","curve_route",
+             ["Tab 進編輯模式，A 全選，右鍵選 Subdivide 一次，留下三個控制點。",
+              "由左到右選單一控制點，在 N → Item 設 XYZ：(-3, 0, 0)、(0, 1.5, 0)、(3, 0, 0)。",
+              "A 全選，按 V 選 Automatic（自動），Tab 回物件模式。"],
+             ["Tab → A → Subdivide","N → Item","V → Automatic"],["Numpad 7 可從上方看。點中間的控制點，別點到握柄。", "如路線折返，按 N 逐點確認 X 由 -3 增加到 3。"]),
+    exercise("用另一個圓當截面", "用 Bevel Object 讓幾何跟著路徑，粗細由另一物件控制。","curve_section",
+             ["物件模式新增 Curve → Circle（Bezier Circle）。進圓的編輯模式，用 A → S → 0.12 → Enter 縮小，外層物件 Scale 留 1。",
+              "選回原路線。在曲線資料 Geometry → Bevel 選 Object，指定這個小圓。",
+              "打開 Fill Caps（填充端點）。請自己轉視角確認彎道圓滑及端部沒有視覺破口。"],
+             ["Curve → Circle","S 0.12（編輯模式）","Bevel → Object"],["若看不到線材粗細，別把 Circle 變成 Mesh；回路線的資料面板確認 Bevel Object。", "為了降低干擾，可在 Outliner 隱藏截面小圓，但不要刪除。"]),
+)
+
+CURVE_ARRAY_STEPS=(
+    exercise("指定上一課的線材", "把同一個已完成的 Bézier 曲線當作陣列導引。","repeat_reference",
+             ["沿用上一課場景。選有圓截面的線材，不要選作截面的小圓。"],
+             ["選線材 → 檢查"],["先完成上一課的路線和獨立截面。"]),
+    exercise("建立一個可重複的線扣標記", "標記的長度沿 X。它與線材的物件原點應重合。","repeat_block",
+             ["將 3D 游標設為世界原點（Shift + S → Cursor to World Origin），新增 Mesh → Cube。",
+              "在編輯模式全選，依序 S X 0.07、S Y 0.19、S Z 0.19，各自 Enter，再 Tab 回物件模式。"],
+             ["S X 0.07","S Y 0.19","S Z 0.19"],["尺寸應約 0.14 × 0.38 × 0.38。不要在物件模式搬動標記或線材。"]),
+    exercise("先排五個直線標記", "陣列先產生沿 X 的獨立齊距標記。","repeat_array",
+             ["在標記加 Array（陣列）。Count 5、關閉 Relative Offset、開啟 Constant Offset。",
+              "Constant Offset 設 X 1.45、Y 0、Z 0，Merge 保留關閉。"],
+             ["F3 → Add Array Modifier","Count 5"],["查看仍然只有一個基礎網格，另外四個是陣列產生。"]),
+    exercise("用 Curve 讓標記沿線轉彎", "先排，再彎；檢查計算後五個標記是否真的沿著指定路線。","repeat_deform",
+             ["在 Array 下方加入 Curve 修改器。Curve Object 選原線材，Deform Axis 選 +X。",
+              "保留兩個修改器，不要套用。由側面觀察標記是否反向、偏移或互相穿過。"],
+             ["Array → Curve","+X"],["若標記飛出去，先查物件原點是否重合，再確認 Curve 引用的是線材而非截面圓。", "標記是概念示範；鬆緊、安裝方式需要用實際零件另外檢查。"]),
+)
+
+LESSONS.update({
+    "curve_cable":{"title":"第十二課：Bézier 線材與獨立截面","short":"Bézier 線材","steps":CURVE_STEPS},
+    "curve_repeat":{"title":"第十三課：陣列沿曲線排列","short":"沿線排列標記","steps":CURVE_ARRAY_STEPS},
+})

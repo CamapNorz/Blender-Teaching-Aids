@@ -1,4 +1,4 @@
-"""Native Blender sidebar UI for the table lesson."""
+"""Native Blender sidebar UI for the lesson catalogue."""
 
 from __future__ import annotations
 
@@ -7,7 +7,9 @@ import textwrap
 import bpy
 from bpy.types import Panel
 
-from .lessons import LESSONS, TABLE_STEPS
+from .catalog import TRACKS
+from .lessons import LESSONS, get_steps
+from .properties import lesson_id, lesson_state
 
 
 def _wrapped_labels(layout, text: str, width: int = 34, icon: str = "NONE"):
@@ -32,13 +34,14 @@ def _feedback_icon(kind: str) -> str:
 def draw_header_controls(self, context):
     if not hasattr(context.scene, "bt_lesson"):
         return
-    state = context.scene.bt_lesson
+    state = lesson_state(context.scene)
+    steps = get_steps(lesson_id(context.scene))
     if not state.started:
         return
     self.layout.separator()
     self.layout.popover(
         panel="BT_PT_quick_controls",
-        text=f"教練 {state.step_index + 1}/{len(TABLE_STEPS)}",
+        text=f"教練 {state.step_index + 1}/{len(steps)}",
         icon="MOD_BUILD",
     )
 
@@ -52,10 +55,11 @@ class BT_PT_quick_controls(Panel):
 
     def draw(self, context):
         layout = self.layout
-        state = context.scene.bt_lesson
-        step = TABLE_STEPS[state.step_index]
+        state = lesson_state(context.scene)
+        steps = get_steps(lesson_id(context.scene))
+        step = steps[min(state.step_index, len(steps) - 1)]
 
-        layout.label(text=f"步驟 {state.step_index + 1} / {len(TABLE_STEPS)}　{step.title}", icon="MOD_BUILD")
+        layout.label(text=f"步驟 {state.step_index + 1} / {len(steps)}　{step.title}", icon="MOD_BUILD")
         _wrapped_labels(layout, step.goal, 30)
         layout.separator()
 
@@ -90,17 +94,34 @@ class BT_PT_lesson(Panel):
 
     def draw(self, context):
         layout = self.layout
-        state = context.scene.bt_lesson
+        state = lesson_state(context.scene)
+        steps = get_steps(lesson_id(context.scene))
         wrap_width = _panel_wrap_width(context)
 
+        key = lesson_id(context.scene)
+        picker = layout.box()
+        picker.label(text="課程選單", icon="BOOKMARKS")
+        picker.prop(context.scene, "bt_catalog_track", text="學習路線")
+        track = TRACKS[context.scene.bt_catalog_track]
+        _wrapped_labels(picker, track[1], wrap_width)
+        for course in track[2]:
+            lesson = LESSONS[course]
+            progress = lesson_state(context.scene, course)
+            count = sum(1 for n in range(len(lesson["steps"])) if progress.step_done[n])
+            action = "複習" if progress.completed else ("繼續" if progress.started else "開始")
+            mark = "CHECKMARK" if progress.completed else "PLAY"
+            button = picker.operator("bt.start_lesson", text=f"{action}：{lesson['short']}", depress=course==key and state.started, icon=mark)
+            button.lesson_key = course
+            if progress.started:
+                picker.label(text=f"已完成 {count}/{len(lesson['steps'])} 步")
+        if state.started:
+            _wrapped_labels(picker, f"目前：{LESSONS[key]['short']}（只瀏覽不會切換）", wrap_width)
+        else:
+            _wrapped_labels(picker, "不知道從哪開始？先選建模基礎。", wrap_width)
         if not state.started:
             intro = layout.box()
             intro.label(text="從零開始做出第一件作品", icon="OUTLINER_OB_MESH")
-            _wrapped_labels(intro, "第一堂課會帶你完成一張低多邊形桌子。", wrap_width)
-            _wrapped_labels(intro, "課程不會清空或自動改造你的場景。", wrap_width)
-            intro.separator()
-            start = intro.operator("bt.start_lesson", text="開始桌子教學", icon="PLAY")
-            del start
+            _wrapped_labels(intro, "選上方課程開始；不會清空或自動改造你的場景。", wrap_width)
             layout.separator()
             notice = layout.box()
             notice.label(text="開始前", icon="INFO")
@@ -108,22 +129,24 @@ class BT_PT_lesson(Panel):
             _wrapped_labels(notice, "課程進度會跟著 .blend 檔保存。", wrap_width)
             return
 
-        lesson = LESSONS["table_basics"]
-        step = TABLE_STEPS[state.step_index]
-        completed_count = sum(1 for index in range(len(TABLE_STEPS)) if state.step_done[index])
+        lesson = LESSONS[key]
+        step = steps[min(state.step_index, len(steps) - 1)]
+        completed_count = sum(1 for index in range(len(steps)) if state.step_done[index])
 
         header = layout.column(align=True)
         header.label(text=lesson["title"], icon="MOD_BUILD")
-        header.label(text=f"進度 {completed_count} / {len(TABLE_STEPS)}　目前步驟 {state.step_index + 1}")
+        header.label(text=f"進度 {completed_count} / {len(steps)}　目前步驟 {state.step_index + 1}")
         progress = header.row()
         progress.progress(
-            factor=completed_count / len(TABLE_STEPS),
+            factor=completed_count / len(steps),
             type="BAR",
-            text="已完成" if state.completed else f"{round(completed_count / len(TABLE_STEPS) * 100)}%",
+            text="已完成" if state.completed else f"{round(completed_count / len(steps) * 100)}%",
         )
 
         layout.separator()
         task = layout.box()
+        if state.target is not None:
+            _wrapped_labels(task, f"練習網格：{state.target.name}", wrap_width)
         task.label(text=step.title, icon="CHECKBOX_HLT" if state.step_done[state.step_index] else "DOT")
         _wrapped_labels(task, step.goal, wrap_width)
         overlay_row = task.row(align=True)
@@ -149,7 +172,7 @@ class BT_PT_lesson(Panel):
             _wrapped_labels(feedback, state.feedback, wrap_width)
 
         actions = layout.column(align=True)
-        check_text = "完成最後檢查" if state.step_index == len(TABLE_STEPS) - 1 else "檢查並繼續"
+        check_text = "完成最後檢查" if state.step_index == len(steps) - 1 else "檢查並繼續"
         actions.operator("bt.check_step", text=check_text, icon="CHECKMARK")
         row = actions.row(align=True)
         previous = row.row(align=True)
@@ -158,6 +181,13 @@ class BT_PT_lesson(Panel):
         row.operator("bt.show_hint", text="給我提示", icon="LIGHT")
 
         layout.separator()
+        if state.completed:
+            keys = tuple(LESSONS)
+            position = keys.index(key)
+            if position + 1 < len(keys):
+                nxt = keys[position + 1]
+                goto = layout.operator("bt.start_lesson", text="下一堂：" + LESSONS[nxt]["short"], icon="FORWARD")
+                goto.lesson_key = nxt
         footer = layout.row()
         footer.operator("bt.reset_lesson", text="重設教學", icon="FILE_REFRESH")
 
@@ -173,13 +203,17 @@ class BT_PT_roadmap(Panel):
 
     def draw(self, context):
         layout = self.layout
-        state = context.scene.bt_lesson
-        for index, step in enumerate(TABLE_STEPS):
+        state = lesson_state(context.scene)
+        steps = get_steps(lesson_id(context.scene))
+        if not state.started:
+            layout.label(text="先選擇一堂課再開始。")
+            return
+        for index, step in enumerate(steps):
             row = layout.row(align=True)
             icon = "CHECKMARK" if state.step_done[index] else ("RIGHTARROW" if index == state.step_index else "DOT")
             operator = row.operator("bt.go_to_step", text=f"{index + 1}. {step.title}", icon=icon)
             operator.step_index = index
-            row.enabled = index <= state.step_index or state.step_done[index]
+            row.enabled = index <= state.step_index or state.step_done[index] or (index > 0 and state.step_done[index - 1])
 
 
 CLASSES = (BT_PT_quick_controls, BT_PT_lesson, BT_PT_roadmap)
